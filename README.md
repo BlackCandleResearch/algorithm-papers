@@ -24,7 +24,7 @@
 <h1 align="center">Black Candle Research — Algorithm White Paper Archive</h1>
 
 <p align="center">
-  <strong>Born in Volatility. Built in Chaos. Refined with Discipline.</strong>
+  <strong>Systematic research. Disciplined process. Evidence over emotion.</strong>
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@
 </p>
 
 <p align="center">
-  <a href="#clickable-white-paper-index"><strong>Clickable White Paper Index (206) ↓</strong></a> ·
+  <a href="#white-paper-index"><strong>White Paper Index (206) ↓</strong></a> ·
   <a href="./INDEX.md"><strong>Full Flat &amp; A–Z Index</strong></a> ·
   <a href="https://blackcandle.xyz/algorithm-papers/"><strong>Web Library</strong></a> ·
   <a href="https://blackcandle.xyz/"><strong>blackcandle.xyz</strong></a> ·
@@ -63,9 +63,9 @@ We treat market research as a governed nine-phase operating system—unifying mu
 
 ---
 
-<a id="clickable-white-paper-index"></a>
+<a id="white-paper-index"></a>
 
-## Clickable White Paper Index (206 Monographs)
+## White Paper Index (206 Monographs)
 
 Every white paper is available directly here in **GitHub-native Markdown** (with rendered LaTeX equations, symbol glossaries, and BibTeX), as a downloadable **C3 Institutional PDF**, and on the **[blackcandle.xyz web library](https://blackcandle.xyz/algorithm-papers/)**. For a single flat table plus an alphabetical A–Z designation directory, open **[INDEX.md](./INDEX.md)**.
 
@@ -446,5 +446,5 @@ All white papers and documentation in this repository are licensed under the **C
     <img alt="Black Candle Research" src="./assets/c3-lockup-horizontal-dark-1224x256.png" height="44" />
   </picture>
   <br />
-  <sub><em>Born in Volatility. Built in Chaos. Refined with Discipline.</em></sub>
+  <sub><em>Systematic research. Disciplined process. Evidence over emotion.</em></sub>
 </p>

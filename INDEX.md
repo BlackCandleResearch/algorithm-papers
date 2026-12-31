@@ -15,7 +15,7 @@
 
 # Black Candle Research — Complete White Paper Index
 
-> **Born in Volatility. Built in Chaos. Refined with Discipline.**
+> **Systematic research. Disciplined process. Evidence over emotion.**
 
 [Repository Overview](./README.md) · [Live Interactive Archive](https://blackcandle.xyz/algorithm-papers/) · [Black Candle Research](https://blackcandle.xyz/) · [Machine-Readable Manifest](./manifest.json) · [SHA-256 Integrity Sums](./SHA256SUMS)
 
