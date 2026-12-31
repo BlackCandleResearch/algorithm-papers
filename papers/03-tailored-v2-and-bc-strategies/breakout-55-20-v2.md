@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/breakout-55-20-v2.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/breakout-55-20-v2/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Heracles.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/breakout-55-20-v2/)
 
 # BCR-WP-026 · Heracles
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/breakout-55-20-v2.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/breakout-55-20-v2/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Heracles.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/breakout-55-20-v2/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,37 +26,37 @@ Breakout 55/20 V2 is the slow 4-hour BTC/USD Donchian channel breakout strategy 
 
 ## 2. Algorithm Specification
 
-- **Entry Rule:** While flat (and after `C2c` combined non-breakout reset), enter long via `HarTiltM3Sizer` + `MicrostructureExecutionRouter` when $C_t > \max_{j=1}^{55} H_{t-j}$ (`require_m125_strong_candle = False`). Unfiltered `-control_v2` is preferred (`-daily` EMA200 cut `2023–24` return by `-29.98 pp`).
-- **Ordinary Exit Rule (`donchian_20bar_prior_low_channel_exit`):** 100% ordinary exit (`donchian_20bar_prior_low_channel_exit`) when $C_t < \min_{j=1}^{20} L_{t-j}$ on a completed 4h close.
-- **Protective Stop (`entry_frozen_3.0x_atr14_4h_1m_low_and_live_bid_stop`):** Entry-frozen protective stop $P_{\text{stop},j} = \text{round\_tick}_{\downarrow}(P_{\text{fill},j} - 3.0\,\text{ATR}_{14,4\text{h}})$ (`stop_mode = atr_entry_frozen`) on completed `1m` lows and fresh live bid (`0ms` market). Trailing stops, dynamic `ATR-NOW`, `RETEST`, and profit caps are explicitly banned.
+- **Entry Rule:** While flat (and after `C2c` combined non-breakout reset), enter long via `HarTiltM3Sizer` + `MicrostructureExecutionRouter` when $`C_t \gt \max_{j=1}^{55} H_{t-j}`$ (`require_m125_strong_candle = False`). Unfiltered `-control_v2` is preferred (`-daily` EMA200 cut `2023–24` return by `-29.98 pp`).
+- **Ordinary Exit Rule (`donchian_20bar_prior_low_channel_exit`):** 100% ordinary exit (`donchian_20bar_prior_low_channel_exit`) when $`C_t \lt \min_{j=1}^{20} L_{t-j}`$ on a completed 4h close.
+- **Protective Stop (`entry_frozen_3.0x_atr14_4h_1m_low_and_live_bid_stop`):** Entry-frozen protective stop $`P_{\text{stop},j} = \text{round\_tick}_{\downarrow}(P_{\text{fill},j} - 3.0\,\text{ATR}_{14,4\text{h}})`$ (`stop_mode = atr_entry_frozen`) on completed `1m` lows and fresh live bid (`0ms` market). Trailing stops, dynamic `ATR-NOW`, `RETEST`, and profit caps are explicitly banned.
 - **Post-Sale `C2c` Re-Entry Reset:** `c2c_combined_non_breakout_or_m125_strong_candle_reset` (protective exits remain independent and never blocked by entry gates).
 - **`M100` Dust Sweep & Lot Accounting:** `per_lot_independent_stops = True`, `prefer_1m_stops = True`, `can_emit_full_exit = True`, `uses_microstructure_router = True`. Sub-minimum residuals are swept cleanly via `M100` dust sweep.
 - **Explicitly Banned / Falsified Exits:** `daily_ema200_breakout_lag`, `2atr_trailing_stop`, `atr_now_dynamic_stop_tightening`, `retest_anchor_loss_exit`, `macd_histogram_turn_exit`
 
 ## 3. Mathematical Formulation
 
-On completed `4h` BTC/USD bars ($N \ge 57$):
+On completed `4h` BTC/USD bars ($`N \ge 57`$):
 
-$$
+```math
 H^{(55)}_{t-1} = \max_{j=1}^{55} H_{t-j}, \qquad L^{(20)}_{t-1} = \min_{j=1}^{20} L_{t-j} \tag{1}
-$$
+```
 
 **Entry, Ordinary Exit & Wide Entry-Frozen Stop:**
 
-$$
+```math
 \text{Enter}_t = \mathbf{1}\bigl\{\text{flat}_t \land \text{reset}_t \land (C_t > H^{(55)}_{t-1})\bigr\} \tag{2}
-$$
+```
 
-$$
+```math
 \text{Exit}_t = \mathbf{1}\bigl\{\text{held}_t \land (C_t < L^{(20)}_{t-1})\bigr\}, \qquad P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(P_{\text{fill},j} - 3.0\,\text{ATR}_{14,4\text{h}}\bigr) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $H^{(55)}_{t-1}, L^{(20)}_{t-1}$ | Prior 55-bar highest high and prior 20-bar lowest low (excluding bar $t$) |
-| $\text{ATR}_{14,4\text{h}}$ | 14-bar Wilder Average True Range frozen at entry fill (`3.0×` multiplier) |
+| $`H^{(55)}_{t-1}, L^{(20)}_{t-1}`$ | Prior 55-bar highest high and prior 20-bar lowest low (excluding bar $`t`$) |
+| $`\text{ATR}_{14,4\text{h}}`$ | 14-bar Wilder Average True Range frozen at entry fill (`3.0×` multiplier) |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round16-p5-asymmetric-charon-v3-kalman-statarb.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p5-asymmetric-charon-v3-kalman-statarb/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Vertumnus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p5-asymmetric-charon-v3-kalman-statarb/)
 
 # BCR-WP-181 · Vertumnus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round16-p5-asymmetric-charon-v3-kalman-statarb.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p5-asymmetric-charon-v3-kalman-statarb/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Vertumnus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p5-asymmetric-charon-v3-kalman-statarb/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@ Round 15 Family `V5` (`Midas`) blended single-asset BTC Charon carry (`60%`) wit
 
 ### 3.1 Asymmetric Multi-Asset Delta-Neutral Carry & 65/35 Zero-Beta Blend
 
-$$
+```math
 r_t^{\text{P5}} = 0.65 \sum_{a \in \mathcal{A}_t^+} \frac{\overline{\text{APR}}_{a,[t-3,t-1]}}{\sum_{b \in \mathcal{A}_t^+} \overline{\text{APR}}_{b,[t-3,t-1]}} r_{a,t}^{\text{Charon}} + 0.35\, r_t^{\text{Kalman-StatArb}}, \qquad \beta_{\text{BTC}}(r_t^{\text{Charon}}) = 0 \tag{1}
-$$
+```
 
-$$
+```math
 \text{Entry}_{\text{pair}}: |z_{p,t}| \ge 1.50, \qquad \text{Exit}_{\text{pair}}: |z_{p,t}| \le 0.30, \qquad \text{Stop}_{\text{pair}}: |z_{p,t}| \ge 3.60 \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathcal{A}_t^+, r_{a,t}^{\text{Charon}}$ | Coins in `{BTC, ETH, SOL}` with causal trailing 3-day funding `>= 7.0%` APR and delta-neutral Charon net return |
-| $r_t^{\text{Kalman-StatArb}}$ | Dollar-neutral Kalman hedge-ratio moving-band pair return across `ETH/BTC` and `SOL/ETH` (`max_total_gross = 0.55`) |
-| $z_{p,t}$ | Causal standardized Kalman innovation z-score governing pair entry (`1.50`), exit (`0.30`), and stop (`3.60`) |
+| $`\mathcal{A}_t^+, r_{a,t}^{\text{Charon}}`$ | Coins in `{BTC, ETH, SOL}` with causal trailing 3-day funding `>= 7.0%` APR and delta-neutral Charon net return |
+| $`r_t^{\text{Kalman-StatArb}}`$ | Dollar-neutral Kalman hedge-ratio moving-band pair return across `ETH/BTC` and `SOL/ETH` (`max_total_gross = 0.55`) |
+| $`z_{p,t}`$ | Causal standardized Kalman innovation z-score governing pair entry (`1.50`), exit (`0.30`), and stop (`3.60`) |
 
 ## 5. Governance & Research Firewall
 

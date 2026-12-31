@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/study-552-composed-families.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/study-552-composed-families/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Cadmus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/study-552-composed-families/)
 
 # BCR-WP-050 · Cadmus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/study-552-composed-families.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/study-552-composed-families/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Cadmus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/study-552-composed-families/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -41,37 +41,37 @@ Issue `#552` defines three explicit, hypothesis-driven composed price families (
 
 **1. Trend Breakout (`(N_{\text{in}}, N_{\text{out}}) \in \{(20, 10), (55, 20)\}$):**
 
-$$
+```math
 \text{Enter}_t = \mathbf{1}\bigl\{C_t > \max_{j=1}^{N_{\text{in}}} H_{t-j}\bigr\} \cdot \text{DailyOK}_t, \qquad \text{Exit}_t = \mathbf{1}\bigl\{C_t < \min_{j=1}^{N_{\text{out}}} L_{t-j}\bigr\} \tag{1}
-$$
+```
 
 **2. Adaptive Trend Pullback (`MAMA`/`FAMA` or 5-bar Rising `FRAMA`):**
 
-$$
+```math
 \text{Uptrend}^{\text{MAMA}}_t = \mathbf{1}\{M_t > F_t\}, \qquad \text{Uptrend}^{\text{FRAMA}}_t = \mathbf{1}\{\text{FRAMA}_t > \text{FRAMA}_{t-5}\} \tag{2}
-$$
+```
 
-$$
+```math
 \text{Enter}_t = \text{Uptrend}_t \land \mathbf{1}\{C_{t-1} \le L^{\text{trend}}_{t-1} \land C_t > L^{\text{trend}}_t\} \cdot \text{DailyOK}_t \tag{3}
-$$
+```
 
 **3. Sideways Range Reversion (`(ADX_{\max}, N, E) \in \{(20, 20, 24), (25, 55, 36)\}$):**
 
-$$
+```math
 \text{Admit}_t = \mathbf{1}\{\text{ADX}_{14,t} \le \text{ADX}_{\max}\}, \qquad \text{Enter}_t = \text{Admit}_t \land \mathbf{1}\bigl\{C_{t-1} \le L_{N,t} + 0.15(H_{N,t} - L_{N,t}) \land C_t > \max(L_{N,t}, C_{t-1})\bigr\} \tag{4}
-$$
+```
 
-$$
+```math
 \text{TargetExit}_t = \mathbf{1}\{C_t \ge \mu_{N,t}\}, \qquad \text{Stop} = P_{\text{fill}} - 2.0\,\text{ATR}_{14} \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{DailyOK}_t$ | Causal completed daily filter $C^{\text{1d}}_{\tau(t)} > \text{EMA}_{200}(C^{\text{1d}})_{\tau(t)}$ (omitted on `-control` arms) |
-| $L^{\text{trend}}_t$ | Adaptive trend line (`MAMA` or `FRAMA`) |
-| $L_{N,t}, H_{N,t}, \mu_{N,t}$ | Prior $N$-bar close channel min, max, and arithmetic mean |
+| $`\text{DailyOK}_t`$ | Causal completed daily filter $`C^{\text{1d}}_{\tau(t)} \gt \text{EMA}_{200}(C^{\text{1d}})_{\tau(t)}`$ (omitted on `-control` arms) |
+| $`L^{\text{trend}}_t`$ | Adaptive trend line (`MAMA` or `FRAMA`) |
+| $`L_{N,t}, H_{N,t}, \mu_{N,t}`$ | Prior $`N`$-bar close channel min, max, and arithmetic mean |
 
 ## 5. Governance & Research Firewall
 

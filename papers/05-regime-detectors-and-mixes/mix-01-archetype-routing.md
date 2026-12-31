@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/mix-01-archetype-routing.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-01-archetype-routing/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Automedon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-01-archetype-routing/)
 
 # BCR-WP-073 · Automedon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/mix-01-archetype-routing.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-01-archetype-routing/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Automedon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-01-archetype-routing/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -35,10 +35,10 @@
 | Dominant Regime | `DIRECTIONAL_BREAKOUT` | `RANGE_REVERSION` | `DAILY_MACRO` | `DELTA_NEUTRAL_CARRY` | `CRASH_CAPITULATION` | Exit Adaptation Plan |
 | --- | --- | --- | --- | --- | --- | --- |
 | **`UNKNOWN`** | `SKIP` | `SKIP` | `SKIP` | `SKIP` | `SKIP` | `100%` cash; trail `4.0x` |
-| **`CRASH`** (or $p_{\text{CRASH}}\ge 0.45$ or Law I crash or L2 `EXHAUSTED`) | `SKIP` | `SKIP` | `SKIP` | `SKIP` | `ALLOW` iff `panic_capitulation_spike` | Trail $\le 1.75\times$; `50%` shock trim; early failure guard |
-| **`BULL`** | `ema200_ctx` (`EMA200`-exempt!) | `ALLOW` only if `non_bear_ema200` & $\text{VR} \le 0.95$ | `ALLOW` | `ALLOW` | `SKIP` | Wide `F4` trail; extend hold if $p_{\text{BULL}} > 0.55$; `50%` trim on BTC `Q99` hazard |
-| **`RANGE`** | `ema200_ctx` (`EMA200`-exempt!) | `non_bear_ema200` (`ALLOW`/`WAIT`/`SKIP`) | `ALLOW` ($\le 0.50$) | `ALLOW` (if funding $> 2$ bps) | `SKIP` | Stop `1.10x`; trail $\le 2.50\times$; early breakout failure guard |
-| **`BEAR`** | `ema200_ctx` (`EMA200`-exempt!) | `SKIP` | `ALLOW` (`50%` cap) | `ALLOW` (if funding $> 1$ bp) | `SKIP` | Trail $\le 2.00\times$; `50%` SMA100 trim + carry recycle |
+| **`CRASH`** (or $`p_{\text{CRASH}}\ge 0.45`$ or Law I crash or L2 `EXHAUSTED`) | `SKIP` | `SKIP` | `SKIP` | `SKIP` | `ALLOW` iff `panic_capitulation_spike` | Trail $`\le 1.75\times`$; `50%` shock trim; early failure guard |
+| **`BULL`** | `ema200_ctx` (`EMA200`-exempt!) | `ALLOW` only if `non_bear_ema200` & $`\text{VR} \le 0.95`$ | `ALLOW` | `ALLOW` | `SKIP` | Wide `F4` trail; extend hold if $`p_{\text{BULL}} \gt 0.55`$; `50%` trim on BTC `Q99` hazard |
+| **`RANGE`** | `ema200_ctx` (`EMA200`-exempt!) | `non_bear_ema200` (`ALLOW`/`WAIT`/`SKIP`) | `ALLOW` ($`\le 0.50`$) | `ALLOW` (if funding $`\gt 2`$ bps) | `SKIP` | Stop `1.10x`; trail $`\le 2.50\times`$; early breakout failure guard |
+| **`BEAR`** | `ema200_ctx` (`EMA200`-exempt!) | `SKIP` | `ALLOW` (`50%` cap) | `ALLOW` (if funding $`\gt 1`$ bp) | `SKIP` | Trail $`\le 2.00\times`$; `50%` SMA100 trim + carry recycle |
 
 ### 2.3 Protective-Exit Priority
 
@@ -48,32 +48,32 @@
 
 ### 3.1 Black Candle `M96` Non-Absorbing Realized-Cash-Funded Reserve Gate
 
-Replacing naive MTM drawdown halts $V_t \le (1-\delta)H_t^{\text{MTM}}$ (which permanently trap portfolios at $w_t = 0$ once stopped to cash), `M96` ratchets a monotonic reserve $R_t$ strictly from **realized cash** $C_t$ ($\delta = 0.06$):
+Replacing naive MTM drawdown halts $`V_t \le (1-\delta)H_t^{\text{MTM}}`$ (which permanently trap portfolios at $`w_t = 0`$ once stopped to cash), `M96` ratchets a monotonic reserve $`R_t`$ strictly from **realized cash** $`C_t`$ ($`\delta = 0.06`$):
 
-$$
+```math
 H_{\text{cash},t} = \max(H_{\text{cash},t-1}, C_t), \qquad R_t = \max\!\Big(R_{t-1},\; \min\big((1 - \delta)H_{\text{cash},t},\; C_t\big)\Big), \tag{1}
-$$
+```
 
-$$
+```math
 \text{Tradable}_t = \max(0, V_t - R_t), \qquad s_{M96,t} = \mathbf{1}(\text{Tradable}_t > 0) \in \{0, 1\}. \tag{2}
-$$
+```
 
 ### 3.2 Baseline Sleeve Allocation Equations
 
-With ensemble multipliers $(m_{\text{size},t}, \text{cap}_t)$ and `M96` liveness $s_{M96,t}$:
+With ensemble multipliers $`(m_{\text{size},t}, \text{cap}_t)`$ and `M96` liveness $`s_{M96,t}`$:
 
-- **`BULL`**: $w_{\text{brk}} = \min(1, m_{\text{size},t}\,\text{cap}_t\,s_{M96,t}) \cdot \mathbf{1}(\text{perm}_{\text{brk}} = \text{ALLOW})$, $w_{\text{cash}} = 1 - w_{\text{brk}}$.
-- **`RANGE`**: $w_{\text{rng}} = 0.75\,m_{\text{size},t}\,s_{M96,t} \cdot \mathbf{1}(\text{non\_bear} \land \text{perm}_{\text{rng}} \neq \text{SKIP})$, $w_{\text{carry}} = 0.50(1 - w_{\text{rng}})\,\mathbf{1}(f_t > 0.0002)$, $w_{\text{cash}} = 1 - w_{\text{rng}} - w_{\text{carry}}$.
-- **`BEAR`**: $w_{\text{macro}} = 0.50\,s_{M96,t}$, $w_{\text{carry}} = 0.50\,s_{M96,t}\,\mathbf{1}(f_t > 0.0002)$, $w_{\text{cash}} = 1 - w_{\text{macro}} - w_{\text{carry}}$.
-- **`CRASH` / `UNKNOWN`**: $w_{\text{cash}} = 1.0$, all risk sleeves exact-zero.0$.
+- **`BULL`**: $`w_{\text{brk}} = \min(1, m_{\text{size},t}\,\text{cap}_t\,s_{M96,t}) \cdot \mathbf{1}(\text{perm}_{\text{brk}} = \text{ALLOW})`$, $`w_{\text{cash}} = 1 - w_{\text{brk}}`$.
+- **`RANGE`**: $`w_{\text{rng}} = 0.75\,m_{\text{size},t}\,s_{M96,t} \cdot \mathbf{1}(\text{non\_bear} \land \text{perm}_{\text{rng}} \neq \text{SKIP})`$, $`w_{\text{carry}} = 0.50(1 - w_{\text{rng}})\,\mathbf{1}(f_t \gt 0.0002)`$, $`w_{\text{cash}} = 1 - w_{\text{rng}} - w_{\text{carry}}`$.
+- **`BEAR`**: $`w_{\text{macro}} = 0.50\,s_{M96,t}`$, $`w_{\text{carry}} = 0.50\,s_{M96,t}\,\mathbf{1}(f_t \gt 0.0002)`$, $`w_{\text{cash}} = 1 - w_{\text{macro}} - w_{\text{carry}}`$.
+- **`CRASH` / `UNKNOWN`**: $`w_{\text{cash}} = 1.0`$, all risk sleeves exact-zero.0$.
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $V_t, C_t, R_t$ | `total_equity`, `cash_balance`, `_funded_reserve` | Portfolio equity, realized cash, and monotonic M96 funded reserve |
-| $s_{M96,t}$ | `m96_scale` | Non-absorbing liveness gate (`1.0` if tradable surplus $> 0$) |
-| $f_t$ | `observed_funding_rate` | Observed perp funding rate enabling carry recycle |
+| $`V_t, C_t, R_t`$ | `total_equity`, `cash_balance`, `_funded_reserve` | Portfolio equity, realized cash, and monotonic M96 funded reserve |
+| $`s_{M96,t}`$ | `m96_scale` | Non-absorbing liveness gate (`1.0` if tradable surplus $`\gt 0`$) |
+| $`f_t`$ | `observed_funding_rate` | Observed perp funding rate enabling carry recycle |
 
 ## 5. Governance & Research Firewall
 

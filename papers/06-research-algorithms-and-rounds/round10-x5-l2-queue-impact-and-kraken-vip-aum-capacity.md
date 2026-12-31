@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round10-x5-l2-queue-impact-and-kraken-vip-aum-capacity.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x5-l2-queue-impact-and-kraken-vip-aum-capacity/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Galatea.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x5-l2-queue-impact-and-kraken-vip-aum-capacity/)
 
 # BCR-WP-147 · Galatea
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round10-x5-l2-queue-impact-and-kraken-vip-aum-capacity.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x5-l2-queue-impact-and-kraken-vip-aum-capacity/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Galatea.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x5-l2-queue-impact-and-kraken-vip-aum-capacity/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,7 +28,7 @@ Institutional deployment requires proving whether a strategy's edge survives mul
 
 ## 2. Algorithm Specification
 
-- **Real `L1..L10` Book Calibration (`480,000` Ticks):** Empirical one-sided depth ($D_{t,k}$, cumulative $C_{t,k}$: `BTC` `multi-scale institutional notional`, `ETH` `multi-scale institutional notional` in normal regime; `2.5x` altcoin multiplier) + square-root tail impact beyond `L10`.
+- **Real `L1..L10` Book Calibration (`480,000` Ticks):** Empirical one-sided depth ($`D_{t,k}`$, cumulative $`C_{t,k}`$: `BTC` `multi-scale institutional notional`, `ETH` `multi-scale institutional notional` in normal regime; `2.5x` altcoin multiplier) + square-root tail impact beyond `L10`.
 - **Queue Priority & Multi-Clip Slicing (`TWAP`, `VWAP`, `CJ-Skewed`):** Evaluates queue-ahead fill probability, partial fills, adverse selection, and inventory-skewed slicing vs single-clip sweeps across `standardized notional, standardized notional, standardized notional, standardized notional, standardized notional, standardized notional, standardized notional, standardized notional, standardized notional, standardized notional`.
 - **Causal 30d Rolling Kraken Pro VIP Tiers:** Strictly trailing 30-day cumulative USD volume compresses maker/taker fees from `16/26 bp` (`exact-zero`) down to `0/10 bp` (`>= standardized notional`), contrasted against flat-fee decay baselines (`16/26 bp` & `25/80 bp`).
 - **Unpruned Matrix (`190` cells, `R10-X5-0001..0190`):** `181` pre-2025 verified + `6` quarantined retro + `3` excluded (`0` failed).
@@ -37,24 +37,24 @@ Institutional deployment requires proving whether a strategy's edge survives mul
 
 ### 3.1 Empirical Top-10 Cumulative Depth & Book-Walk Impact
 
-$$
+```math
 D_{t,k} = \frac{1}{2}\!\left(p_{t,k}^{\text{bid}} q_{t,k}^{\text{bid}} + p_{t,k}^{\text{ask}} q_{t,k}^{\text{ask}}\right), \qquad C_{t,k} = \sum_{j=1}^{k} D_{t,j}, \qquad \delta_{t,k}^{\text{bps}} = \frac{10^4}{2 m_t}\!\left((p_{t,k}^{\text{ask}} - m_t) + (m_t - p_{t,k}^{\text{bid}})\right) \tag{1}
-$$
+```
 
 ### 3.2 Causal 30-Day Rolling VIP Fee Compression vs Book Impact Crossover
 
-$$
+```math
 V_{30\text{d}}(t) = \sum_{\tau \in [t - 30\text{d},\, t)} \text{Notional}_\tau, \qquad \text{NetCost}_{\text{bps}}(Q, t) = f_{\text{VIP}}\!\left(V_{30\text{d}}(t)\right) + \text{Impact}_{L_1..L_{10}}(Q_{\text{clip}}) + \text{AS}_{\text{queue}}(Q_{\text{clip}}) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $D_{t,k},\, C_{t,k}$ | Empirical one-sided USD depth at book level $k \in \{1,\dots,10\}$ and cumulative depth up to level $k$ |
-| $\delta_{t,k}^{\text{bps}},\, m_t$ | Mid-relative price distance in basis points at level $k$ and book midprice $m_t$ |
-| $V_{30\text{d}}(t),\, f_{\text{VIP}}(\cdot)$ | Strictly causal trailing `30d` USD volume and Kraken Pro maker/taker VIP fee tier (`16/26 -> 0/10 bp`) |
-| $Q_{\text{clip}},\, \text{AS}_{\text{queue}}$ | Sliced child-order USD notional (`CJ-Skewed`) and passive queue adverse-selection cost |
+| $`D_{t,k},\, C_{t,k}`$ | Empirical one-sided USD depth at book level $`k \in \{1,\dots,10\}`$ and cumulative depth up to level $`k`$ |
+| $`\delta_{t,k}^{\text{bps}},\, m_t`$ | Mid-relative price distance in basis points at level $`k`$ and book midprice $`m_t`$ |
+| $`V_{30\text{d}}(t),\, f_{\text{VIP}}(\cdot)`$ | Strictly causal trailing `30d` USD volume and Kraken Pro maker/taker VIP fee tier (`16/26 -> 0/10 bp`) |
+| $`Q_{\text{clip}},\, \text{AS}_{\text{queue}}`$ | Sliced child-order USD notional (`CJ-Skewed`) and passive queue adverse-selection cost |
 
 ## 5. Governance & Research Firewall
 

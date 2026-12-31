@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round11-h6-hydra-prime-unified-6head-delayed-eg-cpcv-liveops.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h6-hydra-prime-unified-6head-delayed-eg-cpcv-liveops/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Mentor.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h6-hydra-prime-unified-6head-delayed-eg-cpcv-liveops/)
 
 # BCR-WP-154 · Mentor
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round11-h6-hydra-prime-unified-6head-delayed-eg-cpcv-liveops.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h6-hydra-prime-unified-6head-delayed-eg-cpcv-liveops/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Mentor.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h6-hydra-prime-unified-6head-delayed-eg-cpcv-liveops/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -38,23 +38,23 @@ Hand-picking winning component heads after viewing `2019–2024` leaks backtest 
 
 ### 3.1 Flaspohler `14d` Delayed-Credit `Proximal-EG` Meta-Weights & `V7` E-Value
 
-$$
+```math
 \tilde{q}_{j,t} = q_{j,t-1}\exp\!\left(\eta\,g_{j,t-14}\right), \qquad q_t = \Pi_{\Delta,\, q_{\text{core}} \ge 0.50}\!\left(\frac{\tilde{q}_t}{\mathbf{1}^\top \tilde{q}_t}\right), \qquad E_t = \prod_{\tau=1}^{t}\left(1 + \lambda_\tau\, r_\tau\right),\; p_{\text{anytime}} = \min\!\left(1, \frac{1}{\max_{s \le t} E_s}\right) \tag{1}
-$$
+```
 
 ### 3.2 Purged Combinatorial Symmetric Cross-Validation (`CPCV` / `PBO`)
 
-$$
+```math
 \text{PBO} = \frac{1}{\binom{10}{5}}\sum_{c=1}^{252} \mathbf{1}\!\left(\operatorname{logit}\!\left(\bar{w}_{\text{OOS}}(c)\right) \le 0\right), \qquad \text{purge} = 5\text{d},\; \text{embargo} = 5\text{d} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $q_t,\, g_{j,t-14}$ | Simplex meta-weights across admitted HYDRA heads and `14`-day delayed credit gradient |
-| $E_t,\, p_{\text{anytime}}$ | `V7` Anytime-Valid sequential E-Value martingale (`H6_P1` achieved `E = 26.633`) and safe sequential p-value |
-| $\text{PBO},\, \bar{w}_{\text{OOS}}(c)$ | Probability of Backtest Overfitting across `252` purged/embargoed `CPCV` splits (`PBO_6 = 33.73%`, `PBO_106 = 47.22%`) |
+| $`q_t,\, g_{j,t-14}`$ | Simplex meta-weights across admitted HYDRA heads and `14`-day delayed credit gradient |
+| $`E_t,\, p_{\text{anytime}}`$ | `V7` Anytime-Valid sequential E-Value martingale (`H6_P1` achieved `E = 26.633`) and safe sequential p-value |
+| $`\text{PBO},\, \bar{w}_{\text{OOS}}(c)`$ | Probability of Backtest Overfitting across `252` purged/embargoed `CPCV` splits (`PBO_6 = 33.73%`, `PBO_106 = 47.22%`) |
 
 ## 5. Governance & Research Firewall
 

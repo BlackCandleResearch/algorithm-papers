@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l1-rvine-contagion-dy-spillover-chop-gate.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l1-rvine-contagion-dy-spillover-chop-gate/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Orthrus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l1-rvine-contagion-dy-spillover-chop-gate/)
 
 # BCR-WP-161 · Orthrus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l1-rvine-contagion-dy-spillover-chop-gate.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l1-rvine-contagion-dy-spillover-chop-gate/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Orthrus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l1-rvine-contagion-dy-spillover-chop-gate/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -29,7 +29,7 @@ Round 12's `20,000`-path Clayton copula audit exposed a sharp structural flaw in
 ## 2. Algorithm Specification
 
 - **Frozen New Parameters (`3 <= 3`):** `spillover_haircut_thresh = 0.52`, `chop_er_gate_min = 0.28`, `max_cluster_haircut = 0.45`.
-- **Causal Network Topology:** Estimates pairwise lower-tail dependence $\hat{\lambda}_L(i,j)$ and Clayton $\hat{\theta}_{ij}$ strictly on `returns_window[:t]`, extracts the Tree-1 MST maximizing $\sum \hat{\lambda}_L$, and fits a causal ridge-stabilized VAR(1) to compute $H$-step GFEVD net spillover outflow.
+- **Causal Network Topology:** Estimates pairwise lower-tail dependence $`\hat{\lambda}_L(i,j)`$ and Clayton $`\hat{\theta}_{ij}`$ strictly on `returns_window[:t]`, extracts the Tree-1 MST maximizing $`\sum \hat{\lambda}_L`$, and fits a causal ridge-stabilized VAR(1) to compute $`H`$-step GFEVD net spillover outflow.
 - **Chop-Gated Bear Shorting:** Suppresses bear-perp short activation whenever causal Efficiency Ratio falls below `0.28`, slashing active short days from `559` to `161` (`182` chop-blocked steps).
 - **Unpruned Matrix Coverage (`85` cells):** `83 VERIFIED` (`78` pre-2025 + `5` retro) + `2 BLOCKED` (`0` failed, `holdout_rows_parsed == 0`).
 
@@ -37,22 +37,22 @@ Round 12's `20,000`-path Clayton copula audit exposed a sharp structural flaw in
 
 ### 3.1 Causal `R-Vine` Tree-1 MST & Diebold–Yilmaz GFEVD Spillover Index
 
-$$
+```math
 \hat{\theta}_{ij} = \max\!\left(0.05,\; \frac{-\ln 2}{\ln \max(\hat{\lambda}_L(i,j), 10^{-4})}\right), \qquad T_1^\star = \arg\max_{T \in \mathcal{T}_{12}} \sum_{(i,j) \in T} \hat{\lambda}_L(i, j) \tag{1}
-$$
+```
 
-$$
+```math
 \theta_{ij}^g(H) = \frac{\sigma_{jj}^{-1} \sum_{h=0}^{H-1} (e_i^\top A_h \Sigma e_j)^2}{\sum_{h=0}^{H-1} (e_i^\top A_h \Sigma A_h^\top e_i)}, \qquad \tilde{\theta}_{ij}^g(H) = \frac{\theta_{ij}^g(H)}{\sum_{k=1}^{12} \theta_{ik}^g(H)} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\hat{\lambda}_L(i,j), \hat{\theta}_{ij}$ | Causal empirical lower-tail dependence (`mean MST = 0.8142`) and implied Clayton parameter |
-| $A_h, \Sigma$ | $h$-step moving-average matrices and residual covariance of ridge-stabilized VAR(1) |
-| $\tilde{\theta}_{ij}^g(H)$ | Normalized $H$-step GFEVD spillover from coin $j$ to coin $i$ (mean Total Spillover Index `0.8146`) |
-| $\text{ER}_t < 0.28$ | Causal Kaufman Efficiency Ratio threshold blocking bear-perp shorting during sideways chop |
+| $`\hat{\lambda}_L(i,j), \hat{\theta}_{ij}`$ | Causal empirical lower-tail dependence (`mean MST = 0.8142`) and implied Clayton parameter |
+| $`A_h, \Sigma`$ | $`h`$-step moving-average matrices and residual covariance of ridge-stabilized VAR(1) |
+| $`\tilde{\theta}_{ij}^g(H)`$ | Normalized $`H`$-step GFEVD spillover from coin $`j`$ to coin $`i`$ (mean Total Spillover Index `0.8146`) |
+| $`\text{ER}_t \lt 0.28`$ | Causal Kaufman Efficiency Ratio threshold blocking bear-perp shorting during sideways chop |
 
 ## 5. Governance & Research Firewall
 

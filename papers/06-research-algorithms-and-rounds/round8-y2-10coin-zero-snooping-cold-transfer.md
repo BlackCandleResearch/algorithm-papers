@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round8-y2-10coin-zero-snooping-cold-transfer.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y2-10coin-zero-snooping-cold-transfer/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Triptolemus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y2-10coin-zero-snooping-cold-transfer/)
 
 # BCR-WP-130 · Triptolemus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round8-y2-10coin-zero-snooping-cold-transfer.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y2-10coin-zero-snooping-cold-transfer/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Triptolemus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y2-10coin-zero-snooping-cold-transfer/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -31,8 +31,8 @@ Across Rounds 1–7, all `19,578` direct-lineage / `76,559` full-archive evaluat
 ## 2. Algorithm Specification
 
 - **Strict Unseen Universe Firewall (`assert_strictly_unseen_trial02_universe`):** Fail-closed rejects `XBTUSD` and `ETHUSD`, ensuring `0%` overlap with `trial-01/` and `0` prior `trial-02` search trials.
-- **Causal Listing & Warmup Eligibility Operator (`core_r8/`):** Coin $i$ activates sleeve $s(i)$ strictly after its own Kraken history meets full warmup (`180d` & `>= 180` `4h` bars for `P150`/Buy&Hold; `365d` for `Weekly Linear`; `364d` for `5m`-Bipower Skorokhod; plus `+126d` post-signal-warmup unpadded return history before entering `S_P1` Min-CVaR or `U_S1` NCO active set $\mathcal{A}_t$). Pre-listing / pre-warmup sleeves receive exact weight `0.0` (`exact-zero` trades, zero price backfill, zero survivorship bias).
-- **Dimension-Consistent Frozen Box Bounds:** $(w_{\min}(d), w_{\max}(d)) = (0.40/d, \min(0.85, 2.20/d))$ reduces identically to Round 7 `S_P1`'s `(0.10, 0.55)` at $d = 4$ while preserving strict feasibility across $d \in \{2,\dots,20\}$ (`max_kkt = 6.66e-16`).
+- **Causal Listing & Warmup Eligibility Operator (`core_r8/`):** Coin $`i`$ activates sleeve $`s(i)`$ strictly after its own Kraken history meets full warmup (`180d` & `>= 180` `4h` bars for `P150`/Buy&Hold; `365d` for `Weekly Linear`; `364d` for `5m`-Bipower Skorokhod; plus `+126d` post-signal-warmup unpadded return history before entering `S_P1` Min-CVaR or `U_S1` NCO active set $`\mathcal{A}_t`$). Pre-listing / pre-warmup sleeves receive exact weight `0.0` (`exact-zero` trades, zero price backfill, zero survivorship bias).
+- **Dimension-Consistent Frozen Box Bounds:** $`(w_{\min}(d), w_{\max}(d)) = (0.40/d, \min(0.85, 2.20/d))`$ reduces identically to Round 7 `S_P1`'s `(0.10, 0.55)` at $`d = 4`$ while preserving strict feasibility across $`d \in \{2,\dots,20\}`$ (`max_kkt = 6.66e-16`).
 - **Evaluation Grid (`260 / 260 VERIFIED`, `R8-Y2-0001..0260`):**
 - 10-coin unseen netted `standardized notional` portfolio (`Y2_P1`, `Y2_S1`, `Y2_S2`, `Y2_S2B`, `Y2_S3`, Berger IUT controls, `Y2_CTRL_RISK_MATCHED_10COIN_P150_CASH`, and `NO_MAKER` / `NO_CHOP_SPRT` ablations) across 5 Kraken cost tiers (`COST_0_BPS`, `COST_26_BPS`, `COST_40_BPS`, `COST_80_BPS`, `COST_STRESS`).
 - `100` individual per-coin cold-transfer cells (`10` coins × `5` strategies × `2` cost tiers) + `16` Early (`LTC, XLM, XRP, BCH, ADA`) vs Late (`ATOM, LINK, DOT, SOL, AVAX`) listing-cohort cells.
@@ -41,30 +41,30 @@ Across Rounds 1–7, all `19,578` direct-lineage / `76,559` full-archive evaluat
 
 ### 3.1 Causal Multi-Coin Eligibility Operator (`Zero Backfill`, `Zero Survivorship Bias`)
 
-$$
+```math
 \mathcal{I}_{\text{elig}, i, s}(t) = \mathbf{1}\!\left(t \ge t_{\text{list}, i} + \Delta_{\text{warmup}, s}\right), \qquad \mathcal{A}_t = \left\{i \in \mathcal{U}_{\text{trial-02}} : \mathcal{I}_{\text{elig}, i}(t) = 1\right\}, \qquad w_{s(i), t} \equiv 0 \;\; \forall\, i \notin \mathcal{A}_t \tag{1}
-$$
+```
 
 ### 3.2 Dimension-Consistent Frozen Zero-Mean `Min-CVaR_0.95` Transfer (`Y2_P1`)
 
-Over $d_t = |\mathcal{S}_t|$ active post-warmup sleeves and trailing $W = 126$ demeaned sleeve returns $\tilde{X}_\tau$:
+Over $`d_t = \vert \mathcal{S}_t\vert`$ active post-warmup sleeves and trailing $`W = 126`$ demeaned sleeve returns $`\tilde{X}_\tau`$:
 
-$$
+```math
 \min_{w \in [w_{\min}(d_t),\, w_{\max}(d_t)]^{d_t}, \, \mathbf{1}^\top w = 1, \, \zeta, \, u \ge 0} \; \zeta + \frac{1}{0.05\,W} \sum_{\tau=1}^{W} u_\tau + \frac{c}{13}\|w - w_{\text{prev}}\|_1 \qquad \text{s.t.} \quad -\tilde{X}_\tau^\top w - \zeta - u_\tau \le 0 \tag{2}
-$$
+```
 
-$$
+```math
 w_{\min}(d_t) = \frac{0.40}{d_t}, \qquad w_{\max}(d_t) = \min\!\left(0.85,\, \frac{2.20}{d_t}\right), \qquad w_{\text{exec},t} = m_{\text{ChopSPRT},t} \cdot \Pi_{\text{Skorokhod},5\text{pp}}(w_{\text{base},t}) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathcal{U}_{\text{trial-02}}, \mathcal{A}_t$ | 10 strictly unseen Kraken USD coins (`0%` BTC/ETH) and the causal active eligible subset at time $t$ |
-| $t_{\text{list},i}, \Delta_{\text{warmup},s}$ | First observed Kraken bar timestamp for coin $i$ and sleeve-specific causal warmup duration (`180d/364d/365d + 126d`) |
-| $w_{\min}(d_t), w_{\max}(d_t)$ | Dimension-consistent active-subspace box bounds matching Round 7 `(0.10, 0.55)` identically at $d_t = 4$ |
-| $m_{\text{ChopSPRT},t}$ | Zero-decay Chop-Damped Vol-SPRT crisis multiplier frozen identically from Round 7 (`0` retuned parameters) |
+| $`\mathcal{U}_{\text{trial-02}}, \mathcal{A}_t`$ | 10 strictly unseen Kraken USD coins (`0%` BTC/ETH) and the causal active eligible subset at time $`t`$ |
+| $`t_{\text{list},i}, \Delta_{\text{warmup},s}`$ | First observed Kraken bar timestamp for coin $`i`$ and sleeve-specific causal warmup duration (`180d/364d/365d + 126d`) |
+| $`w_{\min}(d_t), w_{\max}(d_t)`$ | Dimension-consistent active-subspace box bounds matching Round 7 `(0.10, 0.55)` identically at $`d_t = 4`$ |
+| $`m_{\text{ChopSPRT},t}`$ | Zero-decay Chop-Damped Vol-SPRT crisis multiplier frozen identically from Round 7 (`0` retuned parameters) |
 
 ## 5. Governance & Research Firewall
 

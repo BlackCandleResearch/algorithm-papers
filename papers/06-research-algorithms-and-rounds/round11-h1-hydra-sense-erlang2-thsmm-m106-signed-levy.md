@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round11-h1-hydra-sense-erlang2-thsmm-m106-signed-levy.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h1-hydra-sense-erlang2-thsmm-m106-signed-levy/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Iapetus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h1-hydra-sense-erlang2-thsmm-m106-signed-levy/)
 
 # BCR-WP-149 · Iapetus
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round11-h1-hydra-sense-erlang2-thsmm-m106-signed-levy.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h1-hydra-sense-erlang2-thsmm-m106-signed-levy/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Iapetus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h1-hydra-sense-erlang2-thsmm-m106-signed-levy/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Memoryless Gaussian HMMs underestimate crypto regime persistence and fat tails, while raw Level-2 Lévy Area suffers exact parity blindness ($A(-X, -Y) = +A(X, Y)$), making synchronized crashes look identical to synchronized rallies. **Round 11 Head H1 (`HYDRA-SENSE` / Iapetus)** replaces both with an $O(K^2)$ Erlang-2 Phase-Type Student-t HSMM (`Early -> Mature` sub-phases with hard `Crisis < Bear < Chop < Bull` ordering), M106 Retained-Shock BOCPD, `1h` downside semivariance (`RS^-/RV`) and Parkinson `VoV`, Direction-Signed Level-2 Lévy Area, `168h` Hansen periodicity, and Correlation-Tempered Log-Odds Pooling validated under Gneiting strictly proper scoring rules.
+Memoryless Gaussian HMMs underestimate crypto regime persistence and fat tails, while raw Level-2 Lévy Area suffers exact parity blindness ($`A(-X, -Y) = +A(X, Y)`$), making synchronized crashes look identical to synchronized rallies. **Round 11 Head H1 (`HYDRA-SENSE` / Iapetus)** replaces both with an $`O(K^2)`$ Erlang-2 Phase-Type Student-t HSMM (`Early -> Mature` sub-phases with hard `Crisis < Bear < Chop < Bull` ordering), M106 Retained-Shock BOCPD, `1h` downside semivariance (`RS^-/RV`) and Parkinson `VoV`, Direction-Signed Level-2 Lévy Area, `168h` Hansen periodicity, and Correlation-Tempered Log-Odds Pooling validated under Gneiting strictly proper scoring rules.
 
 > *Does replacing memoryless Gaussian HMMs and unsigned Lévy Area with an Erlang-2 Student-t HSMM + M106 BOCPD + Direction-Signed Lévy Area improve strictly proper crisis calibration (`Brier`, `Log-Loss`, `ECE`) and cure mirror-path sign blindness?*
 
@@ -30,31 +30,31 @@ Memoryless Gaussian HMMs underestimate crypto regime persistence and fat tails, 
 
 - **Frozen New Parameters (`<= 3`):** `nu_student_t = 4.0`, `levy_decay_lambda = 0.08`, `m106_shock_z = 2.5`.
 - **Erlang-2 Phase-Type Student-t HSMM (`O(K^2)`):** Splits each regime (`Crisis, Bear, Chop, Bull`) into `Early -> Mature` sub-phases for non-geometric dwell times with heavy-tailed Student-t (`nu=4.0`) emissions and enforced monotone ordering.
-- **M106 Retained-Shock BOCPD & Signed-LA:** Retained-shock run-length recursion ($\theta \in \{0, 0.5, 1\}$) paired with Direction-Signed Level-2 Lévy Area curing $A(-X,-Y)=+A(X,Y)$ parity blindness.
-- **Correlation-Tempered Log-Odds Pooling & Gneiting Validation:** Scales pooled sensor log-odds by $1/T_{\text{eff}}(t)$ (discounted by cross-sensor correlation) and evaluates Brier, Log-Loss, and ECE.
+- **M106 Retained-Shock BOCPD & Signed-LA:** Retained-shock run-length recursion ($`\theta \in \{0, 0.5, 1\}`$) paired with Direction-Signed Level-2 Lévy Area curing $`A(-X,-Y)=+A(X,Y)`$ parity blindness.
+- **Correlation-Tempered Log-Odds Pooling & Gneiting Validation:** Scales pooled sensor log-odds by $`1/T_{\text{eff}}(t)`$ (discounted by cross-sensor correlation) and evaluates Brier, Log-Loss, and ECE.
 - **Unpruned Matrix (`87` cells, `R11-H1-0001..0087`):** `611/611` global R11 reconciliation (`0` failed, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Direction-Signed Level-2 Lévy Area (Curing Parity Blindness)
 
-$$
+```math
 A_t(X, Y) = \frac{1}{2} \sum_{\tau \le t} e^{-\lambda(t-\tau)}\!\left(X_{\tau-1}\,\Delta Y_\tau - Y_{\tau-1}\,\Delta X_\tau\right), \qquad \text{SignedLA}_t = \operatorname{sign}\!\left(\Delta X_t + \Delta Y_t\right) \cdot A_t(X, Y) \tag{1}
-$$
+```
 
 ### 3.2 Correlation-Tempered Log-Odds Regime Pooling
 
-$$
+```math
 \text{logit}\, P_{\text{crisis}}(t) = \frac{1}{T_{\text{eff}}(t)} \sum_{m=1}^{M_s} \omega_m\,\text{logit}\, p_{m,\text{crisis}}(t), \qquad T_{\text{eff}}(t) = 1 + (M_s - 1)\,\bar{\rho}_{\text{sensors},t} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\lambda,\, \text{SignedLA}_t$ | Exponential Lévy decay (`0.08`) and direction-signed lead-lag area distinguishing crash vs rally cascades |
-| $\nu,\, \theta$ | Student-t degrees of freedom (`4.0`) in Erlang-2 HSMM and M106 retained-shock weight ($\{0, 0.5, 1\}$) |
-| $T_{\text{eff}}(t),\, \bar{\rho}_{\text{sensors},t}$ | Effective correlation-tempering temperature preventing double-counting across correlated crisis sensors |
+| $`\lambda,\, \text{SignedLA}_t`$ | Exponential Lévy decay (`0.08`) and direction-signed lead-lag area distinguishing crash vs rally cascades |
+| $`\nu,\, \theta`$ | Student-t degrees of freedom (`4.0`) in Erlang-2 HSMM and M106 retained-shock weight ($`\{0, 0.5, 1\}`$) |
+| $`T_{\text{eff}}(t),\, \bar{\rho}_{\text{sensors},t}`$ | Effective correlation-tempering temperature preventing double-counting across correlated crisis sensors |
 
 ## 5. Governance & Research Firewall
 

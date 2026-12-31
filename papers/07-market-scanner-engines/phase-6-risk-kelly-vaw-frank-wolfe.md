@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/phase-6-risk-kelly-vaw-frank-wolfe.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/phase-6-risk-kelly-vaw-frank-wolfe/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Palamedes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/phase-6-risk-kelly-vaw-frank-wolfe/)
 
 # BCR-WP-205 · Palamedes
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 9 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/phase-6-risk-kelly-vaw-frank-wolfe.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/phase-6-risk-kelly-vaw-frank-wolfe/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Palamedes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/phase-6-risk-kelly-vaw-frank-wolfe/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -25,10 +25,10 @@
 Phases 4–6 convert calibrated scanner signals into **drawdown-bounded stakes**, **regret-bounded online return/win forecasts**, and **constraint-certified portfolio or marginal-polytope allocations**:
 
 1. **Busseti–Ryu–Boyd (2016) Scalar & Scenario Risk-Constrained Kelly :** Solves exact binary risk-constrained Kelly via 90-iteration convex bisection (with optional exact Bernoulli interval distributional robustness) and multi-asset finite-scenario Kelly with an explicit unit-return cash asset via SLSQP with analytic gradients + independent post-solve convexity feasibility repair.
-2. **Discounted Vovk–Azoury–Warmuth (VAW) Online Learners & AdaGrad Logistic Model (, `PATCH359`):** Implements dependency-free hashed-feature (`dim = 96`, Blake2b signed hashing) online squared-loss regression using the **canonical VAW prediction-only Sherman–Morrison current-feature regularizer**, an exponential-weights `VAWEnsemble` over discount factors `(0.985, 0.995, 0.999)` ($\eta = 25$), and an `AdaGradLogisticWinModel` ($\eta = 0.18$, $\ell_2 = 10^{-4}$).
-3. **Hybrid Bregman–Frank–Wolfe Continuous Allocation Projection (, `PATCH357`):** Projects target weights onto the joint gross/symbol/sector/cluster capped simplex using iterative Bregman capped scaling + Frank–Wolfe with an exact HiGHS LP linear minimization oracle (LMO) and minimum-$\ell_1$ turnover blending.
-4. **Shadow Euclidean Away-Step Frank–Wolfe Challenger :** Maintains an explicit convex decomposition $x = \sum_i \alpha_i v_i$ over certified LP extreme points (`certify_vertex` full-rank active-constraint proof), selecting between toward steps ($s - x$) and away steps ($x - v_{\text{away}}$) with exact quadratic line search and drop steps.
-5. **ProjectFW Binary Marginal Polytope & Declared Cost-Market Projection (, , `PATCH227`):** Solves Bernoulli-KL (Bregman) projection onto the convex hull of linearly constrained binary vectors $\{0, 1\}^n$ using SciPy/HiGHS MILP vertex oracles, relative-interior adaptive contraction ($\varepsilon_k$), and monotone mirror-descent + SLSQP fully-corrective active-hull optimization.
+2. **Discounted Vovk–Azoury–Warmuth (VAW) Online Learners & AdaGrad Logistic Model (, `PATCH359`):** Implements dependency-free hashed-feature (`dim = 96`, Blake2b signed hashing) online squared-loss regression using the **canonical VAW prediction-only Sherman–Morrison current-feature regularizer**, an exponential-weights `VAWEnsemble` over discount factors `(0.985, 0.995, 0.999)` ($`\eta = 25`$), and an `AdaGradLogisticWinModel` ($`\eta = 0.18`$, $`\ell_2 = 10^{-4}`$).
+3. **Hybrid Bregman–Frank–Wolfe Continuous Allocation Projection (, `PATCH357`):** Projects target weights onto the joint gross/symbol/sector/cluster capped simplex using iterative Bregman capped scaling + Frank–Wolfe with an exact HiGHS LP linear minimization oracle (LMO) and minimum-$`\ell_1`$ turnover blending.
+4. **Shadow Euclidean Away-Step Frank–Wolfe Challenger :** Maintains an explicit convex decomposition $`x = \sum_i \alpha_i v_i`$ over certified LP extreme points (`certify_vertex` full-rank active-constraint proof), selecting between toward steps ($`s - x`$) and away steps ($`x - v_{\text{away}}`$) with exact quadratic line search and drop steps.
+5. **ProjectFW Binary Marginal Polytope & Declared Cost-Market Projection (, , `PATCH227`):** Solves Bernoulli-KL (Bregman) projection onto the convex hull of linearly constrained binary vectors $`\{0, 1\}^n`$ using SciPy/HiGHS MILP vertex oracles, relative-interior adaptive contraction ($`\varepsilon_k`$), and monotone mirror-descent + SLSQP fully-corrective active-hull optimization.
 
 ## 2. Algorithm Specification
 
@@ -42,81 +42,81 @@ Phases 4–6 convert calibrated scanner signals into **drawdown-bounded stakes**
 
 ### 3.1 Busseti–Ryu–Boyd (2016) Risk-Constrained & Scenario Kelly
 
-For drawdown threshold $\alpha \in (0, 1)$ and probability tolerance $\beta \in (0, 1)$, let $\lambda = \frac{\ln \beta}{\ln \alpha} > 0$. By Markov's inequality on the IID wealth martingale, the convex moment constraint $\mathbb{E}[W^{-\lambda}] \le 1$ guarantees $\mathbb{P}(\inf_{t \ge 1} W_t < \alpha W_0) \le \beta$ under the specified IID model.
+For drawdown threshold $`\alpha \in (0, 1)`$ and probability tolerance $`\beta \in (0, 1)`$, let $`\lambda = \frac{\ln \beta}{\ln \alpha} \gt 0`$. By Markov's inequality on the IID wealth martingale, the convex moment constraint $`\mathbb{E}[W^{-\lambda}] \le 1`$ guarantees $`\mathbb{P}(\inf_{t \ge 1} W_t \lt \alpha W_0) \le \beta`$ under the specified IID model.
 
-**Scalar Binary Problem (`solve_risk_constrained_kelly`):** Staking fraction $f \in [0, f_{\max}]$ on outcome $(+b, -1)$ with win probability $p$ (or worst-case $p_{\text{lower}}$ over Bernoulli ambiguity set $[p_{\text{lower}}, p_{\text{upper}}]$):
+**Scalar Binary Problem (`solve_risk_constrained_kelly`):** Staking fraction $`f \in [0, f_{\max}]`$ on outcome $`(+b, -1)`$ with win probability $`p`$ (or worst-case $`p_{\text{lower}}`$ over Bernoulli ambiguity set $`[p_{\text{lower}}, p_{\text{upper}}]`$):
 
-$$
+```math
 \max_{f \in [0, f_{\max}]} \; p\ln(1 + b f) + (1 - p)\ln(1 - f) \quad \text{s.t.} \quad \ln\!\Big(p(1 + b f)^{-\lambda} + (1 - p)(1 - f)^{-\lambda}\Big) \le 0. \tag{1}
-$$
+```
 
-Since the unconstrained optimum is $f_{\text{unc}} = \min(f_{\max}, \max(0, p - (1-p)/b))$ and the log-moment is convex in $f$, if $f_{\text{unc}}$ violates the constraint, 90 steps of bisection on $[0, f_{\text{unc}}]$ locate the exact unique root.
+Since the unconstrained optimum is $`f_{\text{unc}} = \min(f_{\max}, \max(0, p - (1-p)/b))`$ and the log-moment is convex in $`f`$, if $`f_{\text{unc}}`$ violates the constraint, 90 steps of bisection on $`[0, f_{\text{unc}}]`$ locate the exact unique root.
 
-**Finite-Scenario Multi-Asset Problem (`solve_scenario_kelly`, Eq. 7):** Given $S \times m$ nonnegative gross-return matrix $R$, unit-return cash column $\mathbf{1}_S$, $P = [R, \mathbf{1}_S]$, and scenario probabilities $\pi \in \Delta^S$:
+**Finite-Scenario Multi-Asset Problem (`solve_scenario_kelly`, Eq. 7):** Given $`S \times m`$ nonnegative gross-return matrix $`R`$, unit-return cash column $`\mathbf{1}_S`$, $`P = [R, \mathbf{1}_S]`$, and scenario probabilities $`\pi \in \Delta^S`$:
 
-$$
+```math
 \max_{w \in \Delta^{m+1}} \; \sum_{s=1}^S \pi_s \ln(P_s^\top w) \quad \text{s.t.} \quad \operatorname{logsumexp}_s\!\big(\ln\pi_s - \lambda \ln(P_s^\top w)\big) \le 0, \qquad P_s^\top w \ge 10^{-12}\;\forall s. \tag{2}
-$$
+```
 
-If $\sum_s \pi_s R_{s,j} \le 1\;\forall j$, concavity makes $100\%$ cash analytically optimal. Otherwise SLSQP solves with exact gradients $-\sum_s (\pi_s / W_s) P_s$ and $\lambda \sum_s \tilde{\pi}_s(w) P_s / W_s$, followed by independent bisection mixing with cash if log-moment roundoff exceeds exact-zero$.
+If $`\sum_s \pi_s R_{s,j} \le 1\;\forall j`$, concavity makes $`100\%`$ cash analytically optimal. Otherwise SLSQP solves with exact gradients $`-\sum_s (\pi_s / W_s) P_s`$ and $`\lambda \sum_s \tilde{\pi}_s(w) P_s / W_s`$, followed by independent bisection mixing with cash if log-moment roundoff exceeds exact-zero$.
 
 ### 3.2 Discounted Vovk–Azoury–Warmuth (VAW) Online Forecaster & Ensemble
 
-With ridge $\lambda_0 > 0$, discount $\gamma \in [0.70, 1.0]$, inverse Gram matrix $P_{t-1} = A_{t-1}^{-1}$, and accumulated target vector $b_{t-1}$:
+With ridge $`\lambda_0 \gt 0`$, discount $`\gamma \in [0.70, 1.0]`$, inverse Gram matrix $`P_{t-1} = A_{t-1}^{-1}`$, and accumulated target vector $`b_{t-1}`$:
 
-1. **Canonical VAW Prediction (including current feature $x_t$ before observing $y_t$, without mutating $P_{t-1}$):**
+1. **Canonical VAW Prediction (including current feature $`x_t`$ before observing $`y_t`$, without mutating $`P_{t-1}`$):**
 
-$$
+```math
 p_x = P_{t-1} x_t, \qquad \beta_t^{\mathrm{VAW}} = \left(P_{t-1} - \frac{p_x p_x^\top}{1 + x_t^\top p_x}\right) b_{t-1} = (A_{t-1} + x_t x_t^\top)^{-1} b_{t-1}, \qquad \hat{y}_t = \operatorname{clip}\!\big(x_t^\top \beta_t^{\mathrm{VAW}}, -0.5, 0.5\big). \tag{3}
-$$
+```
 
-1. **Discounted RLS Update ($A_t = \gamma A_{t-1} + x_t x_t^\top$, $b_t = \gamma b_{t-1} + y_t x_t$):**
+1. **Discounted RLS Update ($`A_t = \gamma A_{t-1} + x_t x_t^\top`$, $`b_t = \gamma b_{t-1} + y_t x_t`$):**
 
-$$
+```math
 P_{\text{pre}} = \frac{1}{\gamma} P_{t-1}, \qquad P_t = P_{\text{pre}} - \frac{(P_{\text{pre}} x_t)(P_{\text{pre}} x_t)^\top}{1 + x_t^\top P_{\text{pre}} x_t}, \qquad b_t = \gamma b_{t-1} + y_t x_t. \tag{4}
-$$
+```
 
-1. **Exponentially Weighted `VAWEnsemble`:** Over experts $e \in \{1, \dots, E\}$ with $\eta = 25$:
+1. **Exponentially Weighted `VAWEnsemble`:** Over experts $`e \in \{1, \dots, E\}`$ with $`\eta = 25`$:
 
-$$
+```math
 w_{t,e} = \frac{\exp(\ell_{t-1,e})}{\sum_j \exp(\ell_{t-1,j})}, \qquad \hat{y}_t^{\text{ens}} = \sum_{e=1}^E w_{t,e} \hat{y}_{t,e}, \qquad \ell_{t,e} = \ell_{t-1,e} - \eta (\hat{y}_{t,e} - y_t)^2. \tag{5}
-$$
+```
 
 1. **AdaGrad Logistic Win-Probability Model (`AdaGradLogisticWinModel`):**
 
-$$
+```math
 \hat{p}_t = \sigma(x_t^\top w_{t-1}), \qquad g_t = (\hat{p}_t - y_t) x_t + \lambda_2 w_{t-1}, \qquad G_t = G_{t-1} + g_t \odot g_t, \qquad w_t = w_{t-1} - \frac{\eta}{\sqrt{G_t} + 10^{-8}} \odot g_t. \tag{6}
-$$
+```
 
 ### 3.3 Hybrid Bregman–FW & Euclidean Away-Step Frank–Wolfe
 
-**Continuous Cap Projection :** Minimizes regularized Euclidean distance $f(w) = \frac{1}{2}\|w - w_{\text{target}}\|_2^2 + \frac{\rho}{2}\|w\|_2^2$ over the joint cap polytope $\mathcal{P} = \{w \in [0, u_{\text{sym}}]^n : \mathbf{1}^\top w \le u_{\text{gross}},\; \sum_{i \in S_g} w_i \le u_{\text{sec}},\; \sum_{i \in C_k} w_i \le u_{\text{clu}}\}$ using exact HiGHS LP oracle $s_k = \arg\min_{s \in \mathcal{P}} \nabla f(w_k)^\top s$, duality gap $g_k = \nabla f(w_k)^\top(w_k - s_k)$, and optimal quadratic step $\gamma_k = \operatorname{clip}\!\big(g_k / ((1+\rho)\|s_k - w_k\|_2^2), 0, 1\big)$.
+**Continuous Cap Projection :** Minimizes regularized Euclidean distance $`f(w) = \frac{1}{2}\Vert w - w_{\text{target}}\Vert _2^2 + \frac{\rho}{2}\Vert w\Vert _2^2`$ over the joint cap polytope $`\mathcal{P} = \{w \in [0, u_{\text{sym}}]^n : \mathbf{1}^\top w \le u_{\text{gross}},\; \sum_{i \in S_g} w_i \le u_{\text{sec}},\; \sum_{i \in C_k} w_i \le u_{\text{clu}}\}`$ using exact HiGHS LP oracle $`s_k = \arg\min_{s \in \mathcal{P}} \nabla f(w_k)^\top s`$, duality gap $`g_k = \nabla f(w_k)^\top(w_k - s_k)`$, and optimal quadratic step $`\gamma_k = \operatorname{clip}\!\big(g_k / ((1+\rho)\Vert s_k - w_k\Vert _2^2), 0, 1\big)`$.
 
-**Shadow Euclidean Away-Step FW (`solve_away_step_quadratic`):** For SPD Hessian $H \succ 0$, objective $\frac{1}{2}(x - t)^\top H (x - t)$, and active convex hull $x_k = \sum_{i \in \mathcal{A}_k} \alpha_i v_i$:
+**Shadow Euclidean Away-Step FW (`solve_away_step_quadratic`):** For SPD Hessian $`H \succ 0`$, objective $`\frac{1}{2}(x - t)^\top H (x - t)`$, and active convex hull $`x_k = \sum_{i \in \mathcal{A}_k} \alpha_i v_i`$:
 
-- Toward vertex $s_k = \arg\min_{s \in \mathcal{P}} \nabla f(x_k)^\top s$ with FW gap $g_k^{\mathrm{FW}} = \nabla f(x_k)^\top(x_k - s_k)$;
-- Away vertex $v_k = \arg\max_{v \in \mathcal{A}_k} \nabla f(x_k)^\top v$ with away gap $g_k^{\mathrm{A}} = \nabla f(x_k)^\top(v_k - x_k)$.
-- Take **away step** $d_k = x_k - v_k$ with $\gamma_{\max} = \frac{\alpha_{v_k}}{1 - \alpha_{v_k}}$ if $g_k^{\mathrm{A}} > g_k^{\mathrm{FW}}$ and $|\mathcal{A}_k| > 1$, else **toward step** $d_k = s_k - x_k$ with $\gamma_{\max} = 1$. Exact step size:
+- Toward vertex $`s_k = \arg\min_{s \in \mathcal{P}} \nabla f(x_k)^\top s`$ with FW gap $`g_k^{\mathrm{FW}} = \nabla f(x_k)^\top(x_k - s_k)`$;
+- Away vertex $`v_k = \arg\max_{v \in \mathcal{A}_k} \nabla f(x_k)^\top v`$ with away gap $`g_k^{\mathrm{A}} = \nabla f(x_k)^\top(v_k - x_k)`$.
+- Take **away step** $`d_k = x_k - v_k`$ with $`\gamma_{\max} = \frac{\alpha_{v_k}}{1 - \alpha_{v_k}}`$ if $`g_k^{\mathrm{A}} \gt g_k^{\mathrm{FW}}`$ and $`\vert \mathcal{A}_k\vert \gt 1`$, else **toward step** $`d_k = s_k - x_k`$ with $`\gamma_{\max} = 1`$. Exact step size:
 
-$$
+```math
 \gamma_k = \operatorname{clip}\!\left(\frac{-\nabla f(x_k)^\top d_k}{d_k^\top H d_k},\; 0,\; \gamma_{\max}\right). \tag{7}
-$$
+```
 
 ### 3.4 ProjectFW Bernoulli-KL Binary Marginal Polytope & Cost-Market Certificate
 
-For feasible binary polytope $\mathcal{M} = \operatorname{conv}\{z \in \{0, 1\}^n : A_{\text{ub}} z \le b_{\text{ub}},\; A_{\text{eq}} z = b_{\text{eq}},\; z_F = c_F\}$ and target marginal $q \in (0, 1)^n$, ProjectFW minimizes coordinate-wise Bernoulli KL divergence:
+For feasible binary polytope $`\mathcal{M} = \operatorname{conv}\{z \in \{0, 1\}^n : A_{\text{ub}} z \le b_{\text{ub}},\; A_{\text{eq}} z = b_{\text{eq}},\; z_F = c_F\}`$ and target marginal $`q \in (0, 1)^n`$, ProjectFW minimizes coordinate-wise Bernoulli KL divergence:
 
-$$
+```math
 D_{\mathrm{KL}}(\mu \| q) = \sum_{i=1}^n \left[\mu_i \ln\frac{\mu_i}{q_i} + (1 - \mu_i)\ln\frac{1 - \mu_i}{1 - q_i}\right], \qquad \nabla D_{\mathrm{KL}}(\mu \| q)_i = \ln\frac{\mu_i}{1 - \mu_i} - \ln\frac{q_i}{1 - q_i}. \tag{8}
-$$
+```
 
-Starting from relative-interior point $u \in \operatorname{relint}(\mathcal{M})$ (mean of coordinate-extreme MILP vertices), each iteration works over the contracted polytope $\mathcal{M}_\varepsilon = (1 - \varepsilon)\mathcal{M} + \varepsilon u$, queries the exact HiGHS MILP oracle, adapts $\varepsilon \leftarrow \max\!\big(\varepsilon_{\min}, \min(\varepsilon/2,\; g_{\mathrm{FW}} / (-4 \nabla D^\top(\mu - u)))\big)$ when pointing toward the boundary, and runs fully-corrective entropic mirror descent + SLSQP over the active vertices.
+Starting from relative-interior point $`u \in \operatorname{relint}(\mathcal{M})`$ (mean of coordinate-extreme MILP vertices), each iteration works over the contracted polytope $`\mathcal{M}_\varepsilon = (1 - \varepsilon)\mathcal{M} + \varepsilon u`$, queries the exact HiGHS MILP oracle, adapts $`\varepsilon \leftarrow \max\!\big(\varepsilon_{\min}, \min(\varepsilon/2,\; g_{\mathrm{FW}} / (-4 \nabla D^\top(\mu - u)))\big)`$ when pointing toward the boundary, and runs fully-corrective entropic mirror descent + SLSQP over the active vertices.
 
-In (`SEPARABLE_BINARY_SOFTPLUS_COST_V1`), for cost function $C(q) = b \sum_i \ln(1 + e^{q_i/b})$ and target $\mu_0 = \sigma(q/b)$, every iterate certifies an exact worst-case payoff profit lower bound against the MILP minimizing vertex $v$:
+In (`SEPARABLE_BINARY_SOFTPLUS_COST_V1`), for cost function $`C(q) = b \sum_i \ln(1 + e^{q_i/b})`$ and target $`\mu_0 = \sigma(q/b)`$, every iterate certifies an exact worst-case payoff profit lower bound against the MILP minimizing vertex $`v`$:
 
-$$
+```math
 F(\mu) = \Delta q^\top \mu - C(q + \Delta q) + C(q), \qquad g(\mu, v) = \Delta q^\top(\mu - v), \qquad \Pi_{\text{net}} = F(\mu) - g(\mu, v) - \text{fee}. \tag{9}
-$$
+```
 
 ## 5. Governance & Research Firewall
 

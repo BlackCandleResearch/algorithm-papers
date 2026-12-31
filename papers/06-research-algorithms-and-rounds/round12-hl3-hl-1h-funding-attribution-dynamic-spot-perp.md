@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round12-hl3-hl-1h-funding-attribution-dynamic-spot-perp.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl3-hl-1h-funding-attribution-dynamic-spot-perp/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Nisus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl3-hl-1h-funding-attribution-dynamic-spot-perp/)
 
 # BCR-WP-157 · Nisus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round12-hl3-hl-1h-funding-attribution-dynamic-spot-perp.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl3-hl-1h-funding-attribution-dynamic-spot-perp/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Nisus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl3-hl-1h-funding-attribution-dynamic-spot-perp/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,22 +37,22 @@ Hyperliquid Perpetuals offer lower explicit trading fees (`1.5/4.5 bp`) than Hyp
 
 ### 3.1 Exact Spot-vs-Perp Breakeven Holding Period & Causal Selector
 
-$$
+```math
 T_{\text{BE}}(r_{\text{APR}}) = \frac{2 \left(f_{\text{spot}} - f_{\text{perp}}\right)}{r_{\text{APR}} / 8766} \quad \text{[hours]} \tag{1}
-$$
+```
 
-$$
+```math
 \text{Instrument}_t = \begin{cases} \text{PERP} & \text{if } 2(f_{\text{spot}} - f_{\text{perp}}) - \hat{H}_t \cdot \hat{r}_{\text{fund},t} > b_{\text{buf}} \\ \text{SPOT} & \text{otherwise} \end{cases} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $f_{\text{spot}}, f_{\text{perp}}$ | One-way Tier-0 maker fees (`4.0 bp` Spot, `1.5 bp` Perp -> `5.0 bp` round-trip Perp fee advantage) |
-| $r_{\text{APR}}$ | Annualized continuous perpetual funding rate (empirical pre-2025 HL mean `18.57%–28.16%` APR) |
-| $T_{\text{BE}}$ | Exact breakeven holding duration (`43.83h` @ `10%`, `39.85h` @ `11%`, `15.56–23.60h` @ empirical HL rates) |
-| $\hat{H}_t, b_{\text{buf}}$ | Expected holding duration and frozen switching buffer (`0.5 bp`) |
+| $`f_{\text{spot}}, f_{\text{perp}}`$ | One-way Tier-0 maker fees (`4.0 bp` Spot, `1.5 bp` Perp -> `5.0 bp` round-trip Perp fee advantage) |
+| $`r_{\text{APR}}`$ | Annualized continuous perpetual funding rate (empirical pre-2025 HL mean `18.57%–28.16%` APR) |
+| $`T_{\text{BE}}`$ | Exact breakeven holding duration (`43.83h` @ `10%`, `39.85h` @ `11%`, `15.56–23.60h` @ empirical HL rates) |
+| $`\hat{H}_t, b_{\text{buf}}`$ | Expected holding duration and frozen switching buffer (`0.5 bp`) |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/mix-08-liquidity-microstructure.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-08-liquidity-microstructure/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Amphitrite.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-08-liquidity-microstructure/)
 
 # BCR-WP-080 · Amphitrite
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/mix-08-liquidity-microstructure.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-08-liquidity-microstructure/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Amphitrite.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-08-liquidity-microstructure/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`MIX-08` couples Black Candle's regime posterior with live **Channel `C7_L2_LIQUIDITY` order-book microstructure** (`NORMAL`, `THIN_PASSIVE`, `EXHAUSTED`, `UNKNOWN`). When L2 depth is exhausted (`book_walk_bps >= 45` bps or `+inf`), `MIX-08` vetoes all new entries (`SKIP`) and moves target sleeves to 100% cash; when the book is thin (`spread >= 15` bps, `book_walk >= 22.5` bps, or `LawI low_liquidity == TRUE`), it halves new directional sleeve sizes and enforces maker-only `post_only_limit` routing. On normal depth with an `F3` coil breakout launch and low venue taker fees ($\le 25$ bps), it upgrades to `marketable_limit` to avoid adverse-selection missed fills — while keeping protective stops strictly exempt at `0ms` market execution.
+`MIX-08` couples Black Candle's regime posterior with live **Channel `C7_L2_LIQUIDITY` order-book microstructure** (`NORMAL`, `THIN_PASSIVE`, `EXHAUSTED`, `UNKNOWN`). When L2 depth is exhausted (`book_walk_bps >= 45` bps or `+inf`), `MIX-08` vetoes all new entries (`SKIP`) and moves target sleeves to 100% cash; when the book is thin (`spread >= 15` bps, `book_walk >= 22.5` bps, or `LawI low_liquidity == TRUE`), it halves new directional sleeve sizes and enforces maker-only `post_only_limit` routing. On normal depth with an `F3` coil breakout launch and low venue taker fees ($`\le 25`$ bps), it upgrades to `marketable_limit` to avoid adverse-selection missed fills — while keeping protective stops strictly exempt at `0ms` market execution.
 
 ## 2. Algorithm Specification
 
@@ -35,7 +35,7 @@
 | `L2LiquidityState` | Trigger Condition | Entry Permissions | Sleeve Sizing | Order Type |
 | --- | --- | --- | --- | --- |
 | **`EXHAUSTED`** | `book_walk_bps == +inf` OR `>= 45.0` bps | All archetypes `SKIP` | `100%` `cash_reserve` | `post_only_limit` |
-| **`THIN_PASSIVE`** | `law1_low_liq == TRUE` OR `spread >= 15.0` bps OR `walk >= 22.5` bps | Baseline | Directional sleeves $\times 0.50$ | `post_only_limit` |
+| **`THIN_PASSIVE`** | `law1_low_liq == TRUE` OR `spread >= 15.0` bps OR `walk >= 22.5` bps | Baseline | Directional sleeves $`\times 0.50`$ | `post_only_limit` |
 | **`NORMAL` / `UNKNOWN`** + `coil_breakout_launch` + `taker <= 25 bps` | Healthy depth + high-urgency breakout | Baseline | Baseline | `marketable_limit` |
 | **`NORMAL` / `UNKNOWN`** (Default) | Standard conditions | Baseline | Baseline | `post_only_limit` |
 
@@ -45,28 +45,28 @@
 
 L2 state classifier (strictly `UNKNOWN` if all three L2 measurements are `None`):
 
-$$
+```math
 L_t^{\text{L2}} = \begin{cases}
-\text{EXHAUSTED} & \text{if } w_{\text{walk},t} = +\infty \;\lor\; w_{\text{walk},t} \ge 45\text{ bps},\\
-\text{UNKNOWN} & \text{if } s_t^{\text{L2}} = d_t^{\text{L2}} = w_{\text{walk},t} = \text{None},\\
-\text{THIN\_PASSIVE} & \text{if } \text{law1\_low\_liq}_t = \text{TRUE} \;\lor\; s_t^{\text{L2}} \ge 15\text{ bps} \;\lor\; w_{\text{walk},t} \ge 22.5\text{ bps},\\
+\text{EXHAUSTED} & \text{if } w_{\text{walk},t} = +\infty \;\lor\; w_{\text{walk},t} \ge 45\text{ bps},\\ 
+\text{UNKNOWN} & \text{if } s_t^{\text{L2}} = d_t^{\text{L2}} = w_{\text{walk},t} = \text{None},\\ 
+\text{THIN\_PASSIVE} & \text{if } \text{law1\_low\_liq}_t = \text{TRUE} \;\lor\; s_t^{\text{L2}} \ge 15\text{ bps} \;\lor\; w_{\text{walk},t} \ge 22.5\text{ bps},\\ 
 \text{NORMAL} & \text{otherwise.}
 \end{cases} \tag{1}
-$$
+```
 
 Sleeve scaling and order-type dispatch:
 
-$$
+```math
 w_{k,t} = \begin{cases} 0 & L_t^{\text{L2}} = \text{EXHAUSTED},\\ 0.5\,w_{k,t}^{\text{base}} & L_t^{\text{L2}} = \text{THIN\_PASSIVE},\\ w_{k,t}^{\text{base}} & \text{otherwise,}\end{cases} \qquad \text{order}_t = \begin{cases}\text{marketable\_limit} & L_t^{\text{L2}} \notin \{\text{EXHAUSTED},\text{THIN}\} \land \text{launch}_t \land f_{\text{taker}} \le 25\text{ bps},\\ \text{post\_only\_limit} & \text{otherwise.}\end{cases} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $L_t^{\text{L2}}$ | `post.l2_liquidity_state` | Causal Channel 7 order-book liquidity state |
-| $s_t^{\text{L2}}, w_{\text{walk},t}$ | `l2_spread_bps`, `book_walk_bps` | Live L2 spread and marginal book-walk slippage (bps) |
-| $f_{\text{taker}}$ | `self.config.venue_taker_bps` | Venue taker fee rate in basis points |
+| $`L_t^{\text{L2}}`$ | `post.l2_liquidity_state` | Causal Channel 7 order-book liquidity state |
+| $`s_t^{\text{L2}}, w_{\text{walk},t}`$ | `l2_spread_bps`, `book_walk_bps` | Live L2 spread and marginal book-walk slippage (bps) |
+| $`f_{\text{taker}}`$ | `self.config.venue_taker_bps` | Venue taker fee rate in basis points |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round18-u3-nested-wf-6400-grid-and-7x7x7-3d-hypercubes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u3-nested-wf-6400-grid-and-7x7x7-3d-hypercubes/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Pyracmon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u3-nested-wf-6400-grid-and-7x7x7-3d-hypercubes/)
 
 # BCR-WP-195 · Pyracmon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round18-u3-nested-wf-6400-grid-and-7x7x7-3d-hypercubes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u3-nested-wf-6400-grid-and-7x7x7-3d-hypercubes/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Pyracmon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u3-nested-wf-6400-grid-and-7x7x7-3d-hypercubes/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@
 
 ### 3.1 Nested Expanding-Fold OOS Score & 3D Hypercube Plateau Fraction
 
-$$
+```math
 \overline{\operatorname{CER}}_5^{\text{OOS}}(\theta) = \frac{1}{8}\sum_{k=1}^{8} \operatorname{CER}_5\!\left(\{r_t(\theta)\}_{t \in [s_k, e_k)}\right), \qquad \theta = (\sigma^*, c_{\text{floor}}, d_{\text{reb}}, \mathbf{f}) \in \Theta_{6400} \tag{1}
-$$
+```
 
-$$
+```math
 P_{>\tau}(\mathcal{C}) = \frac{1}{343}\sum_{(\sigma^*, c_{\text{floor}}, d_{\text{reb}}) \in \mathcal{G}_{7\times 7\times 7}} \mathbf{1}\!\left(\operatorname{CER}_5(\sigma^*, c_{\text{floor}}, d_{\text{reb}}) > \tau\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $[s_k, e_k)$ | Eight consecutive non-overlapping pre-2025 OOS folds spanning the final `70%` (`2021–2024`) of the sealed daily return series |
-| $\mathcal{G}_{7\times 7\times 7}$ | `343`-point 3D Cartesian hypercube over `target_vol` (`0.18..0.40`), `conformal_floor` (`0.44..0.72`), and `rebalance_days` (`1..7`) |
-| $\tau \in \{17.50\%, 22.01\%\}$ | Prior-round benchmark hurdles (`R15 V1` `+17.50%` and `R16 P2` `+22.01%` pre-2025 `CER_5`) |
+| $`[s_k, e_k)`$ | Eight consecutive non-overlapping pre-2025 OOS folds spanning the final `70%` (`2021–2024`) of the sealed daily return series |
+| $`\mathcal{G}_{7\times 7\times 7}`$ | `343`-point 3D Cartesian hypercube over `target_vol` (`0.18..0.40`), `conformal_floor` (`0.44..0.72`), and `rebalance_days` (`1..7`) |
+| $`\tau \in \{17.50\%, 22.01\%\}`$ | Prior-round benchmark hurdles (`R15 V1` `+17.50%` and `R16 P2` `+22.01%` pre-2025 `CER_5`) |
 
 ## 5. Governance & Research Firewall
 

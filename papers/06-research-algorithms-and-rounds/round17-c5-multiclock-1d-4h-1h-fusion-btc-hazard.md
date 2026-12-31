@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c5-multiclock-1d-4h-1h-fusion-btc-hazard.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c5-multiclock-1d-4h-1h-fusion-btc-hazard/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Hemera.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c5-multiclock-1d-4h-1h-fusion-btc-hazard/)
 
 # BCR-WP-189 · Hemera
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c5-multiclock-1d-4h-1h-fusion-btc-hazard.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c5-multiclock-1d-4h-1h-fusion-btc-hazard/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Hemera.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c5-multiclock-1d-4h-1h-fusion-btc-hazard/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,25 +36,25 @@ Single-timeframe strategies face an inescapable trade-off: `1d` captures macro r
 
 ### 3.1 Strictly Causal Cross-Clock Projection & Tri-Horizon Allocation Rule
 
-$$
+```math
 \pi_{s \to 1h}(x; t) = x_{\max\{\tau \,:\, \text{close\_ts}_s(\tau) \le \text{close\_ts}_{1h}(t)\}}, \qquad s \in \{4h, 1d\} \tag{1}
-$$
+```
 
-$$
+```math
 p^{\text{macro}}_{i,1d} = \begin{cases} 1.00, & C^{(1d)}_{i} \ge \text{EMA}^{(1d)}_{120,i} \\ 0.72, & \text{EMA}^{(1d)}_{200,i} \le C^{(1d)}_{i} < \text{EMA}^{(1d)}_{120,i} \\ 0.35, & C^{(1d)}_{i} < \text{EMA}^{(1d)}_{200,i} \end{cases} \tag{2}
-$$
+```
 
-$$
+```math
 w^{\text{raw}}_{i,t} = \begin{cases} 0, & \text{hazard\_fire}^{(1h)}_{\text{BTC},t} = 1 \\ \operatorname{clip}\!\left(\pi_{4h\to 1h}(w^{\text{core}}_{i})\cdot \pi_{1d\to 1h}(p^{\text{macro}}_{i})\cdot\left(0.85 + 0.30(\pi_{1d\to 1h}(\hat{H}^{(1d)}_i) - 0.50)\right)\cdot d^{\text{BTC},1h}_{\text{haz},t},\; 0,\; 0.58\right), & \text{otherwise} \end{cases} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\pi_{s \to 1h}(x; t)$ | Strictly causal closed-bar lookup mapping completed `4h` or `1d` state onto the `1h` execution timestamp (`G4 delta = 0.0`) |
-| $p^{\text{macro}}_{i,1d}$ | Daily macro trend permission ladder (`1.0 / 0.72 / 0.35`) from `EMA120` and `EMA200` |
-| $\text{hazard\_fire}^{(1h)}_{\text{BTC},t}$ | Hourly `OwnBTCCrashHazard4h1h` binary trigger that overrides the 3-day rebalance grid to flatten exposure immediately |
+| $`\pi_{s \to 1h}(x; t)`$ | Strictly causal closed-bar lookup mapping completed `4h` or `1d` state onto the `1h` execution timestamp (`G4 delta = 0.0`) |
+| $`p^{\text{macro}}_{i,1d}`$ | Daily macro trend permission ladder (`1.0 / 0.72 / 0.35`) from `EMA120` and `EMA200` |
+| $`\text{hazard\_fire}^{(1h)}_{\text{BTC},t}`$ | Hourly `OwnBTCCrashHazard4h1h` binary trigger that overrides the 3-day rebalance grid to flatten exposure immediately |
 
 ## 5. Governance & Research Firewall
 

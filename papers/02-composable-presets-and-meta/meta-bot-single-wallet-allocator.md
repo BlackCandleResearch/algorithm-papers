@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/meta-bot-single-wallet-allocator.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/meta-bot-single-wallet-allocator/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Zeus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/meta-bot-single-wallet-allocator/)
 
 # BCR-WP-013 · Zeus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/meta-bot-single-wallet-allocator.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/meta-bot-single-wallet-allocator/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Zeus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/meta-bot-single-wallet-allocator/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -54,40 +54,40 @@ The live V1 bridge ( + ) reads the Primary and Venue SQLite databases through **
 
 **Integer Satoshi Conservation & Internal Netting:**
 
-$$
+```math
 \sum_{s \in \mathcal{W}} n_{s,a}(t) = N_a^{\text{wallet}}(t) \quad \forall a, \qquad n_{\text{net}} = \min\!\left(\sum_{s \in \mathcal{B}} \Delta n_s^+,\;\; \sum_{s \in \mathcal{S}} \Delta n_s^-\right) \tag{1}
-$$
+```
 
-$$
+```math
 \text{Saved}_{\text{USD}} = \frac{n_{\text{net}}}{10^8} \cdot M_t \cdot \left(2 f_{\text{taker}} + s_{\text{spread}}\right) \tag{2}
-$$
+```
 
 **Gate 3 V1 Cost Hurdle (Increases Only):**
 
-$$
+```math
 H_3(\text{bps}) = 2 \cdot (2 f_{\text{taker,bps}}) + \Delta p_{\text{walk,bps}}(\Delta Q) + 6.0 \cdot \mathbf{1}\!\left\{\text{burst}_t \ge 1.75\right\}, \qquad \text{pass}_3 \iff e_{\text{prior},s} \ge H_3 \tag{3}
-$$
+```
 
 **Gate 4 Aggregate Allocation Constraints:**
 
-$$
+```math
 w_{s,t} \le \min\!\left(w_{s,t}^{\text{proposal}},\; w_{s,t}^{\text{HarTiltM3}}\right), \qquad \sum_{s \in \mathcal{W}_a} w_{s,t} \le 0.40, \qquad \sum_{s \in \mathcal{W}} w_{s,t} \le 0.90 \cdot \begin{cases} 0.50, & \text{BEAR} \\ 1.00, & \text{otherwise} \end{cases} \tag{4}
-$$
+```
 
 **Gate 5 Volatility & Bellman Deadband:**
 
-$$
+```math
 \hat{\sigma}_{28,t} = \sqrt{365.25} \cdot \operatorname{SD}_{28}\!\left(\ln\frac{C_k}{C_{k-1}}\right), \qquad \delta_5 = \min\!\left(0.02,\; \delta_{\text{Bellman}}(\kappa_{\text{rt}}, \hat{\sigma}_{28,t})\right) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $n_{s,a}(t), N_a^{\text{wallet}}(t)$ | Virtual sleeve satoshis and physical wallet satoshis |
-| $n_{\text{net}}$ | Internally matched satoshis avoiding external exchange fees |
-| $e_{\text{prior},s}$ | Sleeve operator edge prior (`120–200 bps`) |
-| $\delta_5$ | Gate 5 Bellman no-trade deadband half-width |
+| $`n_{s,a}(t), N_a^{\text{wallet}}(t)`$ | Virtual sleeve satoshis and physical wallet satoshis |
+| $`n_{\text{net}}`$ | Internally matched satoshis avoiding external exchange fees |
+| $`e_{\text{prior},s}`$ | Sleeve operator edge prior (`120–200 bps`) |
+| $`\delta_5`$ | Gate 5 Bellman no-trade deadband half-width |
 
 ## 5. Governance & Research Firewall
 

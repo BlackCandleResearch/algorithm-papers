@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round12-hl6-hydra-hl-prime-shadow-router-copula20k.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl6-hydra-hl-prime-shadow-router-copula20k/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Orion.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl6-hydra-hl-prime-shadow-router-copula20k/)
 
 # BCR-WP-160 · Orion
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round12-hl6-hydra-hl-prime-shadow-router-copula20k.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl6-hydra-hl-prime-shadow-router-copula20k/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Orion.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl6-hydra-hl-prime-shadow-router-copula20k/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -30,28 +30,28 @@
 
 - **Frozen New Parameters (`3 <= 3`):** `core_budget_floor = 0.80`, `dd_max = 0.22`, `bear_max_short_weight = 0.30`.
 - **9/9 Shadow Ops Certification (`shadow_paper_r12_hl/`):** Verifies `standardized notional` min-notional & `szDecimals` across 12 coins, `ALO`/`IOC` DFA conservation, monotonic millisecond nonce & cancel-storm token bucket (with unconditional protective-stop bypass), live `meta`/`spotMeta` schema drift watchdog (`REAL_CAPTURED_HL_META`), SHA-256 crash-restart idempotency & FIFO CSV recon, **`p99 = 0.1124 ms <= 50 ms`**, **`exact-zero` batch-streaming parity**, and `0` AST violations across `18` modules.
-- **20,000-Path Clayton Copula Stress:** `10` regimes × `2,000` paths (`seed = 20261229`) with exact lower-tail dependence $\lambda_L = 2^{-1/\theta} > 0.70$ and standardized Student-$t$ ($\nu = 3$) marginals.
+- **20,000-Path Clayton Copula Stress:** `10` regimes × `2,000` paths (`seed = 20261229`) with exact lower-tail dependence $`\lambda_L = 2^{-1/\theta} \gt 0.70`$ and standardized Student-$`t`$ ($`\nu = 3`$) marginals.
 - **Unpruned Matrix Coverage (`137` cells):** `133 VERIFIED` (`128` pre-2025 + `5` retro) + `4 BLOCKED` (`0` failed, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Undiluted Core Budget Floor & Marshall–Olkin Clayton Lower-Tail Copula
 
-$$
+```math
 w_{\text{core},t} \ge \max(0.75,\; w_{\text{floor}} = 0.80), \qquad w_{\text{sat},t} \le 1 - w_{\text{core},t} \tag{1}
-$$
+```
 
-$$
+```math
 C_\theta(u_1, \dots, u_d) = \left( \sum_{i=1}^d u_i^{-\theta} - d + 1 \right)^{-1/\theta}, \qquad \lambda_L = 2^{-1/\theta} > 0.70 \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $w_{\text{floor}}, \text{dd}_{\max}, w_{\text{short,max}}$ | Frozen Core floor (`0.80`), static-bear DD cap (`0.22`), and bear-perp cap (`0.30`) |
-| $C_\theta, \lambda_L$ | Clayton copula generator parameter $\theta$ and exact lower-tail crash dependence $\lambda_L > 0.70$ |
-| $\text{PBO}$ | Purged CPCV (`10` splits, `5` test groups, `252` combos, `purge=5d`, `embargo=5d`) Probability of Backtest Overfitting |
+| $`w_{\text{floor}}, \text{dd}_{\max}, w_{\text{short,max}}`$ | Frozen Core floor (`0.80`), static-bear DD cap (`0.22`), and bear-perp cap (`0.30`) |
+| $`C_\theta, \lambda_L`$ | Clayton copula generator parameter $`\theta`$ and exact lower-tail crash dependence $`\lambda_L \gt 0.70`$ |
+| $`\text{PBO}`$ | Purged CPCV (`10` splits, `5` test groups, `252` combos, `purge=5d`, `embargo=5d`) Probability of Backtest Overfitting |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round16-p3-yang-zhang-har-rv-vol-target.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p3-yang-zhang-har-rv-vol-target/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Coeus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p3-yang-zhang-har-rv-vol-target/)
 
 # BCR-WP-179 · Coeus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round16-p3-yang-zhang-har-rv-vol-target.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p3-yang-zhang-har-rv-vol-target/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Coeus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p3-yang-zhang-har-rv-vol-target/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,33 +28,33 @@ Close-to-close volatility estimators discard intrabar high-low range information
 
 ## 2. Algorithm Specification
 
-- **Yang–Zhang (2000) Minimum-Variance OHLC Estimator (`_yang_zhang_window_vol`):** Combines overnight gap variance $\sigma_o^2 = \operatorname{Var}(\ln(O_i/C_{i-1}))$, open-to-close variance $\sigma_c^2 = \operatorname{Var}(\ln(C_i/O_i))$, and Rogers–Satchell drift-independent range variance $\sigma_{\text{RS}}^2$ via optimal weight $k = 0.34 / (1.34 + (m+1)/(m-1))$, annualized at `2,191.5` 4h bars/year.
-- **HAR-RV Multi-Horizon Forecast & Fast Shock Damper (`compute_yang_zhang_har_rv`):** Blends $\hat{\sigma}_{\text{HAR-YZ}} = \operatorname{clip}(0.12 \min(\text{RV}_{4h}, 2.5) + 0.30\,\text{RV}_{1d} + 0.38\,\text{RV}_{7d} + 0.20\,\text{RV}_{21d}, 0.15, 2.50)$ and scales spot weight by $m_{\text{shock}} = \max(0.65, 1 - 0.30 \max(0, \text{RV}_{1d}/\max(\text{RV}_{21d}, 0.15) - 1.45))$.
+- **Yang–Zhang (2000) Minimum-Variance OHLC Estimator (`_yang_zhang_window_vol`):** Combines overnight gap variance $`\sigma_o^2 = \operatorname{Var}(\ln(O_i/C_{i-1}))`$, open-to-close variance $`\sigma_c^2 = \operatorname{Var}(\ln(C_i/O_i))`$, and Rogers–Satchell drift-independent range variance $`\sigma_{\text{RS}}^2`$ via optimal weight $`k = 0.34 / (1.34 + (m+1)/(m-1))`$, annualized at `2,191.5` 4h bars/year.
+- **HAR-RV Multi-Horizon Forecast & Fast Shock Damper (`compute_yang_zhang_har_rv`):** Blends $`\hat{\sigma}_{\text{HAR-YZ}} = \operatorname{clip}(0.12 \min(\text{RV}_{4h}, 2.5) + 0.30\,\text{RV}_{1d} + 0.38\,\text{RV}_{7d} + 0.20\,\text{RV}_{21d}, 0.15, 2.50)`$ and scales spot weight by $`m_{\text{shock}} = \max(0.65, 1 - 0.30 \max(0, \text{RV}_{1d}/\max(\text{RV}_{21d}, 0.15) - 1.45))`$.
 - **Cross-Fee & LOO Impact:** Achieves Round 16's strongest `kraken_80bp` performance (`-1.54% CER_5`, `standardized notional`, `30.07%` DD), delivers exact `exact-zero` parity in `wic_candidate_r16.stdlib_yang_zhang_har_rv`, and provides the #2 largest positive LOO lift inside `P7` (`-1.27 pp CER_5` when removed, retro DD worsens `+2.00 pp`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Yang–Zhang OHLC Variance, HAR-RV Cascade & Vol-Shock Damper
 
-$$
+```math
 \hat{\sigma}_{\text{YZ},w}^2 = \sigma_{o,w}^2 + k_w \sigma_{c,w}^2 + (1 - k_w)\,\sigma_{\text{RS},w}^2, \qquad k_w = \frac{0.34}{1.34 + \frac{m+1}{\max(m-1, 1)}} \tag{1}
-$$
+```
 
-$$
+```math
 \hat{\sigma}_{\text{HAR-YZ}}(t) = \operatorname{clip}\!\left(0.12\min(\text{RV}_{4h}, 2.5) + 0.30\,\text{RV}_{1d} + 0.38\,\text{RV}_{7d} + 0.20\,\text{RV}_{21d},\; 0.15,\; 2.50\right) \tag{2}
-$$
+```
 
-$$
+```math
 m_{\text{shock}}(t) = \max\!\left(0.65,\; 1 - 0.30 \max\!\left(0,\; \frac{\text{RV}_{1d}}{\max(\text{RV}_{21d}, 0.15)} - 1.45\right)\right) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\sigma_{o,w}^2, \sigma_{c,w}^2, \sigma_{\text{RS},w}^2$ | Overnight jump, open-to-close, and Rogers–Satchell OHLC variance components over window $w$ (`7/43/127` 4h bars) |
-| $\hat{\sigma}_{\text{HAR-YZ}}(t)$ | 4-horizon (`4h/1d/7d/21d`) annualized volatility fed into vol-targeting, `H3` ATR stops, and `M1` Skorokhod half-width |
-| $m_{\text{shock}}(t) \in [0.65, 1.0]$ | Fast crash-reactivity damper activating when `1d` Yang–Zhang vol exceeds `1.45x` `21d` baseline |
+| $`\sigma_{o,w}^2, \sigma_{c,w}^2, \sigma_{\text{RS},w}^2`$ | Overnight jump, open-to-close, and Rogers–Satchell OHLC variance components over window $`w`$ (`7/43/127` 4h bars) |
+| $`\hat{\sigma}_{\text{HAR-YZ}}(t)`$ | 4-horizon (`4h/1d/7d/21d`) annualized volatility fed into vol-targeting, `H3` ATR stops, and `M1` Skorokhod half-width |
+| $`m_{\text{shock}}(t) \in [0.65, 1.0]`$ | Fast crash-reactivity damper activating when `1d` Yang–Zhang vol exceeds `1.45x` `21d` baseline |
 
 ## 5. Governance & Research Firewall
 

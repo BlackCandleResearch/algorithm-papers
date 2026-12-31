@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round4-a-weekly-bocpd.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round4-a-weekly-bocpd/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Morpheus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round4-a-weekly-bocpd/)
 
 # BCR-WP-104 · Morpheus
 
@@ -16,29 +16,29 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round4-a-weekly-bocpd.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round4-a-weekly-bocpd/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Morpheus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round4-a-weekly-bocpd/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-In the Round 4 pilot (`#41` `mixture` and `#45` `tangent`), a 13-week 3-state drift mixture collapsed algebraically to a monotone function of the unweighted sum $S_t = \sum_{i=39}^{51} z_i$ — completely ignoring **when** inside the 13-week window gains or losses occurred.
+In the Round 4 pilot (`#41` `mixture` and `#45` `tangent`), a 13-week 3-state drift mixture collapsed algebraically to a monotone function of the unweighted sum $`S_t = \sum_{i=39}^{51} z_i`$ — completely ignoring **when** inside the 13-week window gains or losses occurred.
 
-Family A replaces that static sum with an exact **Adams–MacKay (2007) Bayesian Online Changepoint Detection (BOCPD)** recursion under a constant weekly hazard rate $h = 1/13$ (mean regime duration 13 weeks), which collapses cleanly to a 3-state Hidden Markov forward filter with uniform reset prior:
+Family A replaces that static sum with an exact **Adams–MacKay (2007) Bayesian Online Changepoint Detection (BOCPD)** recursion under a constant weekly hazard rate $`h = 1/13`$ (mean regime duration 13 weeks), which collapses cleanly to a 3-state Hidden Markov forward filter with uniform reset prior:
 
 > *Does allowing stochastic drift resets at unknown changepoints — weighting recent standardized weekly returns more heavily whenever a regime shift is likely — outperform the order-invariant pilot `mixture`, its linear `tangent` control, static `week50`, and Native P150 on BTC and ETH after `80 bp/side` friction?*
 
 ## 2. Algorithm Specification
 
 - **Inputs (strictly causal weekly `20:00 UTC` log returns):**
-- Weekly log return $r_t = \ln(P_t / P_{t-1})$ evaluated on each weekday schedule $d \in \{0, \dots, 6\}$.
-- Strictly prior 26-week rolling sample standard deviation $\sigma_{t,\text{prior}}$ (`ddof = 1`, floored at $10^{-8}$).
-- Standardized, clipped weekly innovation $z_t = \operatorname{clip}(r_t / \sigma_{t,\text{prior}},\; -3.0,\; +3.0)$.
+- Weekly log return $`r_t = \ln(P_t / P_{t-1})`$ evaluated on each weekday schedule $`d \in \{0, \dots, 6\}`$.
+- Strictly prior 26-week rolling sample standard deviation $`\sigma_{t,\text{prior}}`$ (`ddof = 1`, floored at $`10^{-8}`$).
+- Standardized, clipped weekly innovation $`z_t = \operatorname{clip}(r_t / \sigma_{t,\text{prior}},\; -3.0,\; +3.0)`$.
 - **BOCPD / Reset Filter Parameters (Frozen):**
-- Three discrete standardized drift states: $d \in \{-0.35,\; 0.0,\; +0.35\}$.
-- Corresponding state target spot weights: $w^{(0)} = (0.10,\; 0.40,\; 0.80)$.
-- Constant weekly changepoint hazard: $H(\tau) \equiv h = 1/13$, resetting to uniform prior $\pi_0(k) = 1/3$ (so $h\,\pi_0(k) = 1/39$).
-- Rebalance deadband: `5 pp` (`|w_t^* - u_t| < 0.05` skips trade when $w_t^* > 0$).
+- Three discrete standardized drift states: $`d \in \{-0.35,\; 0.0,\; +0.35\}`$.
+- Corresponding state target spot weights: $`w^{(0)} = (0.10,\; 0.40,\; 0.80)`$.
+- Constant weekly changepoint hazard: $`H(\tau) \equiv h = 1/13`$, resetting to uniform prior $`\pi_0(k) = 1/3`$ (so $`h\,\pi_0(k) = 1/39`$).
+- Rebalance deadband: `5 pp` (`|w_t^* - u_t| < 0.05` skips trade when $`w_t^* \gt 0`$).
 - **Comparators & Controls:**
 - Pilot `mixture` (`#41`), pilot `tangent` (`#45`), static `week50`, and Native P150 (`native`).
 - **Execution & Cost Model:**
@@ -48,38 +48,38 @@ Family A replaces that static sum with an exact **Adams–MacKay (2007) Bayesian
 
 ### 3.1 Causal Standardized Weekly Innovation
 
-$$
+```math
 \sigma_{t,\text{prior}} = \max\!\left(\sqrt{\frac{1}{25}\sum_{j=1}^{26}\left(r_{t-j} - \bar{r}_{t-26:t-1}\right)^2},\; 10^{-8}\right), \qquad z_t = \operatorname{clip}\!\left(\frac{r_t}{\sigma_{t,\text{prior}}},\; -3.0,\; +3.0\right) \tag{1}
-$$
+```
 
 ### 3.2 Exact Constant-Hazard BOCPD / Drift-Reset Forward Recursion
 
-Under Adams & MacKay (2007) with constant hazard $h = 1/13$, discrete drift states $d_k \in \{-0.35, 0, +0.35\}$, and reset prior $\pi_0(k) = 1/3$, marginalizing over run length $\tau_t$ yields the exact recursive state posterior $p_t(d_k) \equiv \pi_t(k)$:
+Under Adams & MacKay (2007) with constant hazard $`h = 1/13`$, discrete drift states $`d_k \in \{-0.35, 0, +0.35\}`$, and reset prior $`\pi_0(k) = 1/3`$, marginalizing over run length $`\tau_t`$ yields the exact recursive state posterior $`p_t(d_k) \equiv \pi_t(k)`$:
 
-$$
+```math
 \pi_{\text{prior}, t}(k) = (1 - h)\,\pi_{t-1}(k) + h\,\pi_0(k) = \frac{12}{13}\,\pi_{t-1}(k) + \frac{1}{39} \tag{2}
-$$
+```
 
-$$
+```math
 \pi_t(k) = \frac{\pi_{\text{prior}, t}(k)\,\exp\!\left(d_k z_t - \frac{1}{2} d_k^2\right)}{\sum_{j=0}^{2} \pi_{\text{prior}, t}(j)\,\exp\!\left(d_j z_t - \frac{1}{2} d_j^2\right)}, \qquad k \in \{0, 1, 2\} \tag{3}
-$$
+```
 
 ### 3.3 Posterior-Expected Spot Weight
 
-$$
+```math
 w_t^\star = 0.10\,\pi_t(0) + 0.40\,\pi_t(1) + 0.80\,\pi_t(2) \in (0.10,\; 0.80) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $r_t, \sigma_{t,\text{prior}}$ | Weekly `20:00 UTC` log return and strictly prior 26-week sample volatility |
-| $z_t \in [-3, 3]$ | Causally standardized, winsorized weekly return |
-| $h = 1/13$ | Constant weekly changepoint hazard rate (13-week mean run length) |
-| $d_k \in \{-0.35, 0, +0.35\}$ | Standardized drift values for bear, neutral, and bull states |
-| $\pi_t(k)$ | Causal posterior probability of drift state $k$ at week $t$ |
-| $w_t^\star \in (0.10, 0.80)$ | Posterior-expected spot target weight |
+| $`r_t, \sigma_{t,\text{prior}}`$ | Weekly `20:00 UTC` log return and strictly prior 26-week sample volatility |
+| $`z_t \in [-3, 3]`$ | Causally standardized, winsorized weekly return |
+| $`h = 1/13`$ | Constant weekly changepoint hazard rate (13-week mean run length) |
+| $`d_k \in \{-0.35, 0, +0.35\}`$ | Standardized drift values for bear, neutral, and bull states |
+| $`\pi_t(k)`$ | Causal posterior probability of drift state $`k`$ at week $`t`$ |
+| $`w_t^\star \in (0.10, 0.80)`$ | Posterior-expected spot target weight |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c7-iterative-math-synthesis-3iter-loo-cube.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c7-iterative-math-synthesis-3iter-loo-cube/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Deucalion.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c7-iterative-math-synthesis-3iter-loo-cube/)
 
 # BCR-WP-191 · Deucalion
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c7-iterative-math-synthesis-3iter-loo-cube.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c7-iterative-math-synthesis-3iter-loo-cube/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Deucalion.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c7-iterative-math-synthesis-3iter-loo-cube/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,26 +36,26 @@
 
 ### 3.1 `C7` Iter 3 Final Score, Kept Tweaks (`2B + 2C + 3A`) & Regularized Allocation
 
-$$
+```math
 S^{\text{combo}}_{i,t} = 0.65\,\text{trend}^{\text{V1}}_{i,t} + 0.25\,R^{(8\text{-MA})}_{i,t} + 0.10\,s^{\text{F104}}_{i,t} \tag{1}
-$$
+```
 
-$$
+```math
 w^{\text{raw,Iter3}}_{i,t} = \operatorname{clip}\!\left(\mathbf{1}_{S^{\text{combo}}_{i,t} > 0.04}\cdot \operatorname{clip}\!\left(\frac{\sigma^*}{\max(\hat{\sigma}^{\text{YZ-HAR}}_{i,t}, 0.20)}, 0.12, 0.56\right)\cdot m_{\text{score}}\cdot m_{\text{shock}}\cdot \underbrace{m_H(\hat{H}_{i,t})\cdot m_{\text{ER}}(\text{ER}_{\text{geo}})}_{\text{Tweak 2B}}\cdot \underbrace{(0.5 + 0.5\,p^{\text{macro}}_{i,1d})\cdot d^{\text{conf}}_{i,t}}_{\text{Tweak 3A}},\; 0,\; 0.58\right) \tag{2}
-$$
+```
 
-$$
+```math
 w^{\text{final}}_{i,t} = \mathcal{T}_{\text{trim2C}}\left(\mathcal{R}_{\text{Skorokhod},\text{ATR3.2}}(w^{\text{raw,Iter3}}_{i,t})\right), \qquad \sigma^* = 0.28, \; d^{\text{conf}}_{\min} = 0.58 \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $S^{\text{combo}}_{i,t}$ | Weighted synthesis score blending `V1` velocity (`65%`), `8-MA` ribbon (`25%`), and `F104` ER-semivol (`10%`) |
-| $m_H \cdot m_{\text{ER}}$ (`Tweak_2B`) | Multi-horizon Kaufman-ER × Local Hurst v3 conviction multiplier (`+0.63 pp` LOO lift) |
-| $(0.5+0.5 p^{\text{macro}}_{1d}) d^{\text{conf}}$ (`Tweak_3A`) | Regularized `1d` macro EMA150/200 permission × adaptive conformal floor (`-5.68 pp` LOO DD reduction) |
-| $\mathcal{T}_{\text{trim2C}}$ (`Tweak_2C`) | Vol-climax gated `35%` profit trim firing strictly at `gain >= 25%` AND `vol_z >= 2.5 sigma` (`31` trims, `+0.35 pp` LOO lift) |
+| $`S^{\text{combo}}_{i,t}`$ | Weighted synthesis score blending `V1` velocity (`65%`), `8-MA` ribbon (`25%`), and `F104` ER-semivol (`10%`) |
+| $`m_H \cdot m_{\text{ER}}`$ (`Tweak_2B`) | Multi-horizon Kaufman-ER × Local Hurst v3 conviction multiplier (`+0.63 pp` LOO lift) |
+| $`(0.5+0.5 p^{\text{macro}}_{1d}) d^{\text{conf}}`$ (`Tweak_3A`) | Regularized `1d` macro EMA150/200 permission × adaptive conformal floor (`-5.68 pp` LOO DD reduction) |
+| $`\mathcal{T}_{\text{trim2C}}`$ (`Tweak_2C`) | Vol-climax gated `35%` profit trim firing strictly at `gain >= 25%` AND `vol_z >= 2.5 sigma` (`31` trims, `+0.35 pp` LOO lift) |
 
 ## 5. Governance & Research Firewall
 

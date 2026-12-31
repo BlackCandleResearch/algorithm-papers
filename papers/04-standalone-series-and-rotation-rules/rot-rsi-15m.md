@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/rot-rsi-15m.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-rsi-15m/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Hebe.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-rsi-15m/)
 
 # BCR-WP-045 · Hebe
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/rot-rsi-15m.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-rsi-15m/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Hebe.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-rsi-15m/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -27,44 +27,44 @@
 ## 2. Algorithm Specification
 
 - **Frozen Module Provenance:** `paper/` (initial SHA-256 `32de18bbae760135d6e345a5c6eb4a95d83481311d44261646096b4d0b925a02`, `LOOKBACK = 64` consecutive UTC candles).
-- **Entry Rule:** Wilder `RSI(14)` crosses from $\text{RSI}_{t-1} \le 30$ to $\text{RSI}_t > 30$, with positive volume on both pair bars, positive `ATR14`, stop within `[0.75%, 6.0%]`, and gross room to the prior 48-bar mean $\mu_{48} - C_t \ge \max(0.0125 C_t, C_t - P_{\text{stop}})$.
-- **Ordinary Exit Rule:** Ordinary exit when $\text{RSI}_t \ge 55$ OR $C_t \ge \mu_{48}$ (prior 48-close mean), or caller-enforced `MAX_BARS = 32` (`8h`).
-- **Protective Stop:** $P_{\text{stop}} = \min\bigl(\min_{j=0}^{5} L_{t-j} - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t\bigr)$; rejected if $P_{\text{stop}} < 0.94\,C_t$.
+- **Entry Rule:** Wilder `RSI(14)` crosses from $`\text{RSI}_{t-1} \le 30`$ to $`\text{RSI}_t \gt 30`$, with positive volume on both pair bars, positive `ATR14`, stop within `[0.75%, 6.0%]`, and gross room to the prior 48-bar mean $`\mu_{48} - C_t \ge \max(0.0125 C_t, C_t - P_{\text{stop}})`$.
+- **Ordinary Exit Rule:** Ordinary exit when $`\text{RSI}_t \ge 55`$ OR $`C_t \ge \mu_{48}`$ (prior 48-close mean), or caller-enforced `MAX_BARS = 32` (`8h`).
+- **Protective Stop:** $`P_{\text{stop}} = \min\bigl(\min_{j=0}^{5} L_{t-j} - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t\bigr)`$; rejected if $`P_{\text{stop}} \lt 0.94\,C_t`$.
 - **Shared Execution Boundaries:** Caller enforces fill timing, deduplication, `MAX_BARS`, and independent protective stop evaluation. Missing bars, gaps, duplicates, or zero-volume signal pairs fail closed.
 
 ## 3. Mathematical Formulation
 
-From the 63 bar-to-bar close changes $\Delta_k = C_k - C_{k-1}$ in the 64-bar `15m` suffix, initialize mean gain/loss over the first 14 changes and iterate Wilder's smoothing ($w = 1/14$):
+From the 63 bar-to-bar close changes $`\Delta_k = C_k - C_{k-1}`$ in the 64-bar `15m` suffix, initialize mean gain/loss over the first 14 changes and iterate Wilder's smoothing ($`w = 1/14`$):
 
-$$
+```math
 \bar{G}_k = \frac{13\bar{G}_{k-1} + \max(\Delta_k, 0)}{14}, \qquad \bar{L}_k = \frac{13\bar{L}_{k-1} + \max(-\Delta_k, 0)}{14} \tag{1}
-$$
+```
 
-$$
+```math
 \text{RSI}_k = \begin{cases} 100 \cdot \dfrac{\bar{G}_k}{\bar{G}_k + \bar{L}_k} & \text{if } \bar{G}_k + \bar{L}_k > 0 \\ 50 & \text{otherwise} \end{cases} \tag{2}
-$$
+```
 
 **Entry, Ordinary Exit & 6-Bar Swing Stop:**
 
-$$
+```math
 \text{Trigger}_t = \mathbf{1}\{\text{RSI}_{t-1} \le 30 < \text{RSI}_t\}, \qquad T_t = \frac{1}{48}\sum_{j=1}^{48} C_{t-j} \tag{3}
-$$
+```
 
-$$
+```math
 P_{\text{stop}} = \min\!\left(\min_{j=0}^{5} L_{t-j} - 0.5\,\text{ATR}_{14,\text{prior}},\; 0.9925\,C_t\right) \tag{4}
-$$
+```
 
-$$
+```math
 \text{Exit}_t = \mathbf{1}\{\text{RSI}_t \ge 55 \;\lor\; C_t \ge T_t\} \quad (\text{or } h_t \ge 32 \text{ bars}) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\bar{G}_k, \bar{L}_k$ | Wilder 14-period smoothed average gain and loss |
-| $\text{RSI}_t$ | Wilder Relative Strength Index in `[0, 100]` (`50` if both gain and loss vanish) |
-| $T_t$ | Prior 48-bar (`12h`) close mean used for both room screening and price exit |
+| $`\bar{G}_k, \bar{L}_k`$ | Wilder 14-period smoothed average gain and loss |
+| $`\text{RSI}_t`$ | Wilder Relative Strength Index in `[0, 100]` (`50` if both gain and loss vanish) |
+| $`T_t`$ | Prior 48-bar (`12h`) close mean used for both room screening and price exit |
 
 ## 5. Governance & Research Firewall
 

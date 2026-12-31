@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/preset-f104-er-semivol-asymmetric.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-f104-er-semivol-asymmetric/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Artemis.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-f104-er-semivol-asymmetric/)
 
 # BCR-WP-018 · Artemis
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/preset-f104-er-semivol-asymmetric.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-f104-er-semivol-asymmetric/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Artemis.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-f104-er-semivol-asymmetric/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -32,36 +32,36 @@ Whereas `p150_har_tilt_asymmetric` reacts to 25-day price-high breakouts, `f104_
 
 - `family = "multiscale_quality"` enforces `enable_scale_out_tp = False` via Composition Rule 2 (no fixed +k·ATR profit caps truncating right-tail compounding).
 - `enable_btc_shock_trim` is stripped automatically on non-BTC symbols (Composition Rule 3).
-- Reference resistance $R_0$ for `F2` shallow reclaim falls back to the trailing 20-bar high `max(high[t-20:t])`.
+- Reference resistance $`R_0`$ for `F2` shallow reclaim falls back to the trailing 20-bar high `max(high[t-20:t])`.
 
 ## 3. Mathematical Formulation
 
 **Backbone Entry & Exit (`F1-04`):**
 
-$$
+```math
 \text{raw\_break}_t = \mathbf{1}\!\left\{C^{(1d)}_t > \text{EMA}_{200,t}^{(1d)} \;\wedge\; \text{ER}_{36,t} \ge 0.32 \;\wedge\; \text{ER}_{72,t} \ge 0.22 \;\wedge\; A_{36,t} > 0.30 \;\wedge\; \ln\!\frac{C_t}{C_{t-48}} > 1.5\kappa_{\text{rt}}\right\} \tag{1}
-$$
+```
 
-$$
+```math
 \text{ordinary\_exit}_t = \mathbf{1}\!\left\{\left(C^{(1d)}_t < 0.98\,\text{EMA}_{200,t}^{(1d)}\right) \;\vee\; \left(A_{36,t} < -0.35 \;\wedge\; C_t < \text{EMA}_{48,t}\right)\right\} \tag{2}
-$$
+```
 
 **Combined Sized & Staged Entry Weight:**
 
-$$
+```math
 \Delta w_t = \alpha_t^{\text{M125/F2}} \cdot m_{\text{size}}(t) \cdot w_{\text{HarTiltM3}}(t) \tag{3}
-$$
+```
 
-subject to `C2c` `off_then_on` reset, per-lot `AsymmetricTrimExitPolicy` stop $S_j(t_0)$ (`3.25×` vol unit clamped `[2.5%, 14%]`), and `MicrostructureExecutionRouter` L2 routing.
+subject to `C2c` `off_then_on` reset, per-lot `AsymmetricTrimExitPolicy` stop $`S_j(t_0)`$ (`3.25×` vol unit clamped `[2.5%, 14%]`), and `MicrostructureExecutionRouter` L2 routing.
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{ER}_{36,t}, \text{ER}_{72,t}$ | 6-day and 12-day Kaufman Efficiency Ratios |
-| $A_{36,t}$ | 36-bar asymmetric log-semivolatility ratio |
-| $\alpha_t^{\text{M125/F2}}$ | Fee-aware staged tranche fraction (`1.0`, `0.65`, or `0.35`) |
-| $m_{\text{size}}(t), w_{\text{HarTiltM3}}(t)$ | Law V stress multiplier and HAR-Tilt-M3 target weight |
+| $`\text{ER}_{36,t}, \text{ER}_{72,t}`$ | 6-day and 12-day Kaufman Efficiency Ratios |
+| $`A_{36,t}`$ | 36-bar asymmetric log-semivolatility ratio |
+| $`\alpha_t^{\text{M125/F2}}`$ | Fee-aware staged tranche fraction (`1.0`, `0.65`, or `0.35`) |
+| $`m_{\text{size}}(t), w_{\text{HarTiltM3}}(t)`$ | Law V stress multiplier and HAR-Tilt-M3 target weight |
 
 ## 5. Governance & Research Firewall
 

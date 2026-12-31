@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round9-z2-80-20-core-satellite-12coin-netted.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z2-80-20-core-satellite-12coin-netted/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Menelaus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z2-80-20-core-satellite-12coin-netted/)
 
 # BCR-WP-136 · Menelaus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round9-z2-80-20-core-satellite-12coin-netted.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z2-80-20-core-satellite-12coin-netted/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Menelaus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z2-80-20-core-satellite-12coin-netted/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -43,30 +43,30 @@ Round 8 exposed an institutional multi-asset allocation paradox:
 
 ### 3.1 Ring-Fenced `80/20` Core-Satellite Partition & Capped Unseen Altcoin Satellite
 
-$$
+```math
 w_{\text{total},t} = B_{\text{core}} \cdot w_{\text{core}}(t;\,\text{BTC, ETH}) + B_{\text{sat}} \cdot w_{\text{sat}}(t;\,\mathcal{A}_{10}(t^-)), \qquad (B_{\text{core}}, B_{\text{sat}}) = (0.80, 0.20) \tag{1}
-$$
+```
 
-$$
+```math
 w_{\text{sat}}(t) = \tfrac{1}{2}\,w_{T\_S1,\mathcal{A}_{10}}(t) + \tfrac{1}{2}\,w_{\text{RawXSecTop4,SMA50},\mathcal{A}_{10}}(t), \qquad \sum_{i \in \mathcal{A}_{10}(t^-)} w_{\text{sat},i}(t) \le 1 \tag{2}
-$$
+```
 
-where coin $i$ enters $\mathcal{A}_{10}(t^-)$ strictly after standardized notional $ completed UTC days post-Kraken-listing (`core_r9/`, zero backfill).
+where coin $`i`$ enters $`\mathcal{A}_{10}(t^-)`$ strictly after standardized notional $ completed UTC days post-Kraken-listing (`core_r9/`, zero backfill).
 
 ### 3.2 Portfolio Execution Guard & Shared-Cash Netting
 
-$$
+```math
 w_{\text{exec},t} = m_{\text{ChopSPRT},t} \cdot \Pi_{\text{Skorokhod},5\text{pp}}\!\left(w_{\text{total},t}\right), \qquad \Delta q_{a,t}^{\text{net}} = \text{target\_qty}_{a,t}(w_{\text{exec},a,t}) - q_{a,t^-} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $B_{\text{core}}, B_{\text{sat}}$ | Structural Core-Satellite capital budgets (`0.80` Core / `0.20` Satellite; sensitivity tested at `75/25` and `85/15`) |
-| $\mathcal{A}_{10}(t^-)$ | Strictly causal active set of unseen `trial-02` altcoins with $\ge 180\text{d}$ completed Kraken listing history |
-| $w_{T\_S1}, w_{\text{RawXSecTop4,SMA50}}$ | `5m`-Bipower Asym-Velocity Skorokhod trend weights and `60d` Raw Cross-Sectional Momentum Top-4 (`SMA50`-gated) weights |
-| $m_{\text{ChopSPRT},t}, \Delta q_{a,t}^{\text{net}}$ | Portfolio Chop-Damped Vol-SPRT multiplier and single-account netted asset order quantity (`core_r9/`) |
+| $`B_{\text{core}}, B_{\text{sat}}`$ | Structural Core-Satellite capital budgets (`0.80` Core / `0.20` Satellite; sensitivity tested at `75/25` and `85/15`) |
+| $`\mathcal{A}_{10}(t^-)`$ | Strictly causal active set of unseen `trial-02` altcoins with $`\ge 180\text{d}`$ completed Kraken listing history |
+| $`w_{T\_S1}, w_{\text{RawXSecTop4,SMA50}}`$ | `5m`-Bipower Asym-Velocity Skorokhod trend weights and `60d` Raw Cross-Sectional Momentum Top-4 (`SMA50`-gated) weights |
+| $`m_{\text{ChopSPRT},t}, \Delta q_{a,t}^{\text{net}}`$ | Portfolio Chop-Damped Vol-SPRT multiplier and single-account netted asset order quantity (`core_r9/`) |
 
 ## 5. Governance & Research Firewall
 

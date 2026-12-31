@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/bc-63-campaign-277-studies.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/bc-63-campaign-277-studies/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Briareus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/bc-63-campaign-277-studies/)
 
 # BCR-WP-086 · Briareus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/bc-63-campaign-277-studies.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/bc-63-campaign-277-studies/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Briareus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/bc-63-campaign-277-studies/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -68,39 +68,39 @@ The **Black Candle 6.3 Mega-Campaign** was Black Candle's largest systematic lit
 
 ### 3.1 Triple Passive Benchmark & Multiplicative Cost Decay
 
-Every Black Candle 6.3 economic wallet starts with $W_0$ (`standardized notional` or `standardized notional`) under Kraken spot received-asset fee $f = 0.008$ (or legacy `26 bp` taker + `~14 bp` spread/slippage $\implies \kappa_{\text{rt}} \approx 80\text{ bp}$ round-trip) and additive adverse impact $i = 0.0004$. Across $N$ round-trips, multiplicative friction drag scales as $(1 - f)^{2N} \left(\frac{1-i}{1+i}\right)^N$, forcing gross edge per round-trip above $\frac{1}{(1-f)^2}\frac{1+i}{1-i} - 1$. A candidate passes only if it simultaneously beats:
+Every Black Candle 6.3 economic wallet starts with $`W_0`$ (`standardized notional` or `standardized notional`) under Kraken spot received-asset fee $`f = 0.008`$ (or legacy `26 bp` taker + `~14 bp` spread/slippage $`\implies \kappa_{\text{rt}} \approx 80\text{ bp}`$ round-trip) and additive adverse impact $`i = 0.0004`$. Across $`N`$ round-trips, multiplicative friction drag scales as $`(1 - f)^{2N} \left(\frac{1-i}{1+i}\right)^N`$, forcing gross edge per round-trip above $`\frac{1}{(1-f)^2}\frac{1+i}{1-i} - 1`$. A candidate passes only if it simultaneously beats:
 
-$$
+```math
 W_{\text{cand}} > \max\!\Big(W_{\text{cash}},\;\; W_{\text{costed\_hold}},\;\; W_{\text{exposure\_matched\_hold}}\Big) \tag{1}
-$$
+```
 
-under full terminal liquidation (preventing selective realization bias caught in `E101`) and a **1% 1-minute candle volume participation cap** ($q_{\text{fill}} \le 0.01 \cdot V_{1\text{m}}$).
+under full terminal liquidation (preventing selective realization bias caught in `E101`) and a **1% 1-minute candle volume participation cap** ($`q_{\text{fill}} \le 0.01 \cdot V_{1\text{m}}`$).
 
 ### 3.2 Decision-Hash Deduplication & Romano–Wolf Stepwise FWER (`M122`)
 
-Before multiple testing, strategies with identical SHA-256 decision vectors (functional aliases such as `m39extra60`'s `MA.2.1.0.400` and `OBV.2.1.0.400`) are collapsed. For remaining hypotheses $k \in \mathcal{K}$ with log-return differential series $d_{k,t}$ and partial-block variance estimator $\hat{Q}_k$, Romano–Wolf stepwise studentized max-statistic tests:
+Before multiple testing, strategies with identical SHA-256 decision vectors (functional aliases such as `m39extra60`'s `MA.2.1.0.400` and `OBV.2.1.0.400`) are collapsed. For remaining hypotheses $`k \in \mathcal{K}`$ with log-return differential series $`d_{k,t}`$ and partial-block variance estimator $`\hat{Q}_k`$, Romano–Wolf stepwise studentized max-statistic tests:
 
-$$
+```math
 T_{\max}^{(r)} = \max_{k \in \mathcal{K}_r} \frac{\bar{d}_k}{\sqrt{\hat{Q}_k / T}}, \qquad p_{k}^{\text{RW}} = \frac{1 + \sum_{b=1}^{B}\mathbf{1}\!\left[T_{\max}^{(r),*b} \ge t_k\right]}{B + 1}, \tag{2}
-$$
+```
 
 supplemented by Holm–Bonferroni step-down adjustment and leave-best-3-day / leave-best-30-day deletion checks.
 
 ### 3.3 Representative Flagship Formulations Evaluated
 
-- **`M125c` (`NDLinear` `336h -> 96h`):** Causal moving-average trend + residual linear projection $\hat{y}_{t+96} = W_{\text{trend}}\,\bar{x}_{t-335:t} + W_{\text{res}}\,(x_{t-335:t} - \bar{x}_{t-335:t})$ refit annually.
+- **`M125c` (`NDLinear` `336h -> 96h`):** Causal moving-average trend + residual linear projection $`\hat{y}_{t+96} = W_{\text{trend}}\,\bar{x}_{t-335:t} + W_{\text{res}}\,(x_{t-335:t} - \bar{x}_{t-335:t})`$ refit annually.
 - **`M121c` (Exact Rational Tie-Repaired Cross-Sectional Ranker):** Exact deterministic tie resolution eliminating `82/234` IEEE-754 float-tie flips observed in `M121b`.
 - **`M124` (31-Day LODO Calendar Selector):** Leave-one-day-out robust phase mean over rolling 31-day calendar slots.
-- **`M110` (Law V Bear-Cash Portfolio Optimizer):** Nested Clustered Optimization (NCO), Black–Litterman, and Risk Parity gated to `0%` cash whenever trailing 60-day BTC return $< -10\%$.
+- **`M110` (Law V Bear-Cash Portfolio Optimizer):** Nested Clustered Optimization (NCO), Black–Litterman, and Risk Parity gated to `0%` cash whenever trailing 60-day BTC return $`\lt -10\%`$.
 
 ## 4. Symbol Glossary
 
 | Symbol |
 | --- |
-| $f, i, \kappa_{\text{rt}}$ |
-| $V_{1\text{m}}, q_{\text{fill}}$ |
-| $d_{k,t}, \hat{Q}_k$ |
-| $T_{\max}^{(r)}, p_k^{\text{RW}}$ |
+| $`f, i, \kappa_{\text{rt}}`$ |
+| $`V_{1\text{m}}, q_{\text{fill}}`$ |
+| $`d_{k,t}, \hat{Q}_k`$ |
+| $`T_{\max}^{(r)}, p_k^{\text{RW}}`$ |
 
 ## 5. Governance & Research Firewall
 

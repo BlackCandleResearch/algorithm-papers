@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round11-h3-hydra-exit-gapfill-leungli-atropos-phoenix-quarantine.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h3-hydra-exit-gapfill-leungli-atropos-phoenix-quarantine/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Ladon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h3-hydra-exit-gapfill-leungli-atropos-phoenix-quarantine/)
 
 # BCR-WP-151 · Ladon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round11-h3-hydra-exit-gapfill-leungli-atropos-phoenix-quarantine.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h3-hydra-exit-gapfill-leungli-atropos-phoenix-quarantine/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Ladon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h3-hydra-exit-gapfill-leungli-atropos-phoenix-quarantine/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,23 +37,23 @@ Naive fixed stops suffer both cliff stop-out whipsaw and unrealistic backtest fi
 
 ### 3.1 Drift-Widened Leung–Li Trailing Floor & Jump-Adjusted `1m` Gap Fill
 
-$$
+```math
 S_t = M_t \exp\!\left(-\left(k_{\text{base}} + \beta\,\max(0, \hat{\mu}_t / \hat{\sigma}_t)\right)\hat{\sigma}_t\right), \qquad P_{\text{fill},t} = \min\!\left(S_t,\; O_{1\text{m},t}\right)\cdot\left(1 - \delta_{\text{gap}}\right) \tag{1}
-$$
+```
 
 ### 3.2 Dual-Tier Core/Satellite Cushion & Cash Quarantine Conservation
 
-$$
+```math
 \text{DD}_{\max,\text{core}} = 0.18, \qquad \text{DD}_{\max,\text{sat}} = 0.08, \qquad \text{Cash}_{\text{quarantine},t} = \text{Cash}_{\text{quarantine},t-1} + \sum_{a \in \text{Stopped}_t} \text{Proceeds}_{a,t} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $M_t,\, S_t$ | Running peak price since entry and drift-widened Leung–Li optimal trailing floor (`k_base=3.2`, `beta=1.25`) |
-| $O_{1\text{m},t},\, \delta_{\text{gap}}$ | Realized `1m` bar open on gap-through and downward gap-slippage penalty |
-| $\text{Cash}_{\text{quarantine},t}$ | Stop-freed USD locked out of intra-week reallocation until next clean scheduled rebalance |
+| $`M_t,\, S_t`$ | Running peak price since entry and drift-widened Leung–Li optimal trailing floor (`k_base=3.2`, `beta=1.25`) |
+| $`O_{1\text{m},t},\, \delta_{\text{gap}}`$ | Realized `1m` bar open on gap-through and downward gap-slippage penalty |
+| $`\text{Cash}_{\text{quarantine},t}`$ | Stop-freed USD locked out of intra-week reallocation until next clean scheduled rebalance |
 
 ## 5. Governance & Research Firewall
 

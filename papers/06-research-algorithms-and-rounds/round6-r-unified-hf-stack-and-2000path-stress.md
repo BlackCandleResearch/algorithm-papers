@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round6-r-unified-hf-stack-and-2000path-stress.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round6-r-unified-hf-stack-and-2000path-stress/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Jason.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round6-r-unified-hf-stack-and-2000path-stress/)
 
 # BCR-WP-122 · Jason
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round6-r-unified-hf-stack-and-2000path-stress.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round6-r-unified-hf-stack-and-2000path-stress/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Jason.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round6-r-unified-hf-stack-and-2000path-stress/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -29,9 +29,9 @@ Having independently developed four orthogonal architectural pillars across Fami
 ## 2. Algorithm Specification
 
 - **Four-Pillar Orthogonal Composition (Zero Free Interaction Parameters):**
-- **Pillar `Q` (Allocation):** `126d` `50/50` Ledoit–Wolf + Estrada downside semicovariance HRP on $\Delta_4$ ($\hat{\mu} \equiv \mathbf{0}$) projected through the `5 pp` Skorokhod $\ell_1$ deadband.
-- **Pillar `N` (High-Frequency Volatility Scaling):** Strictly causal own-market `5m` Bipower + Student-$t$ `GAS(1,1)` (`phi = 0.985, kappa = 0.045, nu = 5.0`) + PWM EVT GPD tail uplift (`max_xi = 0.45, max_uplift = 0.35`), scaling native sleeve sizing by $\operatorname{clip}(\hat{\sigma}_{\text{RV60}} / \hat{\sigma}_{\text{GAS-EVT}}, 0.55, 1.45)$.
-- **Pillar `M` (Crisis Guard):** Asymmetric downside Page–CUSUM (`vol_window = 60d`, `k_asym = 0.75`, `h_1 = 4.5 / h_2 = 7.0`, joint `dd_1 = 12% / dd_2 = 22%`, `recovery_days = 10`) multiplying base weights cleanly by $m_t \in \{1.00, 0.50, 0.25\}$ (zero $0.5^k$ decay).
+- **Pillar `Q` (Allocation):** `126d` `50/50` Ledoit–Wolf + Estrada downside semicovariance HRP on $`\Delta_4`$ ($`\hat{\mu} \equiv \mathbf{0}`$) projected through the `5 pp` Skorokhod $`\ell_1`$ deadband.
+- **Pillar `N` (High-Frequency Volatility Scaling):** Strictly causal own-market `5m` Bipower + Student-$`t`$ `GAS(1,1)` (`phi = 0.985, kappa = 0.045, nu = 5.0`) + PWM EVT GPD tail uplift (`max_xi = 0.45, max_uplift = 0.35`), scaling native sleeve sizing by $`\operatorname{clip}(\hat{\sigma}_{\text{RV60}} / \hat{\sigma}_{\text{GAS-EVT}}, 0.55, 1.45)`$.
+- **Pillar `M` (Crisis Guard):** Asymmetric downside Page–CUSUM (`vol_window = 60d`, `k_asym = 0.75`, `h_1 = 4.5 / h_2 = 7.0`, joint `dd_1 = 12% / dd_2 = 22%`, `recovery_days = 10`) multiplying base weights cleanly by $`m_t \in \{1.00, 0.50, 0.25\}`$ (zero $`0.5^k`$ decay).
 - **Pillar `O` (Execution):** Stage-0 cross-sleeve internal netting followed by urgency-tiered conservative `1m` post-only maker (`60m` scheduled / `15m` breakout, `25 bp` maker / `80 bp` fallback, `eps_queue = 5 bp` primary / `15 bp` stress) + instant `0m` protective-stop taker.
 - **Pre-Committed `exact-zero`-Residual 4-Way Leave-One-Out Ablation Bridge:**
 - `R_ABL_NO_CUSUM` (`N+O+Q`), `R_ABL_NO_MAKER` (`M+N+Q`), **`R_ABL_NO_GAS_VOL` (`M+O+Q`, `R6-R-0028`)**, `R_ABL_NO_HRP` (`M+N+O`), plus `R_STRESS_MC_50PCT_FILL_MISS` (`R6-R-0135`, `50%` random fill deletion).
@@ -42,38 +42,38 @@ Having independently developed four orthogonal architectural pillars across Fami
 
 ### 3.1 End-to-End 4-Pillar Composition Identity
 
-$$
+```math
 w_{\text{exec}, t} = m_{\text{CUSUM}, t}(M) \cdot \Pi_{\text{Skorokhod},\,5\text{pp}}\!\left[\, w_{\text{HRP-SemiCorr}, t}(Q) \odot s_{\text{Own-5m-Bipower-GAS-EVT}, t}(N) \,\right] \tag{1}
-$$
+```
 
-where post-netting residual asset deltas $\Delta N_{\text{net}, a}(t)$ are dispatched through $\mathcal{R}_{\text{Urgency-15m/60m-Maker}}(O)$ with $s_{a,t} = \operatorname{clip}(\hat{\sigma}_{\text{RV60}, a, t} / \hat{\sigma}_{\text{GAS-EVT}, a, t},\; 0.55,\; 1.45)$ and $m_{\text{CUSUM}, t} \in \{1.00, 0.50, 0.25\}$.
+where post-netting residual asset deltas $`\Delta N_{\text{net}, a}(t)`$ are dispatched through $`\mathcal{R}_{\text{Urgency-15m/60m-Maker}}(O)`$ with $`s_{a,t} = \operatorname{clip}(\hat{\sigma}_{\text{RV60}, a, t} / \hat{\sigma}_{\text{GAS-EVT}, a, t},\; 0.55,\; 1.45)`$ and $`m_{\text{CUSUM}, t} \in \{1.00, 0.50, 0.25\}`$.
 
 ### 3.2 Exact `exact-zero`-Residual Leave-One-Out Pillar Attribution Identity
 
-Denoting $W(\cdot)$ as terminal liquidation equity (`wf_2019_2024 @ 80 bp`) and $\Delta_p = W(R_{P1}) - W(R_{\text{ABL\_NO\_}p})$ for each pillar $p \in \{M, N, O, Q\}$:
+Denoting $`W(\cdot)`$ as terminal liquidation equity (`wf_2019_2024 @ 80 bp`) and $`\Delta_p = W(R_{P1}) - W(R_{\text{ABL\_NO\_}p})`$ for each pillar $`p \in \{M, N, O, Q\}`$:
 
-$$
+```math
 W(R_{P1}) - W(\text{Static 4-Sleeve}) \equiv \Delta_M + \Delta_N + \Delta_O + \Delta_Q + \Delta_{\text{interaction}} \tag{2}
-$$
+```
 
 ### 3.3 2,000-Path 8-Regime Crisis Survival & Tail Floor Metrics
 
-Over $K = 2{,}000$ deterministic joint paths :
+Over $`K = 2{,}000`$ deterministic joint paths :
 
-$$
+```math
 \text{SurvivalRate} = \frac{1}{K}\sum_{k=1}^{K} \mathbf{1}_{\{W_T^{(k)} \ge \mathrm{C}_{\mathrm{notional}}\}}, \qquad P_{05} = Q_{0.05}\!\left(\{W_T^{(k)}\}_{k=1}^{K}\right), \qquad P_{95}(\text{MaxDD}) = Q_{0.95}\!\left(\{\text{MaxDD}^{(k)}\}_{k=1}^{K}\right) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $m_{\text{CUSUM}, t}(M)$ | Graduated asymmetric tail-CUSUM crisis multiplier $\in \{1.00, 0.50, 0.25\}$ |
-| $\Pi_{\text{Skorokhod}, 5\text{pp}}[\cdot]$ | Nearest-boundary `5 pp` $\ell_1$ Skorokhod deadband reflection operator |
-| $w_{\text{HRP-SemiCorr}, t}(Q)$ | Zero-mean `126d` Ledoit–Wolf + Estrada downside semicorrelation HRP 4-sleeve weights |
-| $s_{\text{Own-5m-Bipower-GAS-EVT}, t}(N)$ | Own-market `5m` Bipower + Student-$t$ GAS + EVT volatility scaling ratio $\in [0.55, 1.45]$ |
-| $\mathcal{R}_{\text{Urgency-15m/60m-Maker}}(O)$ | Post-netting urgency-aware hybrid `1m` post-only maker / taker execution router |
-| $\Delta_p, \Delta_{\text{interaction}}$ | Exact marginal leave-one-out dollar contribution of pillar $p \in \{M, N, O, Q\}$ and residual cross-pillar interaction |
+| $`m_{\text{CUSUM}, t}(M)`$ | Graduated asymmetric tail-CUSUM crisis multiplier $`\in \{1.00, 0.50, 0.25\}`$ |
+| $`\Pi_{\text{Skorokhod}, 5\text{pp}}[\cdot]`$ | Nearest-boundary `5 pp` $`\ell_1`$ Skorokhod deadband reflection operator |
+| $`w_{\text{HRP-SemiCorr}, t}(Q)`$ | Zero-mean `126d` Ledoit–Wolf + Estrada downside semicorrelation HRP 4-sleeve weights |
+| $`s_{\text{Own-5m-Bipower-GAS-EVT}, t}(N)`$ | Own-market `5m` Bipower + Student-$`t`$ GAS + EVT volatility scaling ratio $`\in [0.55, 1.45]`$ |
+| $`\mathcal{R}_{\text{Urgency-15m/60m-Maker}}(O)`$ | Post-netting urgency-aware hybrid `1m` post-only maker / taker execution router |
+| $`\Delta_p, \Delta_{\text{interaction}}`$ | Exact marginal leave-one-out dollar contribution of pillar $`p \in \{M, N, O, Q\}`$ and residual cross-pillar interaction |
 
 ## 5. Governance & Research Firewall
 
@@ -96,7 +96,7 @@ $$
 9. **Barndorff-Nielsen, O. E., & Shephard, N. (2004).** *Power and Bipower Variation with Stochastic Volatility and Jumps.* (`BNS-2004-BPV`, DOI: `10.1093/jjfinec/nbh001`).
 10. **Sévi, B. (2014).** *Forecasting the Volatility of Crude Oil Futures Using Intraday Data.* (`SEVI-2014-SJV`, DOI: `10.1016/j.ejor.2014.01.019`).
 11. **Moreira, A., & Muir, T. (2017).** *Volatility-Managed Portfolios.* (`R668-0200`, DOI: `10.1111/jofi.12513`).
-12. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* (`VALLOIS-1983-SKOROKHOD`, DOI: `10.1007/BFb0068318`).
+12. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* (`VALLOIS-1983-SKOROKHOD`, DOI: `10.1007/BFb0068318`).
 13. **Bailey, D. H., Borwein, J. M., López de Prado, M., & Zhu, Q. J. (2015/2017).** *The Probability of Backtest Overfitting.* (`R668-0002`, DOI: `10.21314/JCF.2016.322`).
 14. **Bailey, D. H., & López de Prado, M. (2014).** *The Deflated Sharpe Ratio.* (DOI: `10.3905/jpm.2014.40.5.094`).
 15. **Patton, A., Politis, D. N., & White, H. (2009).** *Correction to "Automatic Block-Length Selection for the Dependent Bootstrap".* (`R668-0029`, DOI: `10.1080/07474930802459016`).

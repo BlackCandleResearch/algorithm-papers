@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/m1-ordered-integrals-v1.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/m1-ordered-integrals-v1/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Clotho.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/m1-ordered-integrals-v1/)
 
 # BCR-WP-066 · Clotho
 
@@ -16,19 +16,19 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/m1-ordered-integrals-v1.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/m1-ordered-integrals-v1/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Clotho.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/m1-ordered-integrals-v1/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`M1OrderedIntegrals` computes four causal **level-2 path-signature / Lévy-area order statistics** $(T, L, D, S)$ in exact $O(n)$ time via prefix-sum evaluation of the antisymmetric bilinear functional $B(a, b) = \sum_{i < j} (a_i b_j - b_i a_j)$. By comparing the temporal ordering of normalized trade-count activity $m$, squared intrabar log-return energy $e$, and volume $v$, it detects whether trading activity leads price energy ($T$), residual volume–energy circulation ($L$), jump/liquidity-vacuum Bhattacharyya dislocation ($D$), and downside liquidation cascade sequencing ($S$).
+`M1OrderedIntegrals` computes four causal **level-2 path-signature / Lévy-area order statistics** $`(T, L, D, S)`$ in exact $`O(n)`$ time via prefix-sum evaluation of the antisymmetric bilinear functional $`B(a, b) = \sum_{i \lt j} (a_i b_j - b_i a_j)`$. By comparing the temporal ordering of normalized trade-count activity $`m`$, squared intrabar log-return energy $`e`$, and volume $`v`$, it detects whether trading activity leads price energy ($`T`$), residual volume–energy circulation ($`L`$), jump/liquidity-vacuum Bhattacharyya dislocation ($`D`$), and downside liquidation cascade sequencing ($`S`$).
 
 ## 2. Algorithm Specification
 
 ### 2.1 Inputs
 
-- Completed `RegimeBar` (`close_ts`, `open`, `close`, `volume`, `trades`, `contiguous_prev`). Uses intrabar log return $r_i = \ln(C_i / O_i)$ (`Black Candle 63-Control-math-20261215/notes/derivation.md:18`) and adjusted trade count $k_i = \max(\text{trades}_i - 1, 0)$.
+- Completed `RegimeBar` (`close_ts`, `open`, `close`, `volume`, `trades`, `contiguous_prev`). Uses intrabar log return $`r_i = \ln(C_i / O_i)`$ (`Black Candle 63-Control-math-20261215/notes/derivation.md:18`) and adjusted trade count $`k_i = \max(\text{trades}_i - 1, 0)`$.
 
 ### 2.2 State Variables & Config Defaults (`M1OrderedIntegralsConfig`)
 
@@ -38,43 +38,43 @@
 
 ### 2.3 Regime Outputs & Protective-Exit Priority
 
-- **`CRASH` (Vacuum Cascade)**: $S > 0.12 \land \sum r_i < 0 \land D > 0.18$ $\Rightarrow$ `p = (0.04, 0.28, 0.08, 0.60)`, `score = -1.0`.
-- **`BEAR` (Downside Cascade)**: $S > 0.12 \land \sum r_i < 0$ $\Rightarrow$ `p = (0.08, 0.58, 0.20, 0.14)`, `score = -0.65`.
-- **`BULL` (Activity-Led Upside)**: $T > 0.05 \land S < 0 \land \sum r_i > 0$ $\Rightarrow$ `p = (0.64, 0.08, 0.26, 0.02)`.
-- **`RANGE`**: Otherwise $\Rightarrow$ `p = (0.26, 0.22, 0.48, 0.04)`.
+- **`CRASH` (Vacuum Cascade)**: $`S \gt 0.12 \land \sum r_i \lt 0 \land D \gt 0.18`$ $`\Rightarrow`$ `p = (0.04, 0.28, 0.08, 0.60)`, `score = -1.0`.
+- **`BEAR` (Downside Cascade)**: $`S \gt 0.12 \land \sum r_i \lt 0`$ $`\Rightarrow`$ `p = (0.08, 0.58, 0.20, 0.14)`, `score = -0.65`.
+- **`BULL` (Activity-Led Upside)**: $`T \gt 0.05 \land S \lt 0 \land \sum r_i \gt 0`$ $`\Rightarrow`$ `p = (0.64, 0.08, 0.26, 0.02)`.
+- **`RANGE`**: Otherwise $`\Rightarrow`$ `p = (0.26, 0.22, 0.48, 0.04)`.
 - **Protective-exit priority**: Non-blocking cascade/dislocation detector inside `C3_PHASE_GEOMETRY`.
 
 ## 3. Mathematical Formulation
 
-Over the contiguous $n = 24$ bar window, define probability-simplex weights ($m_i, e_i, v_i \ge 0$, each summing to 1, defaulting to $1/n$ if denominator $\le \epsilon$):
+Over the contiguous $`n = 24`$ bar window, define probability-simplex weights ($`m_i, e_i, v_i \ge 0`$, each summing to 1, defaulting to $`1/n`$ if denominator $`\le \epsilon`$):
 
-$$
+```math
 m_i = \frac{\max(\text{trades}_i - 1, 0)}{\sum_j \max(\text{trades}_j - 1, 0)}, \qquad e_i = \frac{r_i^2}{\sum_j r_j^2}, \qquad v_i = \frac{V_i}{\sum_j V_j}, \qquad r_i = \ln\!\left(\frac{C_i}{O_i}\right). \tag{1}
-$$
+```
 
-Exact $O(n)$ antisymmetric bilinear functional (provably equal to the $O(n^2)$ double sum):
+Exact $`O(n)`$ antisymmetric bilinear functional (provably equal to the $`O(n^2)`$ double sum):
 
-$$
+```math
 B(a, b) = \sum_{0 \le i < j < n} (a_i b_j - b_i a_j) = \sum_{j=0}^{n-1} \left(\Big(\sum_{i < j} a_i\Big) b_j - \Big(\sum_{i < j} b_i\Big) a_j\right) \in [-1, 1]. \tag{2}
-$$
+```
 
 The four `M1` ordered-integral statistics are:
 
-$$
+```math
 T = B(m, e), \qquad L = B(e - m, v - m), \qquad D = \left(1 - \sum_{i=0}^{n-1}\sqrt{e_i m_i}\right) - \left(1 - \sqrt{\frac{2}{\pi}}\right), \qquad S = -B\!\big(m,\, \operatorname{sign}(r)\odot e\big). \tag{3}
-$$
+```
 
-Here standardized notional - \sqrt{2/\pi} \approx 0.2021$ is the exact Gaussian-diffusion Bhattacharyya baseline, so $D > 0$ measures excess jump/liquidity-vacuum dislocation. Confidence is $\text{clip}(3.5|S| + \max(0, D), 0.15, 1.0)$.
+Here standardized notional - \sqrt{2/\pi} \approx 0.2021$ is the exact Gaussian-diffusion Bhattacharyya baseline, so $`D \gt 0`$ measures excess jump/liquidity-vacuum dislocation. Confidence is $`\text{clip}(3.5\vert S\vert + \max(0, D), 0.15, 1.0)`$.
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $B(a, b)$ | `compute_antisymmetric_bilinear_linear` | $O(n)$ Lévy-area / ordered-integral bilinear form |
-| $T$ | `t_lead` | Activity-leads-energy order statistic $B(m, e)$ |
-| $L$ | `l_circ` | Closed-polygon residual circulation $B(e-m, v-m)$ |
-| $D$ | `d_disloc` | Excess Bhattacharyya jump/vacuum dislocation over Gaussian baseline |
-| $S$ | `s_down_seq` | Downside energy sequencing cascade statistic |
+| $`B(a, b)`$ | `compute_antisymmetric_bilinear_linear` | $`O(n)`$ Lévy-area / ordered-integral bilinear form |
+| $`T`$ | `t_lead` | Activity-leads-energy order statistic $`B(m, e)`$ |
+| $`L`$ | `l_circ` | Closed-polygon residual circulation $`B(e-m, v-m)`$ |
+| $`D`$ | `d_disloc` | Excess Bhattacharyya jump/vacuum dislocation over Gaussian baseline |
+| $`S`$ | `s_down_seq` | Downside energy sequencing cascade statistic |
 
 ## 5. Governance & Research Firewall
 

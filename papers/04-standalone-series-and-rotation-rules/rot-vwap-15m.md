@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/rot-vwap-15m.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-vwap-15m/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Nereus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-vwap-15m/)
 
 # BCR-WP-048 · Nereus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/rot-vwap-15m.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-vwap-15m/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Nereus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-vwap-15m/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -27,40 +27,40 @@
 ## 2. Algorithm Specification
 
 - **Frozen Module Provenance:** `paper/` (initial SHA-256 `32de18bbae760135d6e345a5c6eb4a95d83481311d44261646096b4d0b925a02`, `LOOKBACK = 64` consecutive UTC candles).
-- **Entry Rule:** Compute prior 48-bar typical-price VWAP (`bars[-49:-1]`). If total window volume is zero, return `no_vwap_volume` (no entry/exit). Otherwise trigger when $C_{t-1} < \text{VWAP}_{48} - 1.5\,\text{ATR}_{14}$ AND $C_t > H_{t-1}$, subject to shared volume, stop (`[0.75%, 6%]`), and room (`VWAP_48 - C_t >= max(1.25% C_t, C_t - stop)`) checks.
-- **Ordinary Exit Rule:** Ordinary exit when $C_t \ge \text{VWAP}_{48}$, or caller-enforced `MAX_BARS = 32` (`8h`).
-- **Protective Stop:** $P_{\text{stop}} = \min\bigl(\min(L_{t-1}, L_t) - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t\bigr)$; rejected if $P_{\text{stop}} < 0.94\,C_t$.
+- **Entry Rule:** Compute prior 48-bar typical-price VWAP (`bars[-49:-1]`). If total window volume is zero, return `no_vwap_volume` (no entry/exit). Otherwise trigger when $`C_{t-1} \lt \text{VWAP}_{48} - 1.5\,\text{ATR}_{14}`$ AND $`C_t \gt H_{t-1}`$, subject to shared volume, stop (`[0.75%, 6%]`), and room (`VWAP_48 - C_t >= max(1.25% C_t, C_t - stop)`) checks.
+- **Ordinary Exit Rule:** Ordinary exit when $`C_t \ge \text{VWAP}_{48}`$, or caller-enforced `MAX_BARS = 32` (`8h`).
+- **Protective Stop:** $`P_{\text{stop}} = \min\bigl(\min(L_{t-1}, L_t) - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t\bigr)`$; rejected if $`P_{\text{stop}} \lt 0.94\,C_t`$.
 - **Shared Execution Boundaries:** Caller enforces fill timing, deduplication, `MAX_BARS`, and independent protective stop evaluation. Missing bars, gaps, duplicates, or zero-volume signal pairs fail closed.
 
 ## 3. Mathematical Formulation
 
-Over the prior $N = 48$ completed `15m` bars (`12h`, excluding bar $t$), let typical price $P^{\text{typ}}_j = (H_j + L_j + C_j)/3$:
+Over the prior $`N = 48`$ completed `15m` bars (`12h`, excluding bar $`t`$), let typical price $`P^{\text{typ}}_j = (H_j + L_j + C_j)/3`$:
 
-$$
+```math
 \text{VWAP}_{48,t} = \frac{\sum_{j=1}^{48} P^{\text{typ}}_{t-j}\, V_{t-j}}{\sum_{j=1}^{48} V_{t-j}} \qquad \left(\text{undefined / hold if } \sum_{j=1}^{48} V_{t-j} = 0\right) \tag{1}
-$$
+```
 
 **Entry, Ordinary Exit & Pair-Low Stop:**
 
-$$
+```math
 \text{Trigger}_t = \mathbf{1}\bigl\{C_{t-1} < \text{VWAP}_{48,t} - 1.5\,\text{ATR}_{14,\text{prior}} \;\land\; C_t > H_{t-1}\bigr\} \tag{2}
-$$
+```
 
-$$
+```math
 P_{\text{stop}} = \min\!\bigl(\min(L_{t-1}, L_t) - 0.5\,\text{ATR}_{14,\text{prior}},\; 0.9925\,C_t\bigr) \tag{3}
-$$
+```
 
-$$
+```math
 \text{Exit}_t = \mathbf{1}\{C_t \ge \text{VWAP}_{48,t}\} \quad (\text{or } h_t \ge 32 \text{ bars}) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $P^{\text{typ}}_j$ | Bar typical price $(H_j + L_j + C_j)/3$ |
-| $\text{VWAP}_{48,t}$ | 48-bar (`12h`) rolling volume-weighted average typical price strictly prior to bar $t$ |
-| $H_{t-1}$ | Previous bar's high (confirmation breakout level) |
+| $`P^{\text{typ}}_j`$ | Bar typical price $`(H_j + L_j + C_j)/3`$ |
+| $`\text{VWAP}_{48,t}`$ | 48-bar (`12h`) rolling volume-weighted average typical price strictly prior to bar $`t`$ |
+| $`H_{t-1}`$ | Previous bar's high (confirmation breakout level) |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round7-x-flagship-6sleeve-stack-and-2500path-stress.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-x-flagship-6sleeve-stack-and-2500path-stress/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Aeneas.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-x-flagship-6sleeve-stack-and-2500path-stress/)
 
 # BCR-WP-128 · Aeneas
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round7-x-flagship-6sleeve-stack-and-2500path-stress.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-x-flagship-6sleeve-stack-and-2500path-stress/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Aeneas.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-x-flagship-6sleeve-stack-and-2500path-stress/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -32,7 +32,7 @@ Round 6 Family R (**Jason**) unified four pillars (`M + N + O + Q`) and proved v
 
 - **Four Composed Round 7 Engines (`FamilyXFrozenConfig`, Zero Free Cross-Engine Tuning):**
 - **6-Sleeve Base (`[T]`):** `(BTC, ETH) × (4h P150, Weekly Linear, Vol-Matched 5m-Bipower Asymmetric Velocity Skorokhod @ sigma_target = 0.35)`.
-- **Zero-Mean 1-Wasserstein DRO `CVaR_0.95` (`[U]`):** Trailing `126d` demeaned returns ($\hat{\mu} \equiv \mathbf{0}$), $\alpha = 0.95$, $\varepsilon_W = 0.00075$, box bounds `[0.05, 0.40]^6`, `L1` turnover amortization `13w`, `HiGHS` LP (`max KKT = 1.86e-15 < 1e-10`) + `5 pp` Skorokhod deadband.
+- **Zero-Mean 1-Wasserstein DRO `CVaR_0.95` (`[U]`):** Trailing `126d` demeaned returns ($`\hat{\mu} \equiv \mathbf{0}`$), $`\alpha = 0.95`$, $`\varepsilon_W = 0.00075`$, box bounds `[0.05, 0.40]^6`, `L1` turnover amortization `13w`, `HiGHS` LP (`max KKT = 1.86e-15 < 1e-10`) + `5 pp` Skorokhod deadband.
 - **Dynamic Cartea–Jaimungal Adaptive `1m` Maker (`[W]`):** Causal `30m` OFI / Parkinson range vol / drift controlling offset `[1, 40] bp` and horizon `{5, 15, 30, 60}m` (`25 bp` maker / `80 bp` fallback, strict `eps_queue = 5 bp` pass-through, immediate `100%` taker protective stops).
 - **Chop-Damped Vol-Normalized SPRT Guard (`[S]`, `core_r7/`):** `w_exec = m_t * w_base` (`ZERO 0.5^k` decay), `ER_20d`/`ER_60d` chop damping (`er_floor = 0.18`, `er_ref = 0.34`, `dd = 12%/22%`, `h_scale = 1.00`, `10d` smooth recovery).
 - **Pre-Registered Stability & Stress Diagnostics:**
@@ -44,15 +44,15 @@ Round 6 Family R (**Jason**) unified four pillars (`M + N + O + Q`) and proved v
 
 ### 3.1 Unified 6-Sleeve Flagship Operator (`S + T + U + W`)
 
-$$
+```math
 w_{\text{exec},t} = m_{\text{ChopSPRT},t}(ER_{20\text{d}}, ER_{60\text{d}}) \cdot \Pi_{\text{Skorokhod},5\text{pp}}\!\left[ w_{\text{Wass-DRO-CVaR}_{0.95},t}^*(\Delta_6;\; \varepsilon_W = 0.00075) \right] \longrightarrow \mathcal{R}_{\text{Adaptive-CJ-1m-Maker}}(\Delta_{\text{off},t}, T_{\text{hor},t}) \tag{1}
-$$
+```
 
 ### 3.2 Exact `exact-zero`-Residual 4-Engine Leave-One-Component-Out Accounting Bridge
 
-$$
-E(\text{X\_P1}) - E(\text{Static 4-Sleeve}) \equiv \underbrace{\Delta_{\text{SPRT}}}_{-\mathrm{C}_{\mathrm{notional}} + \underbrace{\Delta_{\text{CJ-Maker}}}_{+\mathrm{C}_{\mathrm{notional}} + \underbrace{\Delta_{\text{DRO}}}_{-\mathrm{C}_{\mathrm{notional}} + \underbrace{\Delta_{\text{Skor-6Sleeve}}}_{-\mathrm{C}_{\mathrm{notional}} + \underbrace{\Delta_{\text{synergy}}}_{+\mathrm{C}_{\mathrm{notional}} = -\mathrm{C}_{\mathrm{notional}} \quad (\text{residual} \equiv \mathrm{C}_{\mathrm{notional}}) \tag{2}
-$$
+```math
+E(\text{X\_P1}) - E(\text{Static 4-Sleeve}) \equiv \underbrace{\Delta_{\text{SPRT}}}_{-\mathrm{C}_{\mathrm{notional}}} + \underbrace{\Delta_{\text{CJ-Maker}}}_{+\mathrm{C}_{\mathrm{notional}}} + \underbrace{\Delta_{\text{DRO}}}_{-\mathrm{C}_{\mathrm{notional}}} + \underbrace{\Delta_{\text{Skor-6Sleeve}}}_{-\mathrm{C}_{\mathrm{notional}}} + \underbrace{\Delta_{\text{synergy}}}_{+\mathrm{C}_{\mathrm{notional}}} = -\mathrm{C}_{\mathrm{notional}} \quad (\text{residual} \equiv \mathrm{C}_{\mathrm{notional}}) \tag{2}
+```
 
 ### 3.3 `10`-Regime Adversarial Crisis Path Stress (`core_r7/`, `2,500` Paths)
 
@@ -65,9 +65,9 @@ Extends Round 6's 8 regimes (`FLASH_GAP_50_BLACKOUT`, `BEAR_GRIND_85_3X_FEE`, `C
 
 | Symbol | Meaning |
 | --- | --- |
-| $\Delta_6, \varepsilon_W$ | 6-sleeve portfolio simplex (`[0.05, 0.40]^6`) and 1-Wasserstein ambiguity ball radius (`0.00075`) |
-| $m_{\text{ChopSPRT},t} \in \{1, 0.5, 0.25\}$ | Chop-damped Vol-SPRT risk multiplier applied directly to unthrottled base weights |
-| $\Delta_{\text{synergy}}$ | Nonlinear 4-engine compounding interaction residual in the exact leave-one-out bridge |
+| $`\Delta_6, \varepsilon_W`$ | 6-sleeve portfolio simplex (`[0.05, 0.40]^6`) and 1-Wasserstein ambiguity ball radius (`0.00075`) |
+| $`m_{\text{ChopSPRT},t} \in \{1, 0.5, 0.25\}`$ | Chop-damped Vol-SPRT risk multiplier applied directly to unthrottled base weights |
+| $`\Delta_{\text{synergy}}`$ | Nonlinear 4-engine compounding interaction residual in the exact leave-one-out bridge |
 | `P05`, `P95 MaxDD` | 5th-percentile terminal equity tail and 95th-percentile maximum drawdown across `2,500` crisis paths |
 
 ## 5. Governance & Research Firewall
@@ -94,7 +94,7 @@ Extends Round 6's 8 regimes (`FLASH_GAP_50_BLACKOUT`, `BEAR_GRIND_85_3X_FEE`, `C
 12. **Gârleanu, N., & Pedersen, L. H. (2013).** *Dynamic Trading with Predictable Returns and Transaction Costs.* Journal of Finance, 68(6), 2309–2340 (`R668-0229`, DOI: `10.1111/jofi.12080`).
 13. **Gerhold, S., Guasoni, P., Muhle-Karbe, J., & Schachermayer, W. (2014).** *Transaction Costs, Trading Volume, and the Liquidity Premium.* Finance Stoch., 18(1), 1–37 (`GERHOLD-2012-CUBIC-TC`, DOI: `10.1007/s00780-013-0210-y`).
 14. **Muhle-Karbe, J., Reppen, M., & Soner, H. M. (2017).** *A Primer on Portfolio Choice with Small Transaction Costs.* Annu. Rev. Financ. Econ., 9, 301–331 (arXiv:`1612.01302`, DOI: `10.48550/arXiv.1612.01302`).
-15. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII (`VALLOIS-1983-SKOROKHOD`, DOI: `10.1007/BFb0068318`).
+15. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII (`VALLOIS-1983-SKOROKHOD`, DOI: `10.1007/BFb0068318`).
 16. **DeMiguel, V., Garlappi, L., & Uppal, R. (2009).** *Optimal Versus Naive Diversification.* Rev. Financ. Stud., 22(5), 1915–1953 (`DGU-2005-ONEOVERN`, DOI: `10.1093/rfs/hhm075`).
 17. **Acerbi, C., & Tasche, D. (2002).** *On the Coherence of Expected Shortfall.* J. Bank. Finance, 26(7), 1487–1503 (`ACERBI-2002-ES`, DOI: `10.1016/S0378-4266(02)00283-2`).
 18. **Chekhlov, A., Uryasev, S., & Zabarankin, M. (2005).** *Drawdown Measure in Portfolio Optimization.* Int. J. Theor. Appl. Finance, 8(1), 13–58 (`CUZ-2005-CDAR`, DOI: `10.1142/S0219024905002767`).

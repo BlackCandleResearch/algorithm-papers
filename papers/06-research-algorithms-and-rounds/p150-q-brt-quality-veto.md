@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/p150-q-brt-quality-veto.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/p150-q-brt-quality-veto/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Rhadamanthus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/p150-q-brt-quality-veto/)
 
 # BCR-WP-092 · Rhadamanthus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 7 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/p150-q-brt-quality-veto.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/p150-q-brt-quality-veto/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Rhadamanthus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/p150-q-brt-quality-veto/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,96 +24,96 @@
 
 Following the rejection of static volatility and loss-budget sizing overlays in Studies 1–4, Study 5 tested a structural breakout-quality hypothesis: **do sustained, orderly climbs over the preceding 7 days (`42` four-hour bars) produce higher 7-day post-breakout continuation probability than isolated single-bar spikes?**
 
-The study constructed a bounded three-factor persistence score $Q = B \cdot R \cdot T \in [0, 1]$ rewarding:
+The study constructed a bounded three-factor persistence score $`Q = B \cdot R \cdot T \in [0, 1]`$ rewarding:
 
-- **$B$ (Breadth / Gain Dispersion):** gains distributed smoothly across multiple positive bars rather than concentrated in one candle;
-- **$R$ (Recency):** short cumulative time spent below running 7-day highs;
-- **$T$ (Tail Safety):** absence of extreme fourth-power downside shocks.
+- **$`B`$ (Breadth / Gain Dispersion):** gains distributed smoothly across multiple positive bars rather than concentrated in one candle;
+- **$`R`$ (Recency):** short cumulative time spent below running 7-day highs;
+- **$`T`$ (Tail Safety):** absence of extreme fourth-power downside shocks.
 
-$Q$ was added to a 3-feature baseline L2 logistic regression (`clearance`, `strength`, `RV60`) predicting a 7-day asymmetric barrier (`+4 ATR` close without breaching `-2 ATR` low), and evaluated as an entry veto (`shadow`: admit iff $p_{\text{aug}} \ge p_{\text{simple}}$) on the canonical `RV60` P150 account.
+$`Q`$ was added to a 3-feature baseline L2 logistic regression (`clearance`, `strength`, `RV60`) predicting a 7-day asymmetric barrier (`+4 ATR` close without breaching `-2 ATR` low), and evaluated as an entry veto (`shadow`: admit iff $`p_{\text{aug}} \ge p_{\text{simple}}`$) on the canonical `RV60` P150 account.
 
 **Strict Holdout Seal:** Strictly `< 2025-01-01T00:00:00Z` (`holdout_rows_parsed = 0`, `deployment_authority = false`).
 
 ## 2. Algorithm Specification
 
-### 2.1 Inputs & Features (Strictly Causal Through Signal Close $i$)
+### 2.1 Inputs & Features (Strictly Causal Through Signal Close $`i`$)
 
 - **3-Feature Baseline (`simple`):**
-- `clearance`: breakout distance $(C_i - \max_{m \in [i-150,\,i-1]} H_m) / A_{i-1}^{\text{lag}}$ normalized by prior-bar capped 500-bar Wilder ATR14.
-- `strength`: candle strength $\max(0, B_{\text{bar}}) \cdot Q_{\text{loc}}$.
-- `rv`: annualized 60-bar sample volatility $\text{RV60}_i = \sqrt{2191.5}\cdot\text{SD}_{\text{ddof}=1}(r_{i-59 \dots i})$.
-- **Augmented Feature (`aug`):** `simple` + `score` ($Q_i = B_i \cdot R_i \cdot T_i$).
-- **Ablation & Extended Controls:** `without_B` ($R \cdot T$), `without_R` ($B \cdot T$), `old` (`simple` + 9 legacy bar/trend covariates: `body`, `location`, `wick`, `compress`, `expand`, `volume`, `efficiency`, `daily`, `confirmation`), `old_aug`, and historical base rate `p_rate`.
+- `clearance`: breakout distance $`(C_i - \max_{m \in [i-150,\,i-1]} H_m) / A_{i-1}^{\text{lag}}`$ normalized by prior-bar capped 500-bar Wilder ATR14.
+- `strength`: candle strength $`\max(0, B_{\text{bar}}) \cdot Q_{\text{loc}}`$.
+- `rv`: annualized 60-bar sample volatility $`\text{RV60}_i = \sqrt{2191.5}\cdot\text{SD}_{\text{ddof}=1}(r_{i-59 \dots i})`$.
+- **Augmented Feature (`aug`):** `simple` + `score` ($`Q_i = B_i \cdot R_i \cdot T_i`$).
+- **Ablation & Extended Controls:** `without_B` ($`R \cdot T`$), `without_R` ($`B \cdot T`$), `old` (`simple` + 9 legacy bar/trend covariates: `body`, `location`, `wick`, `compress`, `expand`, `volume`, `efficiency`, `daily`, `confirmation`), `old_aug`, and historical base rate `p_rate`.
 
 ### 2.2 Training Cadence, Embargo & Veto Rules
 
 - **Annual Chronological Folds (`2019–2024`):** Fitted once per January 1 using only spaced (`> 42` bars apart) primary BTC breakouts whose full 7-day outcome window ended strictly before `Jan 1 - 30 days`.
-- **Fallback Guard:** If $n < 30$ or $\min(k, n-k) < 5$, fall back to Laplace-smoothed base rate $(1+k)/(n+2)$.
+- **Fallback Guard:** If $`n \lt 30`$ or $`\min(k, n-k) \lt 5`$, fall back to Laplace-smoothed base rate $`(1+k)/(n+2)`$.
 - **Decision Arms Evaluated on Canonical `RV60` Execution Engine:**
 - `rv60`: Unfiltered benchmark (`41` BTC `span19` paper buys).
-- `shadow` (primary veto): Admit entry iff $\hat{p}_{\text{aug}} \ge \hat{p}_{\text{simple}}$ (or fold fallback).
-- `matched` (admission-rate control): Admit iff $\hat{p}_{\text{simple}} \ge \tau_y$, where $\tau_y$ matches `shadow`'s strictly prior BTC historical admission rate.
+- `shadow` (primary veto): Admit entry iff $`\hat{p}_{\text{aug}} \ge \hat{p}_{\text{simple}}`$ (or fold fallback).
+- `matched` (admission-rate control): Admit iff $`\hat{p}_{\text{simple}} \ge \tau_y`$, where $`\tau_y`$ matches `shadow`'s strictly prior BTC historical admission rate.
 - `donor` (placebo): Randomly replays strictly prior trend-block admission bit-patterns keyed by deterministic SHA-256 hash.
 - Passive/exposure controls: `cash`, `passive`, `weight_hold`.
 
 ## 3. Mathematical Formulation
 
-### 3.1 The 7-Day Persistence Quality Score ($Q = B \cdot R \cdot T$)
+### 3.1 The 7-Day Persistence Quality Score ($`Q = B \cdot R \cdot T`$)
 
-Given the trailing standardized notional $ completed 4-hour closes $C_{i-42}, C_{i-41}, \dots, C_i$ , let $u_m = \max(0, r_m)$, $s = \sum_{m=1}^{42} u_m$, and $e = \sum_{m=1}^{42} r_m^2$:
+Given the trailing standardized notional $ completed 4-hour closes $`C_{i-42}, C_{i-41}, \dots, C_i`$ , let $`u_m = \max(0, r_m)`$, $`s = \sum_{m=1}^{42} u_m`$, and $`e = \sum_{m=1}^{42} r_m^2`$:
 
-1. **Breadth ($B$, Normalized Inverse Herfindahl Index of Positive Returns):**
+1. **Breadth ($`B`$, Normalized Inverse Herfindahl Index of Positive Returns):**
 
-$$
+```math
 B = \operatorname{clip}\!\left(\frac{42}{41}\left[1 - \frac{\sum_{m=1}^{42} u_m^2}{\left(\sum_{m=1}^{42} u_m\right)^2}\right],\; 0,\; 1\right) \qquad (B = 0 \text{ if } s = 0). \tag{1}
-$$
+```
 
-1. **Recency ($R$, Normalized Running-High Age Complement):** Initialize $M_0 = C_{i-42}$, $\text{age}_0 = 0$. For $m = 1, \dots, 42$, set $\text{age}_m = 0$ and $M_m = C_{i-42+m}$ if $C_{i-42+m} \ge M_{m-1}$, else $\text{age}_m = \text{age}_{m-1} + 1$ and $M_m = M_{m-1}$. Since $\sum_{m=1}^{42} m = \frac{42 \times 43}{2} = 903$:
+1. **Recency ($`R`$, Normalized Running-High Age Complement):** Initialize $`M_0 = C_{i-42}`$, $`\text{age}_0 = 0`$. For $`m = 1, \dots, 42`$, set $`\text{age}_m = 0`$ and $`M_m = C_{i-42+m}`$ if $`C_{i-42+m} \ge M_{m-1}`$, else $`\text{age}_m = \text{age}_{m-1} + 1`$ and $`M_m = M_{m-1}`$. Since $`\sum_{m=1}^{42} m = \frac{42 \times 43}{2} = 903`$:
 
-$$
+```math
 R = \operatorname{clip}\!\left(1 - \frac{\sum_{m=1}^{42} \text{age}_m}{903},\; 0,\; 1\right). \tag{2}
-$$
+```
 
-1. **Tail Safety ($T$, Fourth-Power Downside Shock Complement):**
+1. **Tail Safety ($`T`$, Fourth-Power Downside Shock Complement):**
 
-$$
+```math
 T = \operatorname{clip}\!\left(1 - \frac{\sum_{m=1}^{42} \min(r_m,\, 0)^4}{\left(\sum_{m=1}^{42} r_m^2\right)^2},\; 0,\; 1\right) \qquad (T = 1 \text{ if } e = 0). \tag{3}
-$$
+```
 
 1. **Composite Score:**
 
-$$
+```math
 Q = B \cdot R \cdot T \in [0, 1]. \tag{4}
-$$
+```
 
 ### 3.2 7-Day Asymmetric Barrier Target & L2 Logistic Model
 
-For signal bar $i$ with close $C_i$ and Wilder ATR14 $A_i$, over the next $h = 42$ contiguous 4-hour bars (strictly prior to holdout cut $t_{i+42} < \text{2025-01-01Z}$):
+For signal bar $`i`$ with close $`C_i`$ and Wilder ATR14 $`A_i`$, over the next $`h = 42`$ contiguous 4-hour bars (strictly prior to holdout cut $`t_{i+42} \lt \text{2025-01-01Z}`$):
 
-$$
+```math
 y_{7\text{d}}(i) = \mathbf{1}\!\left[C_{i+42} \ge C_i + 4 A_i \;\land\; \min_{1 \le k \le 42} L_{i+k} > C_i - 2 A_i\right]. \tag{5}
-$$
+```
 
-Standardize covariates $X$ using training-fold mean $\mu$ and population SD $\sigma$ ($\sigma < 10^{-12} \mapsto 1$), clip to $[-5, +5]$ to form $Z = [1, \tilde{X}]$, and solve the L2-penalized logistic MLE (unpenalized intercept, $\Lambda = \operatorname{diag}(0, 1, \dots, 1)$) by Newton–Raphson to step tolerance $10^{-12}$:
+Standardize covariates $`X`$ using training-fold mean $`\mu`$ and population SD $`\sigma`$ ($`\sigma \lt 10^{-12} \mapsto 1`$), clip to $`[-5, +5]`$ to form $`Z = [1, \tilde{X}]`$, and solve the L2-penalized logistic MLE (unpenalized intercept, $`\Lambda = \operatorname{diag}(0, 1, \dots, 1)`$) by Newton–Raphson to step tolerance $`10^{-12}`$:
 
-$$
+```math
 \hat{\theta} = \arg\min_{\theta} \left\{-\sum_{j=1}^{n}\left[y_j \ln\sigma(Z_j\theta) + (1-y_j)\ln\big(1-\sigma(Z_j\theta)\big)\right] + \frac{1}{2}\,\theta^\top \Lambda \theta\right\}, \tag{6}
-$$
+```
 
-$$
+```math
 \hat{p}(i) = \operatorname{clip}\!\big(\sigma(Z_i \hat{\theta}),\; 10^{-6},\; 1 - 10^{-6}\big), \qquad \text{admit}_{\text{shadow}}(i) = \mathbf{1}\!\left[\hat{p}_{\text{aug}}(i) \ge \hat{p}_{\text{simple}}(i)\right]. \tag{7}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol |
 | --- |
-| $u_m, s, e$ |
-| $B, R, T, Q$ |
-| $A_i, A_{i-1}^{\text{lag}}$ |
-| $y_{7\text{d}}(i)$ |
-| $\sigma(\cdot), \hat{\theta}, \Lambda$ |
-| $\hat{p}_{\text{aug}}, \hat{p}_{\text{simple}}$ |
+| $`u_m, s, e`$ |
+| $`B, R, T, Q`$ |
+| $`A_i, A_{i-1}^{\text{lag}}`$ |
+| $`y_{7\text{d}}(i)`$ |
+| $`\sigma(\cdot), \hat{\theta}, \Lambda`$ |
+| $`\hat{p}_{\text{aug}}, \hat{p}_{\text{simple}}`$ |
 
 ## 5. Governance & Research Firewall
 

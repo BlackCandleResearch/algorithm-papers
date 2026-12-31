@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/phase-3-wyckoff-and-detector-overlays.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/phase-3-wyckoff-and-detector-overlays/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Sibyl.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/phase-3-wyckoff-and-detector-overlays/)
 
 # BCR-WP-202 · Sibyl
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 6 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/phase-3-wyckoff-and-detector-overlays.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/phase-3-wyckoff-and-detector-overlays/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Sibyl.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/phase-3-wyckoff-and-detector-overlays/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -48,7 +48,7 @@ This engine family encodes Black Candle's strictly causal **structural price-act
 | 12 | `harmonics` | `detect_harmonics` | Zone: `prz`; Polylines: `harmonic_xabcd`, `harmonic_poly`; Markers: `X, A, B, C, D, D*`; Variants: `gartley`, `bat`, `alt_bat`, `butterfly`, `crab`, `deep_crab`, `cypher`, `shark` |
 | 13 | `rounding` | `detect_rounding` | Polyline: `rounding_arc`; Marker: `rounding_trigger`; Variants: `rounding_bottom`, `rounding_top` |
 | 14 | `elliott_wave` | `detect_elliott_wave` | Polylines: `elliott_impulse`, `elliott_abc`; Markers: `ew_0`..`ew_5`, `ew_a`..`ew_c`; Variants: `impulse_{bull,bear}`, `abc_{bull,bear}`, `impulse_and_abc` |
-| 15 | `candles` | `detect_candles_talib` + `detect_candles_contextual` | Markers: `candle_talib`, `candle_contextual` (61 TA-Lib `cdl*` + 14 fallback tags; signal $\in \{-200,-100,100,200\}$) |
+| 15 | `candles` | `detect_candles_talib` + `detect_candles_contextual` | Markers: `candle_talib`, `candle_contextual` (61 TA-Lib `cdl*` + 14 fallback tags; signal $`\in \{-200,-100,100,200\}`$) |
 | 16 | `smc` | `detect_smc` | Zones: `fvg_{bull,bear}`, `ob_{bull,bear}`, `pd_{premium,discount,equilibrium}`; Lines: `bos`, `choch`, `eqh`, `eql`, `equilibrium` |
 | 17 | `heikin_ashi` | `detect_heikin_ashi` | Polyline: `ha_close`; Markers: `ha_run`, `ha_doji`; Variants: `ha_{bull,bear}_run`, `ha_doji_reversal_{bull,bear}` |
 | 18 | `wyckoff` | `detect_wyckoff` | Zone: `wyckoff_tr`; Lines: `wyckoff_tr_hi`, `wyckoff_tr_lo`; Markers: `wyckoff_event` (`PS, SC, AR, ST, Spring, SOS, LPS, PSY, BC, UT, UTAD, SOW, LPSY`) |
@@ -58,58 +58,58 @@ This engine family encodes Black Candle's strictly causal **structural price-act
 ### Hard Overlay & Wyckoff Bounds
 
 - **Overlay Caps:** `MAX_DETECTORS = 20`, `MAX_ZONES_PER_DETECTOR = 12`, `MAX_LINES_PER_DETECTOR = 16`, `MAX_POLYLINES_PER_DETECTOR = 4`, `MAX_POLYLINE_POINTS = 64` (uniformly resampled if longer), `MAX_MARKERS_PER_DETECTOR = 24`.
-- **Wyckoff OHLCV Sanity:** `scan_equity_ranges` enforces finite positive OHLCV with $0 < L \le \min(O, C) \le \max(O, C) \le H$ and $V \ge 0$ on every bar, raising `ValueError` on corrupted candles.
+- **Wyckoff OHLCV Sanity:** `scan_equity_ranges` enforces finite positive OHLCV with $`0 \lt L \le \min(O, C) \le \max(O, C) \le H`$ and $`V \ge 0`$ on every bar, raising `ValueError` on corrupted candles.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Causal Pre-Campaign Trend Score (`wyckoff_campaign._trend`)
 
-Over a trailing lookback window of length $L = \operatorname{clip}(8 d, 25, 200)$ ending at $e = i - \operatorname{clip}(\lfloor 0.75 d + 0.5\rfloor, 2, 8)$ (with pivot depth $d$, default $d = 4$, start $s = e - L$), define net move $\Delta C = C_e - C_s$ and path length $P = \sum_{j=s+1}^e |C_j - C_{j-1}|$:
+Over a trailing lookback window of length $`L = \operatorname{clip}(8 d, 25, 200)`$ ending at $`e = i - \operatorname{clip}(\lfloor 0.75 d + 0.5\rfloor, 2, 8)`$ (with pivot depth $`d`$, default $`d = 4`$, start $`s = e - L`$), define net move $`\Delta C = C_e - C_s`$ and path length $`P = \sum_{j=s+1}^e \vert C_j - C_{j-1}\vert`$:
 
-$$
+```math
 D_{\text{disp}} = 15 \cdot \operatorname{clip}\!\left(\frac{\Delta C}{\mathrm{ATR}_e \sqrt{L}},\; -3,\; 3\right), \qquad E_{\text{eff}} = 25 \cdot \frac{\Delta C}{P}, \tag{1}
-$$
+```
 
-$$
+```math
 T_{\text{struct}} = 20 \cdot \frac{N_{\uparrow} - N_{\downarrow}}{\max(1, N_{\uparrow} + N_{\downarrow})} + 10 \cdot \operatorname{sgn}\!\big(\mathrm{MA}_e - \mathrm{MA}_s\big), \tag{2}
-$$
+```
 
-$$
+```math
 \mathrm{TrendScore}_i = \operatorname{clip}\!\big(D_{\text{disp}} + E_{\text{eff}} + T_{\text{struct}},\; -100,\; 100\big), \tag{3}
-$$
+```
 
-where $N_\uparrow, N_\downarrow$ count consecutive advancing vs. declining confirmed pivot highs and lows in $(s, e]$.
+where $`N_\uparrow, N_\downarrow`$ count consecutive advancing vs. declining confirmed pivot highs and lows in $`(s, e]`$.
 
 ### 3.2 Wyckoff Range Width, Cause, Maturity & Heuristic Validation Scores
 
-Let trading-range width in seed-ATR units be $W_{\mathrm{ATR}} = |H_{\mathrm{TR}} - L_{\mathrm{TR}}| / \mathrm{ATR}_{\text{seed}}$ and Phase B age be $A_B = i - i_{B,\text{start}}$. Cause accumulation is scored as:
+Let trading-range width in seed-ATR units be $`W_{\mathrm{ATR}} = \vert H_{\mathrm{TR}} - L_{\mathrm{TR}}\vert / \mathrm{ATR}_{\text{seed}}`$ and Phase B age be $`A_B = i - i_{B,\text{start}}`$. Cause accumulation is scored as:
 
-$$
+```math
 \mathrm{Cause}_i = \frac{A_B}{6 d} + 0.5\, N_{\text{trav}} + 0.5 \cdot \mathbf{1}_{\{W_{\mathrm{ATR}} \ge 1.5\}}. \tag{4}
-$$
+```
 
-**Phase B Maturity Gate (`_Campaign.mature`):** Requires $\text{phase} = 2$, $N_{\mathrm{ST}} \ge 2$, $A_B \ge \operatorname{clip}(\lfloor \max(6d, W_{\mathrm{ATR}} d) + 0.5\rfloor, 30, 60)$, $1.125 \le W_{\mathrm{ATR}} \le 16$, and at least **2 of 4 structural clues**: (i) opposite-boundary pivot present ($N_{\text{opp}} \ge 1$), (ii) $N_{\text{trav}} \ge 2$ range traversals, (iii) no boundary violation within the last $2d$ bars, (iv) contracting secondary-test effort & spread ($\mathrm{eff}_{\text{last}} \le \overline{\mathrm{eff}}_{\mathrm{ST}}$ and $\mathrm{spr}_{\text{last}} \le 1.05\,\overline{\mathrm{spr}}_{\mathrm{ST}}$).
+**Phase B Maturity Gate (`_Campaign.mature`):** Requires $`\text{phase} = 2`$, $`N_{\mathrm{ST}} \ge 2`$, $`A_B \ge \operatorname{clip}(\lfloor \max(6d, W_{\mathrm{ATR}} d) + 0.5\rfloor, 30, 60)`$, $`1.125 \le W_{\mathrm{ATR}} \le 16`$, and at least **2 of 4 structural clues**: (i) opposite-boundary pivot present ($`N_{\text{opp}} \ge 1`$), (ii) $`N_{\text{trav}} \ge 2`$ range traversals, (iii) no boundary violation within the last $`2d`$ bars, (iv) contracting secondary-test effort & spread ($`\mathrm{eff}_{\text{last}} \le \overline{\mathrm{eff}}_{\mathrm{ST}}`$ and $`\mathrm{spr}_{\text{last}} \le 1.05\,\overline{\mathrm{spr}}_{\mathrm{ST}}`$).
 
 **Maturity & Heuristic Validation (`_Campaign.quality`):**
 
-$$
+```math
 M_i = 10 + 15\,\mathbf{1}_{\text{abs}} + 10\,\mathbf{1}_{\text{AR}} + 15\,\mathbf{1}_{\{N_{\mathrm{ST}} > 0\}} + 15\,\mathbf{1}_{\text{term}} + 15\,\mathbf{1}_{\text{SOS/SOW}} + 10\,\mathbf{1}_{\text{LPS}} + 10\,\mathbf{1}_{\{\text{phase}=5\}}, \tag{5}
-$$
+```
 
-$$
+```math
 V_i = \min\!\Big(100,\; V_{\text{birth}} + 15\,\mathbf{1}_{\text{abs}} + V_{\text{width}} + V_{\mathrm{ST}} + V_{\text{opp/trav}} + 10\,\mathbf{1}_{\text{clean}} + V_{\text{cause}} + 10\,\mathbf{1}_{\text{term}} + 3\,\mathbf{1}_{\text{SOS/SOW}} + 2\,\mathbf{1}_{\text{LPS}}\Big). \tag{6}
-$$
+```
 
 *(Explicitly documented in code as heuristic stage/quality scores, never win probabilities.)*
 
 ### 3.3 Two-Sided Equity Range Horizons & Phase C/D/E Transitions
 
-For side $s \in \{+1, -1\}$ (support $= +1$, resistance $= -1$), confirmed pivot bar $j = i - 4$, boundary $B$, and opposite edge $E$:
+For side $`s \in \{+1, -1\}`$ (support $`= +1`$, resistance $`= -1`$), confirmed pivot bar $`j = i - 4`$, boundary $`B`$, and opposite edge $`E`$:
 
-- **Seed Admission (`_seed`):** Local 40-bar extreme ($s(p_j - p_{\text{ext}}) \le 0$) following an approach displacement $s(C_{j-40} - p_j) \ge 2\,\mathrm{ATR}_j$.
-- **Range Invalidation:** Two consecutive closes breaching $B$ beyond $-0.75\,\mathrm{ATR}_k$ (relaxed during Phase B to allow a bounded Phase C probe up to $-2.5\,\mathrm{ATR}_k$ for $< 8$ bars before reclaiming).
-- **Phase C Route (`SPRING`/`UTAD` vs. `CTEST`):** Requires $j - i_{\text{seed}} \ge 40$, recovery $s(C_i - p_j) \ge 0.60\,\mathrm{ATR}_j$ and $s(C_i - B) > 0$, plus either a boundary excursion $-2.5\,\mathrm{ATR}_j \le s(p_j - B) < -0.1\,\mathrm{ATR}_j$ (`spring`/`utad`, schematic `_1`) or a quiet interior test $0 \le s(p_j - B) \le 0.40|E - B|$ with $V_j \le 0.90 V_{\text{seed}}$ and $(H_j - L_j) \le 0.90\,\text{spread}_{\text{seed}}$ (`terminal_test`, schematic `_2`).
-- **Stage Markers:** Phase B $\mapsto 45$, Phase C $\mapsto 65$, Phase D (`SOS`/`SOW` + `LPS`/`LPSY`) $\mapsto 80$, Phase E (`MARKUP`/`MARKDOWN` after 2-bar outer-envelope acceptance) $\mapsto 95$.
+- **Seed Admission (`_seed`):** Local 40-bar extreme ($`s(p_j - p_{\text{ext}}) \le 0`$) following an approach displacement $`s(C_{j-40} - p_j) \ge 2\,\mathrm{ATR}_j`$.
+- **Range Invalidation:** Two consecutive closes breaching $`B`$ beyond $`-0.75\,\mathrm{ATR}_k`$ (relaxed during Phase B to allow a bounded Phase C probe up to $`-2.5\,\mathrm{ATR}_k`$ for $`\lt 8`$ bars before reclaiming).
+- **Phase C Route (`SPRING`/`UTAD` vs. `CTEST`):** Requires $`j - i_{\text{seed}} \ge 40`$, recovery $`s(C_i - p_j) \ge 0.60\,\mathrm{ATR}_j`$ and $`s(C_i - B) \gt 0`$, plus either a boundary excursion $`-2.5\,\mathrm{ATR}_j \le s(p_j - B) \lt -0.1\,\mathrm{ATR}_j`$ (`spring`/`utad`, schematic `_1`) or a quiet interior test $`0 \le s(p_j - B) \le 0.40\vert E - B\vert`$ with $`V_j \le 0.90 V_{\text{seed}}`$ and $`(H_j - L_j) \le 0.90\,\text{spread}_{\text{seed}}`$ (`terminal_test`, schematic `_2`).
+- **Stage Markers:** Phase B $`\mapsto 45`$, Phase C $`\mapsto 65`$, Phase D (`SOS`/`SOW` + `LPS`/`LPSY`) $`\mapsto 80`$, Phase E (`MARKUP`/`MARKDOWN` after 2-bar outer-envelope acceptance) $`\mapsto 95`$.
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/rot-keltner-1h.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-keltner-1h/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Zephyrus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-keltner-1h/)
 
 # BCR-WP-044 · Zephyrus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/rot-keltner-1h.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-keltner-1h/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Zephyrus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-keltner-1h/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -27,38 +27,38 @@
 ## 2. Algorithm Specification
 
 - **Frozen Module Provenance:** `paper/` (initial SHA-256 `32de18bbae760135d6e345a5c6eb4a95d83481311d44261646096b4d0b925a02`, `LOOKBACK = 64` consecutive UTC candles).
-- **Entry Rule:** Compute prior 20-period EMA (seeded at first 20 closes of the 64-bar window, $\alpha = 2/21$) and prior 14-bar simple ATR. Trigger when $L_t < \text{EMA}_{20,\text{prior}} - 2\,\text{ATR}_{14} \le O_t < C_t$, subject to shared volume, stop (`[0.75%, 6%]`), and room (`EMA20 - C_t >= max(1.25% C_t, C_t - stop)`) checks.
-- **Ordinary Exit Rule:** Ordinary exit when $C_t \ge \text{EMA}_{20,\text{prior}}$, or caller-enforced `MAX_BARS = 24` (`24h`).
-- **Protective Stop:** $P_{\text{stop}} = \min(L_t - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t)$ (signal bar low minus half ATR); rejected if $P_{\text{stop}} < 0.94\,C_t$.
+- **Entry Rule:** Compute prior 20-period EMA (seeded at first 20 closes of the 64-bar window, $`\alpha = 2/21`$) and prior 14-bar simple ATR. Trigger when $`L_t \lt \text{EMA}_{20,\text{prior}} - 2\,\text{ATR}_{14} \le O_t \lt C_t`$, subject to shared volume, stop (`[0.75%, 6%]`), and room (`EMA20 - C_t >= max(1.25% C_t, C_t - stop)`) checks.
+- **Ordinary Exit Rule:** Ordinary exit when $`C_t \ge \text{EMA}_{20,\text{prior}}`$, or caller-enforced `MAX_BARS = 24` (`24h`).
+- **Protective Stop:** $`P_{\text{stop}} = \min(L_t - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t)`$ (signal bar low minus half ATR); rejected if $`P_{\text{stop}} \lt 0.94\,C_t`$.
 - **Shared Execution Boundaries:** Caller enforces fill timing, deduplication, `MAX_BARS`, and independent protective stop evaluation. Missing bars, gaps, duplicates, or zero-volume signal pairs fail closed.
 
 ## 3. Mathematical Formulation
 
-Using the prior 63 completed `1h` bars (`bars[:-1]`), let $E_{20,t-1} = \text{EMA}_{20}(C)_{t-1}$ (seeded with SMA of first 20 bars, $\alpha = 2/21$) and $K^{\text{low}}_t = E_{20,t-1} - 2\,\text{ATR}_{14,\text{prior}}$:
+Using the prior 63 completed `1h` bars (`bars[:-1]`), let $`E_{20,t-1} = \text{EMA}_{20}(C)_{t-1}`$ (seeded with SMA of first 20 bars, $`\alpha = 2/21`$) and $`K^{\text{low}}_t = E_{20,t-1} - 2\,\text{ATR}_{14,\text{prior}}`$:
 
 **Intrabar Lower-Channel Rejection Trigger:**
 
-$$
+```math
 \text{Trigger}_t = \mathbf{1}\bigl\{L_t < K^{\text{low}}_t \le O_t < C_t\bigr\} \tag{1}
-$$
+```
 
 **Signal-Low Stop & EMA Target Exit:**
 
-$$
+```math
 P_{\text{stop}} = \min\!\bigl(L_t - 0.5\,\text{ATR}_{14,\text{prior}},\; 0.9925\,C_t\bigr) \tag{2}
-$$
+```
 
-$$
+```math
 \text{Exit}_t = \mathbf{1}\{C_t \ge E_{20,t-1}\} \quad (\text{or } h_t \ge 24 \text{ bars}) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $E_{20,t-1}$ | 20-period EMA on prior closes (`bars[:-1]`, seeded at 20-bar SMA) |
-| $K^{\text{low}}_t$ | Lower Keltner envelope $E_{20,t-1} - 2\,\text{ATR}_{14,\text{prior}}$ |
-| $O_t, L_t, C_t$ | Signal bar open, low, and close requiring intrabar dip below $K^{\text{low}}_t$ with bullish close |
+| $`E_{20,t-1}`$ | 20-period EMA on prior closes (`bars[:-1]`, seeded at 20-bar SMA) |
+| $`K^{\text{low}}_t`$ | Lower Keltner envelope $`E_{20,t-1} - 2\,\text{ATR}_{14,\text{prior}}`$ |
+| $`O_t, L_t, C_t`$ | Signal bar open, low, and close requiring intrabar dip below $`K^{\text{low}}_t`$ with bullish close |
 
 ## 5. Governance & Research Firewall
 

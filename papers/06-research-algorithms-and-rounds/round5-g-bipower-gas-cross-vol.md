@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round5-g-bipower-gas-cross-vol.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-g-bipower-gas-cross-vol/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Achelous.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-g-bipower-gas-cross-vol/)
 
 # BCR-WP-111 · Achelous
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round5-g-bipower-gas-cross-vol.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-g-bipower-gas-cross-vol/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Achelous.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-g-bipower-gas-cross-vol/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,67 +26,67 @@ Round 4 Family D (`D_M1_CROSS_RESID_NEG`) improved mean 24-hour BTC QLIKE by `+5
 
 Round 5 Family G engineered a triple upgrade over Round 4 Family D:
 
-1. **5-Minute Bipower-Variation Jump Decomposition:** Separated true `300s` adjacent 5m ETH-on-BTC residuals into continuous bipower variation ($BV$) and signed jump components ($J^+, J^-$) over strictly-prior 90-day (`25,920`-slot) rolling OLS.
-2. **Creal–Koopman–Lucas (2013) Heavy-Tail Student-$t$ GAS(1,1):** Replaced naive EWMA with score-driven Student-$t$ variance filtering whose score $u_k$ bounds the leverage of single outliers while adapting faster to heavy-tailed regime transitions.
-3. **Asymmetric Tail-Weighted QLIKE + Extreme Value Theory (EVT) GPD Stress Multiplier:** Directly penalized crash-tail underprediction during training ($\tau_{\text{tail}} = 0.12$, $\lambda_{\text{ridge}} = 0.02$).
+1. **5-Minute Bipower-Variation Jump Decomposition:** Separated true `300s` adjacent 5m ETH-on-BTC residuals into continuous bipower variation ($`BV`$) and signed jump components ($`J^+, J^-`$) over strictly-prior 90-day (`25,920`-slot) rolling OLS.
+2. **Creal–Koopman–Lucas (2013) Heavy-Tail Student-$`t`$ GAS(1,1):** Replaced naive EWMA with score-driven Student-$`t`$ variance filtering whose score $`u_k`$ bounds the leverage of single outliers while adapting faster to heavy-tailed regime transitions.
+3. **Asymmetric Tail-Weighted QLIKE + Extreme Value Theory (EVT) GPD Stress Multiplier:** Directly penalized crash-tail underprediction during training ($`\tau_{\text{tail}} = 0.12`$, $`\lambda_{\text{ridge}} = 0.02`$).
 
-> *Does `G_M1_BIPOWER_GAS_CROSS_TAIL` clear `GATE_G_TAIL_FORECAST` — beating Round 4 `D_M1` by $\ge +1.50\%$ on the top-10% crash tail, surviving 24h-stale and positive-jump placebos, and improving risk forecasts at Native P150 entry timestamps — before unlocking `194` Stage-2 economic sizing cells?*
+> *Does `G_M1_BIPOWER_GAS_CROSS_TAIL` clear `GATE_G_TAIL_FORECAST` — beating Round 4 `D_M1` by $`\ge +1.50\%`$ on the top-10% crash tail, surviving 24h-stale and positive-jump placebos, and improving risk forecasts at Native P150 entry timestamps — before unlocking `194` Stage-2 economic sizing cells?*
 
 ## 2. Algorithm Specification
 
 - **5-Minute Causal Cross-Asset Residuals (`300s` Adjacent Only, Zero Gap Fabrication):**
-- Strictly prior 90-day (`25,920` five-minute slot) rolling OLS of ETH 5m log return on BTC 5m log return yields out-of-sample residual $\varepsilon_{5\text{m}, u}$.
-- Over rolling windows $W$ (e.g., 24h = 288 five-minute slots), compute realized variance $RV_W$, bipower variation $BV_W$, upside/downside semivariances $RS_W^+, RS_W^-$, total jump $J_W = \max(RV_W - BV_W, 0)$, and signed negative/positive jumps $J_W^-, J_W^+$.
-- **Student-$t$ GAS(1,1) Score-Driven Variance Filter:**
-- Recursive log-variance state $f_{k+1} = \omega + \phi(f_k - \omega) + \kappa u_k$ driven by the normalized Student-$t$ score $u_k$ ($\nu > 2$ degrees of freedom).
+- Strictly prior 90-day (`25,920` five-minute slot) rolling OLS of ETH 5m log return on BTC 5m log return yields out-of-sample residual $`\varepsilon_{5\text{m}, u}`$.
+- Over rolling windows $`W`$ (e.g., 24h = 288 five-minute slots), compute realized variance $`RV_W`$, bipower variation $`BV_W`$, upside/downside semivariances $`RS_W^+, RS_W^-`$, total jump $`J_W = \max(RV_W - BV_W, 0)`$, and signed negative/positive jumps $`J_W^-, J_W^+`$.
+- **Student-$`t`$ GAS(1,1) Score-Driven Variance Filter:**
+- Recursive log-variance state $`f_{k+1} = \omega + \phi(f_k - \omega) + \kappa u_k`$ driven by the normalized Student-$`t`$ score $`u_k`$ ($`\nu \gt 2`$ degrees of freedom).
 - **Tail-Weighted QLIKE + EVT GPD Stress Calibration:**
-- Fit expanding walk-forward exponential-link ridge ($\lambda_{\text{ridge}} = 0.02$) under asymmetric tail-weighted QLIKE ($\tau_{\text{tail}} = 0.12$), then apply an EVT Generalized Pareto Distribution (GPD) multiplicative stress uplift whenever the causal stress z-score exceeds `1.0`.
+- Fit expanding walk-forward exponential-link ridge ($`\lambda_{\text{ridge}} = 0.02`$) under asymmetric tail-weighted QLIKE ($`\tau_{\text{tail}} = 0.12`$), then apply an EVT Generalized Pareto Distribution (GPD) multiplicative stress uplift whenever the causal stress z-score exceeds `1.0`.
 - **Hard Precommitted Stopping Gate (`GATE_G_TAIL_FORECAST`):**
-- Four simultaneous checks: (1) $\ge +1.50\%$ crash-tail QLIKE gain over Round 4 `D_M1`, (2) 30d block-bootstrap significance, (3) beats 24h-stale & positive-jump placebos, (4) positive QLIKE skill at P150 entry bars. Failure locks all `194` Stage-2 cells (`316` total matrix cells) as `GATED_OFF_FORECAST_FAIL`.
+- Four simultaneous checks: (1) $`\ge +1.50\%`$ crash-tail QLIKE gain over Round 4 `D_M1`, (2) 30d block-bootstrap significance, (3) beats 24h-stale & positive-jump placebos, (4) positive QLIKE skill at P150 entry bars. Failure locks all `194` Stage-2 cells (`316` total matrix cells) as `GATED_OFF_FORECAST_FAIL`.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 5-Minute Bipower & Signed Jump Decomposition
 
-For strictly adjacent 5m ETH-on-BTC residuals $\varepsilon_{5\text{m},u} = r_{\text{cross},u} - (\hat{\alpha}_u + \hat{\beta}_u r_{\text{target},u})$ (and own-BTC returns $x_j$) over valid slots $\mathcal{V}_W(t)$ and adjacent pairs $\mathcal{A}_W(t)$:
+For strictly adjacent 5m ETH-on-BTC residuals $`\varepsilon_{5\text{m},u} = r_{\text{cross},u} - (\hat{\alpha}_u + \hat{\beta}_u r_{\text{target},u})`$ (and own-BTC returns $`x_j`$) over valid slots $`\mathcal{V}_W(t)`$ and adjacent pairs $`\mathcal{A}_W(t)`$:
 
-$$
+```math
 RV_W(t) = \frac{288}{|\mathcal{V}_W(t)|}\sum_{j \in \mathcal{V}_W(t)} x_j^2, \qquad BV_W(t) = \frac{\pi}{2}\cdot\frac{288}{|\mathcal{A}_W(t)|}\sum_{j \in \mathcal{A}_W(t)} |x_j|\,|x_{j-1}| \tag{1}
-$$
+```
 
-$$
+```math
 RS_W^\mp(t) = \frac{288}{|\mathcal{V}_W(t)|}\sum_{j \in \mathcal{V}_W(t)} x_j^2\,\mathbf{1}\{\mp x_j > 0\}, \qquad J_W(t) = \max\!\left(RV_W(t) - BV_W(t),\; 0\right) \tag{2}
-$$
+```
 
-$$
+```math
 J_W^-(t) = J_W(t)\,\frac{RS_W^-(t)}{\max(RV_W(t),\; \varepsilon)}, \qquad J_W^+(t) = J_W(t)\,\frac{RS_W^+(t)}{\max(RV_W(t),\; \varepsilon)} \tag{3}
-$$
+```
 
-### 3.2 Creal–Koopman–Lucas (2013) Student-$t$ GAS(1,1) Filter
+### 3.2 Creal–Koopman–Lucas (2013) Student-$`t`$ GAS(1,1) Filter
 
-Given standardized innovation $z_k = r_k / \sqrt{V_k}$ under a Student-$t$ conditional density with $\nu > 2$ degrees of freedom:
+Given standardized innovation $`z_k = r_k / \sqrt{V_k}`$ under a Student-$`t`$ conditional density with $`\nu \gt 2`$ degrees of freedom:
 
-$$
+```math
 u_k = \frac{\nu + 3}{\nu}\left[\frac{(\nu + 1) z_k^2}{(\nu - 2) + z_k^2} - 1\right], \qquad f_{k+1} = \omega + \phi(f_k - \omega) + \kappa\, u_k, \qquad V_{24\text{h}}^{\text{GAS}} = \exp(f_{k+1}) \tag{4}
-$$
+```
 
 ### 3.3 EVT GPD Tail-Calibrated Forecast
 
-Combining the tail-weighted exponential-link ridge prediction $\tilde{h}(t_0)$ with the causal GPD stress multiplier:
+Combining the tail-weighted exponential-link ridge prediction $`\tilde{h}(t_0)`$ with the causal GPD stress multiplier:
 
-$$
+```math
 \hat{V}_{24\text{h}}(t_0) = \tilde{h}(t_0)\cdot\left(1 + \hat{\delta}_{\text{EVT}}(\mu_{\text{EVT}} - 1)\,\tanh\!\left(\frac{1}{2}\max\!\left(0,\; z_{\text{stress}}(t_0) - 1\right)\right)\right) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\varepsilon_{5\text{m},u}$ | Strictly prior 90-day (`25,920`-slot) 5-minute ETH-on-BTC residual |
-| $RV_W, BV_W, J_W^\mp$ | 24h-scaled realized variance, bipower variation, and signed jump components |
-| $\nu, u_k, f_k$ | Student-$t$ degrees of freedom, GAS score innovation, and log-variance state |
-| $\omega, \phi, \kappa$ | GAS(1,1) intercept, persistence, and score-step parameters |
-| $\hat{\delta}_{\text{EVT}}, \mu_{\text{EVT}}$ | Causal EVT GPD stress calibration weight and excess tail multiplier |
+| $`\varepsilon_{5\text{m},u}`$ | Strictly prior 90-day (`25,920`-slot) 5-minute ETH-on-BTC residual |
+| $`RV_W, BV_W, J_W^\mp`$ | 24h-scaled realized variance, bipower variation, and signed jump components |
+| $`\nu, u_k, f_k`$ | Student-$`t`$ degrees of freedom, GAS score innovation, and log-variance state |
+| $`\omega, \phi, \kappa`$ | GAS(1,1) intercept, persistence, and score-step parameters |
+| $`\hat{\delta}_{\text{EVT}}, \mu_{\text{EVT}}`$ | Causal EVT GPD stress calibration weight and excess tail multiplier |
 
 ## 5. Governance & Research Firewall
 

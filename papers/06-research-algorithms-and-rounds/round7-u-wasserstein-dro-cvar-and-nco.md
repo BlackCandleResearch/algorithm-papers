@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round7-u-wasserstein-dro-cvar-and-nco.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-u-wasserstein-dro-cvar-and-nco/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Sophrosyne.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-u-wasserstein-dro-cvar-and-nco/)
 
 # BCR-WP-125 · Sophrosyne
 
@@ -16,27 +16,27 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round7-u-wasserstein-dro-cvar-and-nco.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-u-wasserstein-dro-cvar-and-nco/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Sophrosyne.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-u-wasserstein-dro-cvar-and-nco/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Round 6 Family Q (**Aequitas**) proved that enforcing strict zero expected-return forecasting ($\hat{\mu} \equiv \mathbf{0}$) recovered `standardized notional` over Round 5's noisy `52w` mean-variance QP (**Styx**), pushing empirical `Min-CVaR_0.95` (`Q_S1`) to `+20.73% CER_5` and HRP Semicorr (`Q_P1`) to `+20.17% CER_5` (`24.63%` MaxDD, passing `4/5` Objective-2 checks). Yet both allocators were blocked solely by an `ex_top_3` 30-day episode concentration flip caused by finite-sample `126d` tail crowding onto `[0.10, 0.55]` box corners.
+Round 6 Family Q (**Aequitas**) proved that enforcing strict zero expected-return forecasting ($`\hat{\mu} \equiv \mathbf{0}`$) recovered `standardized notional` over Round 5's noisy `52w` mean-variance QP (**Styx**), pushing empirical `Min-CVaR_0.95` (`Q_S1`) to `+20.73% CER_5` and HRP Semicorr (`Q_P1`) to `+20.17% CER_5` (`24.63%` MaxDD, passing `4/5` Objective-2 checks). Yet both allocators were blocked solely by an `ex_top_3` 30-day episode concentration flip caused by finite-sample `126d` tail crowding onto `[0.10, 0.55]` box corners.
 
-**Round 7 Family U (Sophrosyne)** attacks single-sleeve crowding mathematically while preserving $\hat{\mu} \equiv \mathbf{0}$ identically:
+**Round 7 Family U (Sophrosyne)** attacks single-sleeve crowding mathematically while preserving $`\hat{\mu} \equiv \mathbf{0}`$ identically:
 
-1. Places a **1-Wasserstein ambiguity ball** $\mathbb{B}_{\varepsilon_W, \|\cdot\|_p}(\widehat{\mathbb{P}}_W)$ around demeaned trailing sleeve returns via Mohajerin Esfahani & Kuhn (2018 Theorem 4.2), adding an exact dual-norm concentration penalty $\frac{\varepsilon_W}{1-\alpha}\|w\|_q$ (`U_P1` $\ell_\infty$ LP, `U_ABL_DRO_L2` $\ell_2$ outer polyhedral SOCP, exact `KKT < 1e-10`).
+1. Places a **1-Wasserstein ambiguity ball** $`\mathbb{B}_{\varepsilon_W, \Vert \cdot\Vert _p}(\widehat{\mathbb{P}}_W)`$ around demeaned trailing sleeve returns via Mohajerin Esfahani & Kuhn (2018 Theorem 4.2), adding an exact dual-norm concentration penalty $`\frac{\varepsilon_W}{1-\alpha}\Vert w\Vert _q`$ (`U_P1` $`\ell_\infty`$ LP, `U_ABL_DRO_L2` $`\ell_2`$ outer polyhedral SOCP, exact `KKT < 1e-10`).
 2. Replaces heuristic HRP recursive bisection with **López de Prado (2020) Nested Clustered Optimization (`U_S1`)**, solving exact KKT-verified intra-cluster and inter-cluster simplex minimum-variance QPs.
-3. Expands the orthogonal diversification basis from `4` to **`6` netted sleeves (`U_S2`)** by adding `BTC` and `ETH` Vol-Matched Asymmetric Velocity Skorokhod sleeves ($\sigma_{\text{target}} = 0.35$).
+3. Expands the orthogonal diversification basis from `4` to **`6` netted sleeves (`U_S2`)** by adding `BTC` and `ETH` Vol-Matched Asymmetric Velocity Skorokhod sleeves ($`\sigma_{\text{target}} = 0.35`$).
 
 > *Does regularizing zero-mean `CVaR_0.95` over a 1-Wasserstein ambiguity ball (`U_P1`), upgrading HRP to Nested Clustered Optimization (`U_S1`), or expanding to 6 sleeves (`U_S2`) eliminate Round 6 Family Q's `ex_top_3` concentration bottleneck and clear Objective 1 or Objective 2?*
 
 ## 2. Algorithm Specification
 
-- **Strict Zero-Mean Discipline (`FamilyUFrozenConfig`):** Trailing $W = 126$ causal daily `20:00 UTC` cost-embedded sleeve net returns demeaned to $\tilde{X}_\tau = X_\tau - \bar{X}$ ($\hat{\mu} \equiv \mathbf{0}$ identically; zero cash vertex so the allocator never cash-locks).
-- **Primary (`U_P1_WASSERSTEIN_DRO_CVAR_4SLEEVE`):** $\alpha = 0.95$, $\varepsilon_W = 0.00075$ (`7.5 bp`, effective dual-norm penalty $\frac{\varepsilon_W}{1 - 0.95} = 0.015$), $\ell_1$ transport cost ($q = \infty$ dual norm $\|w\|_\infty = \max_s w_s$), box bounds `[0.10, 0.55]^4`, amortized `L1` turnover penalty `c_one_way / 13.0`, solved via `HiGHS` dual simplex (`kkt_hard_tol = 1e-10`, `tie_tol = 1e-12`). Reproduces Round 6 `Q_S1` (`standardized notional`) to `exact-zero` at $\varepsilon_W = 0$.
-- **Secondary 1 (`U_S1_NCO_SEMICORR_4SLEEVE`):** `126d` blended Ledoit–Wolf + Estrada downside semicovariance ($\Sigma_{\text{blend}} = 0.50\Sigma_{\text{LW}} + 0.50\Sigma_{\text{down}}$, `min_shrinkage_delta = 0.15`, `var_floor = 1e-8`), single-linkage clustering on correlation distance $D_{ij} = \sqrt{\frac{1}{2}(1 - C_{ij})}$ cut at optimal $K^* \in \{2, \dots, \min(3, d-1)\}$ maximizing silhouette t-statistic $q_K$, exact intra-cluster simplex min-variance + exact reduced inter-cluster simplex min-variance (`KKT < 1e-10`) + `5 pp` Skorokhod L1 deadband.
+- **Strict Zero-Mean Discipline (`FamilyUFrozenConfig`):** Trailing $`W = 126`$ causal daily `20:00 UTC` cost-embedded sleeve net returns demeaned to $`\tilde{X}_\tau = X_\tau - \bar{X}`$ ($`\hat{\mu} \equiv \mathbf{0}`$ identically; zero cash vertex so the allocator never cash-locks).
+- **Primary (`U_P1_WASSERSTEIN_DRO_CVAR_4SLEEVE`):** $`\alpha = 0.95`$, $`\varepsilon_W = 0.00075`$ (`7.5 bp`, effective dual-norm penalty $`\frac{\varepsilon_W}{1 - 0.95} = 0.015`$), $`\ell_1`$ transport cost ($`q = \infty`$ dual norm $`\Vert w\Vert _\infty = \max_s w_s`$), box bounds `[0.10, 0.55]^4`, amortized `L1` turnover penalty `c_one_way / 13.0`, solved via `HiGHS` dual simplex (`kkt_hard_tol = 1e-10`, `tie_tol = 1e-12`). Reproduces Round 6 `Q_S1` (`standardized notional`) to `exact-zero` at $`\varepsilon_W = 0`$.
+- **Secondary 1 (`U_S1_NCO_SEMICORR_4SLEEVE`):** `126d` blended Ledoit–Wolf + Estrada downside semicovariance ($`\Sigma_{\text{blend}} = 0.50\Sigma_{\text{LW}} + 0.50\Sigma_{\text{down}}`$, `min_shrinkage_delta = 0.15`, `var_floor = 1e-8`), single-linkage clustering on correlation distance $`D_{ij} = \sqrt{\frac{1}{2}(1 - C_{ij})}`$ cut at optimal $`K^* \in \{2, \dots, \min(3, d-1)\}`$ maximizing silhouette t-statistic $`q_K`$, exact intra-cluster simplex min-variance + exact reduced inter-cluster simplex min-variance (`KKT < 1e-10`) + `5 pp` Skorokhod L1 deadband.
 - **Secondary 2 (`U_S2_WASSERSTEIN_DRO_6SLEEVE_WITH_SKOROKHOD`):** Same 1-Wasserstein DRO `CVaR_0.95` LP over `6` netted sleeves `(BTC_P150, ETH_P150, BTC_WKLIN, ETH_WKLIN, BTC_SKOR_35, ETH_SKOR_35)` with box bounds `[0.05, 0.40]^6`.
 - **Matrix Coverage (`313` pre-registered cells: `R7-U-0001..0313`):** `296` verified + `15` excluded + `2` Hyperliquid blocked (`0` failed, `0` skipped); global `max_kkt_residual = 8.850e-11 < 1e-10`.
 
@@ -44,25 +44,25 @@ Round 6 Family Q (**Aequitas**) proved that enforcing strict zero expected-retur
 
 ### 3.1 Exact 1-Wasserstein-Ball Distributionally Robust `CVaR_0.95` (Mohajerin Esfahani & Kuhn 2018 Thm 4.2)
 
-$$
+```math
 \sup_{\mathbb{Q} \in \mathbb{B}_{\varepsilon_W, \|\cdot\|_p}(\widehat{\mathbb{P}}_W)} \operatorname{CVaR}_\alpha^{\mathbb{Q}}(-\tilde{\xi}^\top w) = \min_{\zeta \in \mathbb{R}} \left\{ \zeta + \frac{1}{(1-\alpha)W}\sum_{\tau=1}^W \max(-\tilde{X}_\tau^\top w - \zeta,\; 0) \right\} + \frac{\varepsilon_W}{1-\alpha}\|w\|_q, \qquad \frac{1}{p} + \frac{1}{q} = 1 \tag{1}
-$$
+```
 
-Under $\ell_1$ ground transport cost ($q = \infty$, introducing $m \ge w_s$ for all $s$), primary `U_P1` ($d=4$) and `U_S2` ($d=6$) solve the single-shot linear program:
+Under $`\ell_1`$ ground transport cost ($`q = \infty`$, introducing $`m \ge w_s`$ for all $`s`$), primary `U_P1` ($`d=4`$) and `U_S2` ($`d=6`$) solve the single-shot linear program:
 
-$$
+```math
 \min_{w \in [w_{\min}, w_{\max}]^d, \, \mathbf{1}^\top w = 1, \, \zeta, \, u \ge 0, \, m \ge 0} \; \zeta + \frac{1}{0.05 W}\sum_{\tau=1}^W u_\tau + \frac{\varepsilon_W}{0.05}\, m + \frac{c_{\text{one\_way}}}{13.0}\|w - w_{\text{prev}}\|_1 \quad \text{s.t.}\quad -\tilde{X}_\tau^\top w - \zeta - u_\tau \le 0, \; w_s \le m \tag{2}
-$$
+```
 
 ### 3.2 Nested Clustered Optimization (`U_S1`, López de Prado 2020)
 
-$$
+```math
 \Sigma_{\text{blend}} = 0.50\,\Sigma_{\text{LW}} + 0.50\,\Sigma_{\text{down}}, \qquad D_{ij} = \sqrt{\tfrac{1}{2}(1 - C_{ij})}, \qquad K^* = \arg\max_{K \in \{2,\dots,\min(3,d-1)\}} \frac{\bar{s}(K)}{\max(\operatorname{std}(s(K)), 10^{-6})} \tag{3}
-$$
+```
 
-$$
+```math
 w_{\text{intra}}^{(k)} = \arg\min_{u \in \Delta_{|\mathcal{C}_k|}} \tfrac{1}{2} u^\top \Sigma_{\mathcal{C}_k,\mathcal{C}_k} u, \qquad \Sigma_{\text{red}} = \Omega^\top \Sigma_{\text{blend}} \Omega, \qquad w_{\text{inter}}^* = \arg\min_{v \in \Delta_{K^*}} \tfrac{1}{2} v^\top \Sigma_{\text{red}} v, \qquad w_{\text{NCO}}^* = \Omega w_{\text{inter}}^* \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
@@ -70,8 +70,8 @@ $$
 | --- | --- |
 | $\mathbb{B}_{\varepsilon_W, \ | \cdot\ |
 | $\ | w\ |
-| $\Sigma_{\text{blend}}, D_{ij}, K^*$ | 50/50 Ledoit–Wolf + Estrada downside semicovariance, correlation distance, and silhouette-optimal cluster count |
-| $\Omega, \Sigma_{\text{red}}, w_{\text{NCO}}^*$ | Block-diagonal intra-cluster weight matrix, reduced inter-cluster covariance, and final NCO weight vector |
+| $`\Sigma_{\text{blend}}, D_{ij}, K^*`$ | 50/50 Ledoit–Wolf + Estrada downside semicovariance, correlation distance, and silhouette-optimal cluster count |
+| $`\Omega, \Sigma_{\text{red}}, w_{\text{NCO}}^*`$ | Block-diagonal intra-cluster weight matrix, reduced inter-cluster covariance, and final NCO weight vector |
 
 ## 5. Governance & Research Firewall
 
@@ -93,7 +93,7 @@ $$
 8. **Griveau-Billion, T., Richard, J.-C., & Roncalli, T. (2013).** *A Fast Algorithm for Computing High-Dimensional Risk Parity Portfolios.* (`GBRR-2013-FASTRP`, arXiv:`1311.4057`, DOI: `10.48550/arXiv.1311.4057`).
 9. **Barndorff-Nielsen, O. E., & Shephard, N. (2004).** *Power and Bipower Variation with Stochastic Volatility and Jumps.* J. Financ. Econom., 2(1), 1–37 (`BNS-2004-BPV`, DOI: `10.1093/jjfinec/nbh001`).
 10. **Gârleanu, N., & Pedersen, L. H. (2013).** *Dynamic Trading with Predictable Returns and Transaction Costs.* Journal of Finance, 68(6), 2309–2340 (`R668-0229`, DOI: `10.1111/jofi.12080`).
-11. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII (`VALLOIS-1983-SKOROKHOD`, DOI: `10.1007/BFb0068318`).
+11. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII (`VALLOIS-1983-SKOROKHOD`, DOI: `10.1007/BFb0068318`).
 12. **Bailey, D. H., & López de Prado, M. (2014).** *The Deflated Sharpe Ratio.* J. Portf. Manag., 40(5), 94–107 (`BLDP-2014-DSR`, DOI: `10.3905/jpm.2014.40.5.094`).
 13. **Bailey, D. H., Borwein, J. M., López de Prado, M., & Zhu, Q. J. (2015/2017).** *The Probability of Backtest Overfitting.* J. Comput. Finance, 20(4), 39–69 (`R668-0002`, DOI: `10.21314/JCF.2016.322`).
 14. **Patton, A., Politis, D. N., & White, H. (2009).** *Correction to "Automatic Block-Length Selection for the Dependent Bootstrap".* Econometric Reviews, 28(4), 372–375 (`R668-0029`, DOI: `10.1080/07474930802459016`).

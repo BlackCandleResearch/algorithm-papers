@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round3-a-p150-4clock-blend.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round3-a-p150-4clock-blend/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Chronos.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round3-a-p150-4clock-blend/)
 
 # BCR-WP-103 · Chronos
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round3-a-p150-4clock-blend.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round3-a-p150-4clock-blend/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Chronos.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round3-a-p150-4clock-blend/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -27,18 +27,18 @@ Standard 4-hour cryptocurrency bars close at `00, 04, 08, 12, 16, 20 UTC` strict
 Round 3 Family A asked two questions:
 
 1. **Timing-Luck Audit:** How wide is the terminal-wealth dispersion of `p150_rv60_canonical` across the four shifted 4-hour clocks (`+0h`, `+1h`, `+2h`, `+3h`), and why does the reconstructed `+0h` clock (`Recon 0`) differ from the exchange-native 4h feed (`Native 0`)?
-2. **Ensemble Test (`A_BLEND_4X2500`):** Does splitting `standardized notional` equally across four independent `standardized notional` phase books ($W = W_0 + W_1 + W_2 + W_3$) materially raise `CER_5` and compress 1-minute max drawdown relative to Native P150 after `80 bp/side` and stress costs?
+2. **Ensemble Test (`A_BLEND_4X2500`):** Does splitting `standardized notional` equally across four independent `standardized notional` phase books ($`W = W_0 + W_1 + W_2 + W_3`$) materially raise `CER_5` and compress 1-minute max drawdown relative to Native P150 after `80 bp/side` and stress costs?
 
 *(A single-wallet hourly variant consulting each completed 4h phase every hour was subsequently tested in the Round 4 Pilot as `hourly` — see round4-pilot-14-weekly-intraday-rules.)*
 
 ## 2. Algorithm Specification
 
 - **Shifted 4-Hour Clock Construction :**
-- Aggregate strictly causal 1-minute OHLCV candles into four 4-hour grids indexed by hour offset $k \in \{0, 1, 2, 3\}$: bar $b$ on phase $k$ covers `[t_close - 14400s, t_close)` where `(t_close // 3600) % 4 == k`.
-- Apply the exact `p150_rv60_canonical` indicator pipeline (`compute_p150_ready_mask`, 150-bar prior high/low channel, `RV60` annualized volatility sizing, `ATR14` stop rules) independently on each phase grid $k$.
+- Aggregate strictly causal 1-minute OHLCV candles into four 4-hour grids indexed by hour offset $`k \in \{0, 1, 2, 3\}`$: bar $`b`$ on phase $`k`$ covers `[t_close - 14400s, t_close)` where `(t_close // 3600) % 4 == k`.
+- Apply the exact `p150_rv60_canonical` indicator pipeline (`compute_p150_ready_mask`, 150-bar prior high/low channel, `RV60` annualized volatility sizing, `ATR14` stop rules) independently on each phase grid $`k`$.
 - **Independent 4-Book Portfolio (`A_BLEND_4X2500`):**
-- Allocate `standardized notional` initial capital to each phase $k \in \{0, 1, 2, 3\}$ with **zero cross-book rebalancing** (preventing the winner-dilution effect discovered in Round 2 Family E).
-- Total portfolio equity at every timestamp $t$ is the exact sum of the four books' liquidation values.
+- Allocate `standardized notional` initial capital to each phase $`k \in \{0, 1, 2, 3\}`$ with **zero cross-book rebalancing** (preventing the winner-dilution effect discovered in Round 2 Family E).
+- Total portfolio equity at every timestamp $`t`$ is the exact sum of the four books' liquidation values.
 - **Comparators & Controls:**
 - `Native 0`: Standard exchange-native 4h candle feed (`00/04/08/12/16/20 UTC`).
 - `Recon 0`: `+0h` phase reconstructed cleanly from 1-minute candles (differs from `Native 0` solely because exchange-native 4h candles contain `12` partial-bar exchange-maintenance resets that reset `tail_len` in `Native 0`).
@@ -50,35 +50,35 @@ Round 3 Family A asked two questions:
 
 ### 3.1 Phase-Shifted 4-Hour OHLCV Aggregation
 
-For phase offset $k \in \{0, 1, 2, 3\}$ and bar close timestamp $t_c \equiv 3600k \pmod{14{,}400}$, let $\mathcal{M}_k(t_c)$ be the 240 one-minute bars in $[t_c - 14{,}400,\; t_c)$:
+For phase offset $`k \in \{0, 1, 2, 3\}`$ and bar close timestamp $`t_c \equiv 3600k \pmod{14{,}400}`$, let $`\mathcal{M}_k(t_c)`$ be the 240 one-minute bars in $`[t_c - 14{,}400,\; t_c)`$:
 
-$$
+```math
 O_k(t_c) = O_{1\text{m}}(\min \mathcal{M}_k), \quad H_k(t_c) = \max_{m \in \mathcal{M}_k} H_{1\text{m}}(m), \quad L_k(t_c) = \min_{m \in \mathcal{M}_k} L_{1\text{m}}(m), \quad C_k(t_c) = C_{1\text{m}}(\max \mathcal{M}_k) \tag{1}
-$$
+```
 
 ### 3.2 Four-Book Wealth & Return Composition
 
-Let $W_k(t)$ be the liquidation equity of independent `standardized notional` book $k$ at timestamp $t$ ($W_k(t_{\text{start}}) = \$2{,}500$). The composite blend equity is:
+Let $`W_k(t)`$ be the liquidation equity of independent `standardized notional` book $`k`$ at timestamp $`t`$ ($`W_k(t_{\text{start}}) = \`$2{,}500$). The composite blend equity is:
 
-$$
+```math
 W(t) = W_0(t) + W_1(t) + W_2(t) + W_3(t) \tag{2}
-$$
+```
 
-with daily liquidation return $R_d = W(t_d) / W(t_{d-1}) - 1$ and certainty-equivalent return:
+with daily liquidation return $`R_d = W(t_d) / W(t_{d-1}) - 1`$ and certainty-equivalent return:
 
-$$
+```math
 \text{CER}_5 = 365.25 \left(\bar{R} - \frac{5}{2} s_R^2\right) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $k \in \{0, 1, 2, 3\}$ | UTC hourly offset defining the 4-hour candle phase grid |
-| $\mathcal{M}_k(t_c)$ | Set of 1-minute bars belonging to phase-$k$ 4-hour bar closing at $t_c$ |
-| $W_k(t)$ | Liquidation equity (USD) of phase-$k$ independent `standardized notional` book at time $t$ |
-| $W(t)$ | Aggregate 4-clock blend portfolio equity (USD) |
-| $\text{CER}_5$ | Annualized daily certainty-equivalent return at $\gamma = 5$ |
+| $`k \in \{0, 1, 2, 3\}`$ | UTC hourly offset defining the 4-hour candle phase grid |
+| $`\mathcal{M}_k(t_c)`$ | Set of 1-minute bars belonging to phase-$`k`$ 4-hour bar closing at $`t_c`$ |
+| $`W_k(t)`$ | Liquidation equity (USD) of phase-$`k`$ independent `standardized notional` book at time $`t`$ |
+| $`W(t)`$ | Aggregate 4-clock blend portfolio equity (USD) |
+| $`\text{CER}_5`$ | Annualized daily certainty-equivalent return at $`\gamma = 5`$ |
 
 ## 5. Governance & Research Firewall
 

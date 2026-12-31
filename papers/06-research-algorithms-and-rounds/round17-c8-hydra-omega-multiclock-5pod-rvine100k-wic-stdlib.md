@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c8-hydra-omega-multiclock-5pod-rvine100k-wic-stdlib.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c8-hydra-omega-multiclock-5pod-rvine100k-wic-stdlib/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Hera.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c8-hydra-omega-multiclock-5pod-rvine100k-wic-stdlib/)
 
 # BCR-WP-192 · Hera
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c8-hydra-omega-multiclock-5pod-rvine100k-wic-stdlib.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c8-hydra-omega-multiclock-5pod-rvine100k-wic-stdlib/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Hera.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c8-hydra-omega-multiclock-5pod-rvine100k-wic-stdlib/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@
 
 ### 3.1 `HYDRA-OMEGA` Bounded `[10%, 40%]` 5-Pod Projection & Stdlib Parity
 
-$$
+```math
 S_{k,t} = \frac{\text{PnL}_{k,[t-60,t-1]}(\%) - 0.5\,\text{DD}_{k,t-1}(\%)}{4.5}, \qquad \tilde{w}_{k,t} = \frac{\exp\!\left(\operatorname{clip}(S_{k,t} - \max_j S_{j,t}, -8, 8)\right)}{\sum_{j=1}^{5} \exp\!\left(\operatorname{clip}(S_{j,t} - \max_m S_{m,t}, -8, 8)\right)} \tag{1}
-$$
+```
 
-$$
+```math
 \mathbf{w}_t^{\Omega} = \Pi_{\Delta_5 \cap [0.10, 0.40]^5}(\tilde{\mathbf{w}}_t), \qquad r_t^{\text{C8}} = \sum_{k \in \{\text{C7},\text{C5},\text{P2},\text{P7},\text{P5}\}} w_{k,t}^{\Omega}\, r_{k,t} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathbf{w}_t^{\Omega} \in [0.10, 0.40]^5$ | Bounded 5-pod simplex weights (pre-2025 mean: `P5 24.4%`, `C7 21.0%`, `C5 19.4%`, `P2 18.9%`, `P7 16.3%`) |
-| $\Pi_{\Delta_5 \cap [0.10, 0.40]^5}$ | 10-iteration bounded simplex projection bit-for-bit mirrored in pure-stdlib `wic_candidate_r17/` |
-| $S_{100k}, p_{\text{placebo}}, \text{DSR}_{T1}$ | `100k`-path `R-Vine` survival (`99.99%`), `200`-perm circular-block placebo (`p = 0.0050`, `z = 3.281`), and Tier-1 DSR (`0.9973`) |
+| $`\mathbf{w}_t^{\Omega} \in [0.10, 0.40]^5`$ | Bounded 5-pod simplex weights (pre-2025 mean: `P5 24.4%`, `C7 21.0%`, `C5 19.4%`, `P2 18.9%`, `P7 16.3%`) |
+| $`\Pi_{\Delta_5 \cap [0.10, 0.40]^5}`$ | 10-iteration bounded simplex projection bit-for-bit mirrored in pure-stdlib `wic_candidate_r17/` |
+| $`S_{100k}, p_{\text{placebo}}, \text{DSR}_{T1}`$ | `100k`-path `R-Vine` survival (`99.99%`), `200`-perm circular-block placebo (`p = 0.0050`, `z = 3.281`), and Tier-1 DSR (`0.9973`) |
 
 ## 5. Governance & Research Firewall
 

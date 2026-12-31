@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round15-v7-titan-hydra-grand-fusion-loo-ablation.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v7-titan-hydra-grand-fusion-loo-ablation/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Crius.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v7-titan-hydra-grand-fusion-loo-ablation/)
 
 # BCR-WP-175 · Crius
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round15-v7-titan-hydra-grand-fusion-loo-ablation.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v7-titan-hydra-grand-fusion-loo-ablation/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Crius.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v7-titan-hydra-grand-fusion-loo-ablation/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@ Individual Round 15 modules solve complementary failure modes: `M1` suppresses f
 
 ### 3.1 TITAN-HYDRA Joint Risk Envelope & 6-Module Leave-One-Out Decomposition
 
-$$
+```math
 m_t^{\text{V7}} = \min\!\left(m_t^{\text{SPRT}},\; m_t^{\text{L7-HWM}}\right) \cdot \left(0.5 + 0.5\, d_t^{\text{M4}}\right) \tag{1}
-$$
+```
 
-$$
+```math
 \mathbf{w}_t^{\text{exec}} = \mathcal{R}_{\text{M1}}\Big(\mathbf{w}_{t^-},\; \mathbf{w}_t^{\text{NCO+M3}}(m_t^{\text{V7}}) \cdot \mathbf{1}\{w_t^{\text{short}} = 0\};\; \boldsymbol{\delta}_t^{\text{M1}}\Big), \qquad \Delta \text{CER}_5^{(-k)} = \text{CER}_5(\text{V7}_{\text{LOO},-k}) - \text{CER}_5(\text{V7}_{\text{FULL}}) < 0 \;\forall k \in \{1..6\} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $m_t^{\text{V7}}$ | Joint risk multiplier uniting Chop-Damped Vol-SPRT, L7 Bull-Only HWM, and M4 Vol-Skew dial |
-| $\mathcal{R}_{\text{M1}}(\cdot; \boldsymbol{\delta}_t^{\text{M1}})$ | M1 cubic Skorokhod nearest-boundary reflection operator with forced zero exit |
-| $\Delta \text{CER}_5^{(-k)}$ | Controlled LOO utility delta proving all `6/6` V2 modules add strictly positive pre-2025 `CER_5` |
+| $`m_t^{\text{V7}}`$ | Joint risk multiplier uniting Chop-Damped Vol-SPRT, L7 Bull-Only HWM, and M4 Vol-Skew dial |
+| $`\mathcal{R}_{\text{M1}}(\cdot; \boldsymbol{\delta}_t^{\text{M1}})`$ | M1 cubic Skorokhod nearest-boundary reflection operator with forced zero exit |
+| $`\Delta \text{CER}_5^{(-k)}`$ | Controlled LOO utility delta proving all `6/6` V2 modules add strictly positive pre-2025 `CER_5` |
 
 ## 5. Governance & Research Firewall
 

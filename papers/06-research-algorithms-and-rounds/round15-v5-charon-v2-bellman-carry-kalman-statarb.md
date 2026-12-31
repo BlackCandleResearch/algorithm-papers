@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round15-v5-charon-v2-bellman-carry-kalman-statarb.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v5-charon-v2-bellman-carry-kalman-statarb/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Midas.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v5-charon-v2-bellman-carry-kalman-statarb/)
 
 # BCR-WP-173 · Midas
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round15-v5-charon-v2-bellman-carry-kalman-statarb.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v5-charon-v2-bellman-carry-kalman-statarb/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Midas.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v5-charon-v2-bellman-carry-kalman-statarb/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@ Directional trend strategies inevitably sit flat or draw down during multi-year 
 
 ### 3.1 Zero-Beta 60/40 Charon Bellman Carry + Kalman Moving-Band Stat-Arb Return Law
 
-$$
+```math
 r_t^{\text{V5}} = 0.60 \cdot r_t^{\text{Charon}}(f_t, w_t^{\text{carry}}, c_{\text{rt}}) + 0.40 \cdot r_t^{\text{Kalman-SA}}(z_t, \beta_t^{\text{KF}}, c_{\text{1w}}), \qquad \beta_{\text{net}}^{\text{V5}} \equiv 0 \tag{1}
-$$
+```
 
-$$
+```math
 V(s, f) = \max_{a \in \{0, 1\}} \left\{ a \cdot (f - \text{hold\_cost}) - c_{\text{rt}} |a - s| + \gamma \sum_{f'} P(f' \mid f) V(a, f') \right\} \cdot \mathbf{1}\{\lambda_t^{\text{Hawkes}} < 1.65\} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $r_t^{\text{Charon}}, r_t^{\text{Kalman-SA}}$ | Daily net returns of the `81`-node Bellman carry sleeve (`60%`) and `ETH/BTC`+`SOL/ETH` Kalman moving-band stat-arb sleeve (`40%`) |
-| $\lambda_t^{\text{Hawkes}} < 1.65$ | Self-exciting crash-cascade intensity brake preventing carry liquidation squeezes |
-| $c_{\text{rt}} = \max(3.0, 2 \cdot \text{fee\_bps})$ | Fee-schedule-sensitive round-trip carry cost exposing the `80 bp` vs `1.5–4 bp` viability boundary |
+| $`r_t^{\text{Charon}}, r_t^{\text{Kalman-SA}}`$ | Daily net returns of the `81`-node Bellman carry sleeve (`60%`) and `ETH/BTC`+`SOL/ETH` Kalman moving-band stat-arb sleeve (`40%`) |
+| $`\lambda_t^{\text{Hawkes}} \lt 1.65`$ | Self-exciting crash-cascade intensity brake preventing carry liquidation squeezes |
+| $`c_{\text{rt}} = \max(3.0, 2 \cdot \text{fee\_bps})`$ | Fee-schedule-sensitive round-trip carry cost exposing the `80 bp` vs `1.5–4 bp` viability boundary |
 
 ## 5. Governance & Research Firewall
 

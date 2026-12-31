@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round10-x1-champion-fusion-multihorizon-y6-z1-l2.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x1-champion-fusion-multihorizon-y6-z1-l2/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Asclepius.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x1-champion-fusion-multihorizon-y6-z1-l2/)
 
 # BCR-WP-143 · Asclepius
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round10-x1-champion-fusion-multihorizon-y6-z1-l2.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x1-champion-fusion-multihorizon-y6-z1-l2/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Asclepius.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x1-champion-fusion-multihorizon-y6-z1-l2/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,26 +36,26 @@ Following the Stage-2 `2025–2026` Holdout Unseal where **`R8-Y6-0043`** (`T_S1
 
 ## 3. Mathematical Formulation
 
-### 3.1 Champion Fusion 6-Simplex `50/50` Semicorrelation NCO + $\ell_2$-WDRO SOCP
+### 3.1 Champion Fusion 6-Simplex `50/50` Semicorrelation NCO + $`\ell_2`$-WDRO SOCP
 
-$$
+```math
 w_{\text{alloc},t} = \tfrac{1}{2}\,w_{\text{NCO}}\!\left(\Sigma_{\text{LW+Down},126\text{d}}\right) + \tfrac{1}{2}\,w_{\ell_2\text{-WDRO}}\!\left(\text{CVaR}_{0.95},\,\varepsilon_W = 0.00075\right), \qquad \hat{\mu} \equiv \mathbf{0} \tag{1}
-$$
+```
 
 ### 3.2 Causal `1h` Climax Profit-Lock Trigger (Falsified Mechanism)
 
-$$
+```math
 \text{Exit}_{1\text{h}}(t) = \mathbf{1}\!\left(P_t - P_{\text{entry}} \ge 3.0\,\text{ATR}_{14,4\text{h}}(t)\right) \cdot \mathbf{1}\!\left(C_{1\text{h},t} < \min_{1 \le j \le 36} L_{1\text{h},t-j}\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\Sigma_{\text{LW+Down},126\text{d}}$ | `50/50` Ledoit–Wolf shrunk covariance + downside semicovariance over trailing `126d` demeaned sleeve returns |
-| $\varepsilon_W$ | Euclidean `1`-Wasserstein ambiguity ball radius (`0.00075`) |
-| $\text{ATR}_{14,4\text{h}}(t)$ | Causal `14`-bar `4h` Average True Range at timestamp $t$ |
-| $C_{1\text{h},t},\, L_{1\text{h},t-j}$ | Completed `1h` close and trailing `36h` bar lows strictly prior to decision timestamp $t$ |
+| $`\Sigma_{\text{LW+Down},126\text{d}}`$ | `50/50` Ledoit–Wolf shrunk covariance + downside semicovariance over trailing `126d` demeaned sleeve returns |
+| $`\varepsilon_W`$ | Euclidean `1`-Wasserstein ambiguity ball radius (`0.00075`) |
+| $`\text{ATR}_{14,4\text{h}}(t)`$ | Causal `14`-bar `4h` Average True Range at timestamp $`t`$ |
+| $`C_{1\text{h},t},\, L_{1\text{h},t-j}`$ | Completed `1h` close and trailing `36h` bar lows strictly prior to decision timestamp $`t`$ |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/mix-07-multiple-timeframes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-07-multiple-timeframes/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Geryon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-07-multiple-timeframes/)
 
 # BCR-WP-079 · Geryon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/mix-07-multiple-timeframes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-07-multiple-timeframes/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Geryon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-07-multiple-timeframes/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,7 +24,7 @@
 
 `MIX-07` enforces strict separation of responsibilities across three timescales:
 
-1. **Macro (`1d` `F6-03`)** sets the stepped portfolio exposure ceiling $\text{cap}_{\text{macro}} \in \{0.0, 0.5, 1.0\}$ from `EMA50/200` hysteresis and vol-skew.
+1. **Macro (`1d` `F6-03`)** sets the stepped portfolio exposure ceiling $`\text{cap}_{\text{macro}} \in \{0.0, 0.5, 1.0\}`$ from `EMA50/200` hysteresis and vol-skew.
 2. **Swing (`4h` `F1-04` / `M2`)** determines whether path efficiency and directional semivolatility confirm an active bull swing (`swing_bull`), deploying full macro-capped modulated exposure versus half-sized maintenance exposure.
 3. **Defense (`1h` / `4h` `own_btc_crash_hazard_v1`)** overrides both upper tiers immediately when `btc_hazard_fire_p99 == TRUE`, zeroing new directional allocation, tightening stops to `1.75x` ATR, and recommending a `50%` shock trim.
 
@@ -47,25 +47,25 @@
 
 ## 3. Mathematical Formulation
 
-$$
+```math
 \text{cap}_{\text{macro},t} = \begin{cases} w_{F603,t}^{\text{raw}} \in \{0.0, 0.5, 1.0\} & \text{if } F603 \text{ is known},\\ \text{cap}_t^{\text{ens}} & \text{otherwise,}\end{cases} \tag{1}
-$$
+```
 
-$$
+```math
 I_{\text{swing},t} = \mathbf{1}\!\big(r_{F104,t} = \text{BULL} \;\land\; \neg H_{Q99,t} \;\land\; r_t^{\text{ens}} \neq \text{CRASH}\big), \tag{2}
-$$
+```
 
-$$
+```math
 w_{\text{eff},t} = \begin{cases} \text{clip}\!\big(\text{cap}_{\text{macro},t}\,m_{\text{size},t}\,s_{M96,t},\; 0,\; 1\big) & \text{if } I_{\text{swing},t} = 1,\\ \text{clip}\!\big(0.5\,\text{cap}_{\text{macro},t}\,s_{M96,t},\; 0,\; 1\big) & \text{if } I_{\text{swing},t} = 0 \land \neg H_{Q99,t},\\ 0 & \text{if } H_{Q99,t} = 1.\end{cases} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $\text{cap}_{\text{macro},t}$ | `macro_cap` | Stepped daily `F6-03` exposure ceiling |
-| $I_{\text{swing},t}$ | `swing_bull` | 4h `F1-04` bull swing confirmation under clear hazard |
-| $H_{Q99,t}$ | `hazard_fire` | Own-BTC purged `Q99` crash hazard alert |
+| $`\text{cap}_{\text{macro},t}`$ | `macro_cap` | Stepped daily `F6-03` exposure ceiling |
+| $`I_{\text{swing},t}`$ | `swing_bull` | 4h `F1-04` bull swing confirmation under clear hazard |
+| $`H_{Q99,t}`$ | `hazard_fire` | Own-BTC purged `Q99` crash hazard alert |
 
 ## 5. Governance & Research Firewall
 

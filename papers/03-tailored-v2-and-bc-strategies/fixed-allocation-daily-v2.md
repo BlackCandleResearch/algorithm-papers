@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/fixed-allocation-daily-v2.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/fixed-allocation-daily-v2/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Nestor.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/fixed-allocation-daily-v2/)
 
 # BCR-WP-032 · Nestor
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/fixed-allocation-daily-v2.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/fixed-allocation-daily-v2/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Nestor.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/fixed-allocation-daily-v2/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,45 +26,45 @@ Fixed Allocation V2 upgrades the frozen daily `91.42%` constant-weight control (
 
 ## 2. Algorithm Specification
 
-- **Entry Rule:** Base target weight $w_{\text{base}} = 0.9141952670761717$ gated by the Bellman/minimum no-trade deadband $\Delta w_{\text{band},t} = \max(0.05,\; \delta_{\text{Bellman},t})$. Full-weight recovery after defensive trim requires $C_t > 1.02\cdot\text{SMA}_{100,t}$ plus the `D_LOT_05` `T+1` rising-close refill guard.
-- **Ordinary Exit Rule (`bellman_5pct_deadband_plus_50pct_sma100_0p98_trim_and_0pct_deep_bear_0p88_p_stress_m100`):** Two-stage ordinary SELL (`bellman_5pct_deadband_plus_50pct_sma100_0p98_trim_and_0pct_deep_bear_0p88_p_stress_m100`): (1) **Stage-1 `50%` Trim** ($w_{\text{eff}}^* = 0.50\,w_{\text{base}} \approx 0.4571$) when $C_t < 0.98\cdot\text{SMA}_{100,t}$; (2) **Stage-2 `0%` Crash Exit** ($w_{\text{eff}}^* = 0.00$, `M100` dust sweep) when $C_t < 0.88\cdot\text{SMA}_{100,t}$ AND causal stress posterior $p_{\text{stress},t} > 0.85$.
-- **Protective Stop (`immutable_per_lot_p_lot_3p5_atr14_1d_or_15pct_floor_1m_and_bid`):** Independent immutable per-lot Hamilton-ledger protective stop $P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(\max(P_{\text{fill},j} - 3.5\cdot\text{ATR}_{14,1\text{d}},\; 0.85\,P_{\text{fill},j})\bigr)$ (`15%` floor) on `1m` lows and fresh live bid. Profit-lock trails, BTC shock trims, and `C3` shared ratchets are explicitly disabled.
+- **Entry Rule:** Base target weight $`w_{\text{base}} = 0.9141952670761717`$ gated by the Bellman/minimum no-trade deadband $`\Delta w_{\text{band},t} = \max(0.05,\; \delta_{\text{Bellman},t})`$. Full-weight recovery after defensive trim requires $`C_t \gt 1.02\cdot\text{SMA}_{100,t}`$ plus the `D_LOT_05` `T+1` rising-close refill guard.
+- **Ordinary Exit Rule (`bellman_5pct_deadband_plus_50pct_sma100_0p98_trim_and_0pct_deep_bear_0p88_p_stress_m100`):** Two-stage ordinary SELL (`bellman_5pct_deadband_plus_50pct_sma100_0p98_trim_and_0pct_deep_bear_0p88_p_stress_m100`): (1) **Stage-1 `50%` Trim** ($`w_{\text{eff}}^* = 0.50\,w_{\text{base}} \approx 0.4571`$) when $`C_t \lt 0.98\cdot\text{SMA}_{100,t}`$; (2) **Stage-2 `0%` Crash Exit** ($`w_{\text{eff}}^* = 0.00`$, `M100` dust sweep) when $`C_t \lt 0.88\cdot\text{SMA}_{100,t}`$ AND causal stress posterior $`p_{\text{stress},t} \gt 0.85`$.
+- **Protective Stop (`immutable_per_lot_p_lot_3p5_atr14_1d_or_15pct_floor_1m_and_bid`):** Independent immutable per-lot Hamilton-ledger protective stop $`P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(\max(P_{\text{fill},j} - 3.5\cdot\text{ATR}_{14,1\text{d}},\; 0.85\,P_{\text{fill},j})\bigr)`$ (`15%` floor) on `1m` lows and fresh live bid. Profit-lock trails, BTC shock trims, and `C3` shared ratchets are explicitly disabled.
 - **Post-Sale `C2c` Re-Entry Reset:** `d_lot_05_t_plus_1_rising_close_refill_guard_and_sma100_1p02_recovery` (protective exits remain independent and never blocked by entry gates).
 - **`M100` Dust Sweep & Lot Accounting:** `per_lot_independent_stops = True`, `prefer_1m_stops = True`, `can_emit_full_exit = True`, `uses_microstructure_router = True`. Sub-minimum residuals are swept cleanly via `M100` dust sweep.
 - **Explicitly Banned / Falsified Exits:** `zero_deadband_daily_micro_rebalance`, `2atr_1d_trailing_ratchet`, `c3_shared_stop_ratchet`, `drawdown_pressure_exit`
 
 ## 3. Mathematical Formulation
 
-With frozen base weight $w_{\text{base}} = 0.9141952670761717$ and causal stress posterior $p_{\text{stress},t} \in [0,1]$:
+With frozen base weight $`w_{\text{base}} = 0.9141952670761717`$ and causal stress posterior $`p_{\text{stress},t} \in [0,1]`$:
 
 **Two-Stage Regime-Adjusted Target Weight:**
 
-$$
+```math
 w^*_t = \begin{cases} 0.00 & \text{if } C_t < 0.88\,\text{SMA}_{100,t} \land p_{\text{stress},t} > 0.85 \\ 0.50\,w_{\text{base}} \approx 0.4571 & \text{else if } C_t < 0.98\,\text{SMA}_{100,t} \\ w_{\text{base}} & \text{else if } C_t > 1.02\,\text{SMA}_{100,t} \text{ (or not trimmed)} \\ w_{\text{held\_tier}} & \text{otherwise} \end{cases} \tag{1}
-$$
+```
 
 **Bellman Cube-Root No-Trade Deadband & Per-Lot Stop:**
 
-$$
+```math
 \Delta w_{\text{band},t} = \max\!\left(0.05,\; \min\!\left(0.45,\; \left[\frac{3\kappa_{\text{rt}}\bigl(w^*_t(1-w^*_t)\sigma_t\bigr)^2}{4\gamma\sigma_t^2}\right]^{1/3}\right)\right) \tag{2}
-$$
+```
 
-$$
+```math
 \text{Rebalance only if } |w^*_t - u_t| > \Delta w_{\text{band},t} \text{ or } w^*_t = 0 \tag{3}
-$$
+```
 
-$$
+```math
 P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(\max(P_{\text{fill},j} - 3.5\,\text{ATR}_{14,1\text{d}},\; 0.85\,P_{\text{fill},j})\bigr) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $w_{\text{base}}$ | Frozen daily paper training-mean weight (`0.9141952670761717`) |
-| $p_{\text{stress},t}$ | Causal daily stress posterior from `_compute_causal_p_stress` (threshold `0.85`) |
-| $\Delta w_{\text{band},t}$ | Minimum `5%` / Bellman cube-root no-trade wedge half-width |
-| $\kappa_{\text{rt}}, \gamma, \sigma_t$ | Round-trip proportional cost, risk aversion, and causal annualized daily volatility |
+| $`w_{\text{base}}`$ | Frozen daily paper training-mean weight (`0.9141952670761717`) |
+| $`p_{\text{stress},t}`$ | Causal daily stress posterior from `_compute_causal_p_stress` (threshold `0.85`) |
+| $`\Delta w_{\text{band},t}`$ | Minimum `5%` / Bellman cube-root no-trade wedge half-width |
+| $`\kappa_{\text{rt}}, \gamma, \sigma_t`$ | Round-trip proportional cost, risk aversion, and causal annualized daily volatility |
 
 ## 5. Governance & Research Firewall
 

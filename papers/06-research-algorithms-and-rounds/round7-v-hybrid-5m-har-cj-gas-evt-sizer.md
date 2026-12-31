@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round7-v-hybrid-5m-har-cj-gas-evt-sizer.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-v-hybrid-5m-har-cj-gas-evt-sizer/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Arges.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-v-hybrid-5m-har-cj-gas-evt-sizer/)
 
 # BCR-WP-126 · Arges
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round7-v-hybrid-5m-har-cj-gas-evt-sizer.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-v-hybrid-5m-har-cj-gas-evt-sizer/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Arges.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-v-hybrid-5m-har-cj-gas-evt-sizer/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,10 +24,10 @@
 
 Round 6 isolated two coupled failure modes in volatility-managed sizing across Families N (**Brontes**) and R (**Jason**):
 
-1. **Stage-1 Quiet-Day vs Crash-Tail Tradeoff (`R6 N_M1`):** `N_M1_OWN_5M_BIPOWER_GAS` crushed `RV60` (`+23.61%`, `p = 0.0013`) and beat `HAR-CJ` in the top-10% crash tail (`+0.001343`), yet lost `-1.18%` to linear `5m HAR-CJ` overall because it omitted positive jump variation $J_{24\text{h}}^+$, tilted all autoregressive slopes with global `tail_tau = 0.12` weighting, and fired an uncentered EVT multiplier on quiet days (`mean(Y/h) = 0.8639`).
+1. **Stage-1 Quiet-Day vs Crash-Tail Tradeoff (`R6 N_M1`):** `N_M1_OWN_5M_BIPOWER_GAS` crushed `RV60` (`+23.61%`, `p = 0.0013`) and beat `HAR-CJ` in the top-10% crash tail (`+0.001343`), yet lost `-1.18%` to linear `5m HAR-CJ` overall because it omitted positive jump variation $`J_{24\text{h}}^+`$, tilted all autoregressive slopes with global `tail_tau = 0.12` weighting, and fired an uncentered EVT multiplier on quiet days (`mean(Y/h) = 0.8639`).
 2. **Stage-2 Bull-Market Capital Starvation (`standardized notional` in `R6 R_P1`):** Imposing a `20%` annualized volatility cap (`0.20 / sigma_hat`) shrank normal bull-market breakouts whenever `5m` volatility exceeded lagging `10d RV60`.
 
-**Round 7 Family V (Arges)** fuses an unweighted multi-horizon (`1d/7d/30d`) `5m HAR-CJ` offset backbone with orthogonalized `4h/24h` Bipower & Student-$t$ `GAS(1,1)` score innovations and a quiet-day-neutral `Q_0.90`-gated EVT GPD upper-tail bump, gated strictly behind **`GATE_V_HYBRID_HAR_GAS_VOL`** against all four references (`RV60`, `HAR-CJ`, `EWMA94`, AND reproduced `R6 N_M1`) before any Stage-2 non-capping `[0.25, 1.00]` sizing around `sigma_target = 0.35` is permitted.
+**Round 7 Family V (Arges)** fuses an unweighted multi-horizon (`1d/7d/30d`) `5m HAR-CJ` offset backbone with orthogonalized `4h/24h` Bipower & Student-$`t`$ `GAS(1,1)` score innovations and a quiet-day-neutral `Q_0.90`-gated EVT GPD upper-tail bump, gated strictly behind **`GATE_V_HYBRID_HAR_GAS_VOL`** against all four references (`RV60`, `HAR-CJ`, `EWMA94`, AND reproduced `R6 N_M1`) before any Stage-2 non-capping `[0.25, 1.00]` sizing around `sigma_target = 0.35` is permitted.
 
 > *Can a strictly own-market hybrid `5m HAR-CJ + Student-t GAS(1,1) + Q_0.90-EVT` model simultaneously beat ALL FOUR references (`RV60`, `HAR-CJ`, `EWMA94`, `R6 N_M1`) on both overall QLIKE AND top-10% crash-tail QLIKE to unlock non-capping `[0.25, 1.00]` tail sizing?*
 
@@ -36,7 +36,7 @@ Round 6 isolated two coupled failure modes in volatility-managed sizing across F
 - **Strictly Own-Market Expanding Maturity-Purged Folds:** True adjacent `300s` (`5m`) and `1h` bars only (`zero` cross-asset predictors, `zero` synthetic gap carry-forward); training observations strictly obey `maturity_ts = origin_ts + 86400 < fold_start_ts`.
 - **Three-Stage Hybrid Forecast (`V_M1_HAR_CJ_GAS_EVT_BLEND`):**
 - **Unweighted `5m HAR-CJ` Offset Backbone (`HAR_CJ_RIDGE_PENALTY_V = 0.01`):** 6 standardized features `[ln BV_1d, ln BV_7d, ln BV_30d, ln(1+J^-_24h/BV_1d), ln(1+J^+_24h/BV_1d), ln(1+J_7d/BV_7d)]`.
-- **Orthogonalized `GAS(1,1)` + `4h` Bipower Innovation Offset:** Student-$t$ `GAS(1,1)` (`nu in [3, 30]`, `phi in [0.85, 0.9995]`, `kappa in [0.005, 0.25]`) with inner purged 80/20 ridge grid `lambda_GAS in {0.05, 0.25, 1.0, 5.0}` on 4 orthogonalized innovations.
+- **Orthogonalized `GAS(1,1)` + `4h` Bipower Innovation Offset:** Student-$`t`$ `GAS(1,1)` (`nu in [3, 30]`, `phi in [0.85, 0.9995]`, `kappa in [0.005, 0.25]`) with inner purged 80/20 ridge grid `lambda_GAS in {0.05, 0.25, 1.0, 5.0}` on 4 orthogonalized innovations.
 - **Quiet-Day-Neutral `Q_0.90`-Gated Hosking–Wallis PWM EVT GPD Bump:** Training stress gate `q_{s,0.90} = max(1.0, Q_0.90(z_{s,tr}))` ensures the EVT multiplier is identically `0` on the quiet 90% of days (`EVT_MAX_SHAPE_XI_V = 0.45`, `EVT_MAX_DELTA_UPLIFT_V = 0.35`), followed by multiplicative QLIKE unbiasedness calibration `c_cal = mean_tr(Y / V_raw)`.
 - **Hard Precommitted Stopping Gate (`GATE_V_HYBRID_HAR_GAS_VOL`, `B = 9,999`, `seed = 20261225`):** Requires ALL 4 clauses against ALL 4 references (`RV60`, `HAR-CJ`, `EWMA94`, `R6 N_M1`): (`G1`) `p_30d <= 0.05`, `p_60d <= 0.10`, `30d 95% CI low > 0`; (`G2`) `>= +1.50%` vs `RV60` and `> 0%` vs all 4 refs; (`G3`) beats `24h`-stale placebo; (`G4`) `delta_tail10_qlike > 0` vs ALL 4 refs.
 - **Pre-Registered Stage-2 Non-Capping Tail Sizer (`sigma_target = 0.35`, `[0.25, 1.00]`, Gated Off):** `m_tail = clip(0.35 / max(w_raw * sigma_hat, 1e-12), 0.25, 1.00)` preserving `exact-zero` native parity during calm regimes (`w_raw * sigma_hat <= 0.35`) while attenuating true EVT tail spikes down to `0.25x`.
@@ -44,35 +44,35 @@ Round 6 isolated two coupled failure modes in volatility-managed sizing across F
 
 ## 3. Mathematical Formulation
 
-### 3.1 Stage-1 Hybrid `5m HAR-CJ` + Student-$t$ `GAS(1,1)` + `Q_0.90`-EVT Forecast
+### 3.1 Stage-1 Hybrid `5m HAR-CJ` + Student-$`t`$ `GAS(1,1)` + `Q_0.90`-EVT Forecast
 
-$$
+```math
 \hat{\eta}_{\text{HAR},t} = \hat{\beta}_0 + z_{\text{HAR},t}^\top \hat{\beta}_{\text{HAR}}, \qquad x_{\text{HAR},t} = \Big[\ln BV_{1\text{d},t},\; \ln BV_{7\text{d},t},\; \ln BV_{30\text{d},t},\; \ln\!\big(1 + \tfrac{J_{24\text{h},t}^-}{BV_{1\text{d},t}}\big),\; \ln\!\big(1 + \tfrac{J_{24\text{h},t}^+}{BV_{1\text{d},t}}\big),\; \ln\!\big(1 + \tfrac{J_{7\text{d},t}}{BV_{7\text{d},t}}\big)\Big] \tag{1}
-$$
+```
 
-$$
+```math
 \hat{\eta}_{\text{HAR+GAS},t} = \hat{\eta}_{\text{HAR},t} + \hat{\gamma}_0 + z_{g,t}^\top \hat{\gamma}, \qquad g_t = \Big[\ln\hat{V}_{\text{GAS},24\text{h},t} - \ln BV_{1\text{d},t},\; \ln BV_{4\text{h},t} - \ln BV_{1\text{d},t},\; \ln(1 + U_{\text{GAS},24\text{h},t}^-),\; \ln\!\big(1 + \tfrac{2RS_{24\text{h},t}^-}{BV_{1\text{d},t}}\big) - \ln\!\big(1 + \tfrac{J_{24\text{h},t}^-}{BV_{1\text{d},t}}\big)\Big] \tag{2}
-$$
+```
 
-$$
+```math
 \hat{V}_{V\_M1,t} = c_{\text{cal}} \exp(\hat{\eta}_{\text{HAR+GAS},t})\Big(1 + \delta_{\text{EVT}}\, E_{\text{EVT}}\,\tanh\!\big(0.5\max(0,\; z_{s,t} - q_{s,0.90})\big)\Big), \qquad \operatorname{QLIKE}(Y_t, h_t) = \frac{Y_t}{h_t} - \ln\frac{Y_t}{h_t} - 1 \tag{3}
-$$
+```
 
 ### 3.2 Pre-Registered Stage-2 Non-Capping Tail-Aware Multiplier (Gated Off at Stage 1)
 
-$$
+```math
 m_{\text{tail},M,t} = \operatorname{clip}\!\left(\frac{0.35}{\max(w_{\text{raw},t}\cdot\sqrt{365.25\,\hat{V}_{24\text{h},M,t}},\; 10^{-12})},\; 0.25,\; 1.00\right), \qquad w_{\text{sized},M,t} = w_{\text{raw},t}\cdot m_{\text{tail},M,t} \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $BV_{1\text{d}}, BV_{7\text{d}}, BV_{30\text{d}}$ | Multi-horizon strictly own-market `5m` adjacent Bipower continuous variations |
-| $J_{24\text{h}}^-, J_{24\text{h}}^+, RS_{24\text{h}}^-$ | Own-market negative/positive jump variations and downside realized semivariance |
-| $\hat{V}_{\text{GAS},24\text{h}}, U_{\text{GAS},24\text{h}}^-$ | Heavy-tailed `1h` Student-$t$ `GAS(1,1)` variance forecast and negative bounded score innovation |
-| $q_{s,0.90}, E_{\text{EVT}}, c_{\text{cal}}$ | Training 90th-percentile stress gate, PWM GPD expected exceedance uplift, and multiplicative QLIKE unbiasedness factor |
-| $m_{\text{tail},M,t} \in [0.25, 1.00]$ | Non-capping one-sided tail attenuation multiplier centered at `P150`'s natural `0.35` volatility budget |
+| $`BV_{1\text{d}}, BV_{7\text{d}}, BV_{30\text{d}}`$ | Multi-horizon strictly own-market `5m` adjacent Bipower continuous variations |
+| $`J_{24\text{h}}^-, J_{24\text{h}}^+, RS_{24\text{h}}^-`$ | Own-market negative/positive jump variations and downside realized semivariance |
+| $`\hat{V}_{\text{GAS},24\text{h}}, U_{\text{GAS},24\text{h}}^-`$ | Heavy-tailed `1h` Student-$`t`$ `GAS(1,1)` variance forecast and negative bounded score innovation |
+| $`q_{s,0.90}, E_{\text{EVT}}, c_{\text{cal}}`$ | Training 90th-percentile stress gate, PWM GPD expected exceedance uplift, and multiplicative QLIKE unbiasedness factor |
+| $`m_{\text{tail},M,t} \in [0.25, 1.00]`$ | Non-capping one-sided tail attenuation multiplier centered at `P150`'s natural `0.35` volatility budget |
 
 ## 5. Governance & Research Firewall
 

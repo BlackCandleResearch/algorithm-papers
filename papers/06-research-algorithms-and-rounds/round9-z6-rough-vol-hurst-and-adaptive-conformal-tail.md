@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round9-z6-rough-vol-hurst-and-adaptive-conformal-tail.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z6-rough-vol-hurst-and-adaptive-conformal-tail/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Melampus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z6-rough-vol-hurst-and-adaptive-conformal-tail/)
 
 # BCR-WP-140 · Melampus
 
@@ -16,54 +16,54 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round9-z6-rough-vol-hurst-and-adaptive-conformal-tail.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z6-rough-vol-hurst-and-adaptive-conformal-tail/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Melampus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z6-rough-vol-hurst-and-adaptive-conformal-tail/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Parametric volatility sizers (`RV60` Gaussian, Student-$t$ `GAS`, EVT GPD) repeatedly struggled with tail-calibration drift under non-stationary crypto crashes across Rounds 4–7. **Round 9 Family Z6 (Melampus)** introduces Black Candle's first **distribution-free online Gibbs & Candès (2021) Adaptive Conformal Inference (`ACI`)** tail-loss quantile controller paired with **Gatheral–Jaisson–Rosenbaum (2018) `5m` high-frequency Rough-Volatility local Hurst exponent $H_t$**, placed behind a strict three-part pre-committed Stage-1 stopping gate (`GATE_Z6_ACI_COVERAGE_AND_ROUGH_HURST`) so zero Stage-2 economic backtests run unless Stage-1 statistical dominance is proven.
+Parametric volatility sizers (`RV60` Gaussian, Student-$`t`$ `GAS`, EVT GPD) repeatedly struggled with tail-calibration drift under non-stationary crypto crashes across Rounds 4–7. **Round 9 Family Z6 (Melampus)** introduces Black Candle's first **distribution-free online Gibbs & Candès (2021) Adaptive Conformal Inference (`ACI`)** tail-loss quantile controller paired with **Gatheral–Jaisson–Rosenbaum (2018) `5m` high-frequency Rough-Volatility local Hurst exponent $`H_t`$**, placed behind a strict three-part pre-committed Stage-1 stopping gate (`GATE_Z6_ACI_COVERAGE_AND_ROUGH_HURST`) so zero Stage-2 economic backtests run unless Stage-1 statistical dominance is proven.
 
-> *Does pairing causal `5m` Garman–Klass rough-volatility local Hurst exponent $H_t$ with distribution-free Gibbs–Candès Adaptive Conformal Inference (`ACI`) pass all three Stage-1 clauses (G1 finite-sample miscoverage `<= 1.5 pp`, G2 pinball dominance `p < 0.05` over both `vol60` and `Student-t GAS`, G3 `5d` crash precision lift over `vol60`) to unlock Stage-2 non-capping tail-budget control?*
+> *Does pairing causal `5m` Garman–Klass rough-volatility local Hurst exponent $`H_t`$ with distribution-free Gibbs–Candès Adaptive Conformal Inference (`ACI`) pass all three Stage-1 clauses (G1 finite-sample miscoverage `<= 1.5 pp`, G2 pinball dominance `p < 0.05` over both `vol60` and `Student-t GAS`, G3 `5d` crash precision lift over `vol60`) to unlock Stage-2 non-capping tail-budget control?*
 
 ## 2. Algorithm Specification
 
 - **Stage 1 (`R9-Z6-0001..0057`, `57` Verified Cells):**
-- **Causal `5m` Local Roughness / Hurst Exponent $H_t$:** Computes disjoint `5m` Garman–Klass log-volatility $\ell_i$ (zero fabrication across missing bars: `close_ts[i] - close_ts[i - Delta] == 300 * Delta`) over trailing $W_H = 7\text{d}$ (`2,016` bars) across dyadic lags $\Delta \in \{1, 2, 4, 8, 16\}$ (`5m..80m`), closed-form OLS Hurst $\hat{H}_t \in [0.01, 0.99]$, causal roughness drop $z_{\text{rough}}(t)$, and `5m`-Bipower vol acceleration $z_{\text{vacc}}(t)$.
-- **Distribution-Free Gibbs–Candès `ACI` (`alpha = 0.05`, `gamma = 0.01`):** Updates conformal offset $\delta_t$ daily from realized downside loss exceedance $\mathbf{1}\{L_t > q_{t-1 \to t}\}$ with finite-sample miscoverage guarantee $\lvert \frac{1}{T}\sum \text{err}_u - \alpha \rvert = \lvert \delta_T - \delta_0 \rvert / (\gamma T)$ under arbitrary distribution shift.
+- **Causal `5m` Local Roughness / Hurst Exponent $`H_t`$:** Computes disjoint `5m` Garman–Klass log-volatility $`\ell_i`$ (zero fabrication across missing bars: `close_ts[i] - close_ts[i - Delta] == 300 * Delta`) over trailing $`W_H = 7\text{d}`$ (`2,016` bars) across dyadic lags $`\Delta \in \{1, 2, 4, 8, 16\}`$ (`5m..80m`), closed-form OLS Hurst $`\hat{H}_t \in [0.01, 0.99]`$, causal roughness drop $`z_{\text{rough}}(t)`$, and `5m`-Bipower vol acceleration $`z_{\text{vacc}}(t)`$.
+- **Distribution-Free Gibbs–Candès `ACI` (`alpha = 0.05`, `gamma = 0.01`):** Updates conformal offset $`\delta_t`$ daily from realized downside loss exceedance $`\mathbf{1}\{L_t \gt q_{t-1 \to t}\}`$ with finite-sample miscoverage guarantee $`\lvert \frac{1}{T}\sum \text{err}_u - \alpha \rvert = \lvert \delta_T - \delta_0 \rvert / (\gamma T)`$ under arbitrary distribution shift.
 - **Three-Part Stopping Gate (`R9-Z6-0057`):** (G1) `abs(miscov - 0.05) <= 0.015`, (G2) `0.95` pinball loss strictly beats BOTH `vol60` and `GAS` with `30d` stationary bootstrap `p < 0.05` + Brier improvement, (G3) Rough-Hurst `5d` crash precision and forward loss exceed prevalence-matched `vol60`.
-- **Stage 2 (`R9-Z6-0058..0200`, `143` Cells — `GATED_OFF_FORECAST_FAIL`):** Pre-registered non-capping tail-budget multiplier $m_{\text{ACI}}(t) \in [0.30, 1.00]$ on `12`-coin `Z2_P1` and `2`-coin `Z1_P1`; halted immediately and cleanly upon `GATE_Z6 == FAIL`.
+- **Stage 2 (`R9-Z6-0058..0200`, `143` Cells — `GATED_OFF_FORECAST_FAIL`):** Pre-registered non-capping tail-budget multiplier $`m_{\text{ACI}}(t) \in [0.30, 1.00]`$ on `12`-coin `Z2_P1` and `2`-coin `Z1_P1`; halted immediately and cleanly upon `GATE_Z6 == FAIL`.
 - **Unpruned Matrix Coverage (`200` pre-registered cells: `R9-Z6-0001..0200`):** `57 VERIFIED` + `143 GATED_OFF_FORECAST_FAIL` (`0` failed, `0` skipped, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Causal `5m` Garman–Klass Dyadic Rough-Volatility Local Hurst Estimator
 
-$$
+```math
 \ell_i = \tfrac{1}{2}\ln\max\!\left(\frac{(\ln(H_i/L_i))^2}{4\ln 2} + \tfrac{1}{2}(\ln(C_i/O_i))^2,\; \varepsilon_{\text{GK}}^2\right), \qquad m_2(\Delta, t) = \frac{1}{\lvert S_\Delta(t) \rvert}\sum_{i \in S_\Delta(t)} \lvert \ell_i - \ell_{i-\Delta} \rvert^2 \tag{1}
-$$
+```
 
-$$
+```math
 \hat{H}_t = \operatorname{clip}\!\left(\frac{-2\ln m_2(1,t) - \ln m_2(2,t) + \ln m_2(8,t) + 2\ln m_2(16,t)}{20\ln 2},\; 0.01,\; 0.99\right) \tag{2}
-$$
+```
 
 ### 3.2 Gibbs–Candès (2021) Adaptive Conformal Inference (`ACI`) & Gated Stage-2 Tail Multiplier
 
-$$
+```math
 \delta_t = \delta_{t-1} + \gamma\!\left(\mathbf{1}\{L_t > q_{t-1 \to t}\} - \alpha\right), \qquad q_{t \to t+1} = \max\!\left(q_{\text{floor}},\; \hat{q}_{\text{base}}^{\text{5m-RH}}(t) + \delta_t\right) \tag{3}
-$$
+```
 
-$$
+```math
 m_{\text{ACI}}(t) = \operatorname{clip}\!\left(\frac{B_{\text{tail}}}{\max\!\left(q_{t \to t+1}\,(1 + \beta_{\text{RH}} I_{\text{RH}}(t)),\; q_{\min}\right)},\; m_{\min},\; 1.0\right), \qquad (B_{\text{tail}}, q_{\min}, m_{\min}, \beta_{\text{RH}}) = (0.045, 0.010, 0.30, 0.35) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\ell_i, m_2(\Delta, t), \hat{H}_t$ | `5m` Garman–Klass log-vol proxy, $q=2$ dyadic structure function over $\Delta \in \{1,2,4,8,16\}$, and causal local Hurst exponent |
-| $L_t, q_{t-1 \to t}, \delta_t$ | Realized daily downside loss $\max(-r_{\text{ref},t}, 0)$, causal `95%` quantile forecast, and distribution-free ACI offset (`alpha=0.05, gamma=0.01`) |
-| $I_{\text{RH}}(t), m_{\text{ACI}}(t)$ | Causal Rough-Hurst cascade intensity and non-capping Stage-2 tail-budget multiplier (gated off by `R9-Z6-0057`) |
+| $`\ell_i, m_2(\Delta, t), \hat{H}_t`$ | `5m` Garman–Klass log-vol proxy, $`q=2`$ dyadic structure function over $`\Delta \in \{1,2,4,8,16\}`$, and causal local Hurst exponent |
+| $`L_t, q_{t-1 \to t}, \delta_t`$ | Realized daily downside loss $`\max(-r_{\text{ref},t}, 0)`$, causal `95%` quantile forecast, and distribution-free ACI offset (`alpha=0.05, gamma=0.01`) |
+| $`I_{\text{RH}}(t), m_{\text{ACI}}(t)`$ | Causal Rough-Hurst cascade intensity and non-capping Stage-2 tail-budget multiplier (gated off by `R9-Z6-0057`) |
 
 ## 5. Governance & Research Firewall
 

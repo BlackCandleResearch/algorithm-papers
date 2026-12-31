@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round6-n-own-5m-bipower-gas-evt-sizer.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round6-n-own-5m-bipower-gas-evt-sizer/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Brontes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round6-n-own-5m-bipower-gas-evt-sizer/)
 
 # BCR-WP-118 · Brontes
 
@@ -16,89 +16,89 @@
 | **Formal Equations** | 8 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round6-n-own-5m-bipower-gas-evt-sizer.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round6-n-own-5m-bipower-gas-evt-sizer/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Brontes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round6-n-own-5m-bipower-gas-evt-sizer/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Round 5 Family G (`R5_DISC_3`) discovered that cross-asset `ETH -> BTC` jump predictors degraded out-of-sample variance forecasts relative to a strictly **own-market** `5m` Bipower + Student-$t$ GAS specification (`G_M0D`, QLIKE `0.392014` vs `G_M1` `0.393450`). Round 6 Family N formally pre-registered that strictly own-market architecture, stripped out all cross-asset predictors, added a Hosking–Wallis PWM Generalized Pareto (EVT GPD) extreme-tail shock uplift, and bound Stage-2 economic deployment behind an unforgiving Stage-1 forecast gate (`GATE_N_OWN_TAIL_VOL`):
+Round 5 Family G (`R5_DISC_3`) discovered that cross-asset `ETH -> BTC` jump predictors degraded out-of-sample variance forecasts relative to a strictly **own-market** `5m` Bipower + Student-$`t`$ GAS specification (`G_M0D`, QLIKE `0.392014` vs `G_M1` `0.393450`). Round 6 Family N formally pre-registered that strictly own-market architecture, stripped out all cross-asset predictors, added a Hosking–Wallis PWM Generalized Pareto (EVT GPD) extreme-tail shock uplift, and bound Stage-2 economic deployment behind an unforgiving Stage-1 forecast gate (`GATE_N_OWN_TAIL_VOL`):
 
-> *Does a strictly own-market `5m` Bipower-Variation + Heavy-Tail Student-$t$ `GAS(1,1)` + EVT GPD variance model (`N_M1`) decisively beat P150's native `RV60`, own-market `EWMA94`, AND linear `5m` `HAR-CJ` on both overall QLIKE and top-10% crash-tail QLIKE — and if so, does replacing lagging `RV60` with `N_M1` improve net `CER_5` across the 4-sleeve netted book?*
+> *Does a strictly own-market `5m` Bipower-Variation + Heavy-Tail Student-$`t`$ `GAS(1,1)` + EVT GPD variance model (`N_M1`) decisively beat P150's native `RV60`, own-market `EWMA94`, AND linear `5m` `HAR-CJ` on both overall QLIKE and top-10% crash-tail QLIKE — and if so, does replacing lagging `RV60` with `N_M1` improve net `CER_5` across the 4-sleeve netted book?*
 
 ## 2. Algorithm Specification
 
 - **Stage-1 Own-Market `5m` Intraday Jump Decomposition (Zero Cross-Asset Terms):**
-- On strictly adjacent `300 s` own-market log-returns $r_j$ over rolling windows $W \in \{1\text{d}, 7\text{d}, 30\text{d}\}$ (`288`, `2,016`, `8,640` 5m slots), compute realized variance $RV_t$, Barndorff-Nielsen & Shephard Bipower variation $BV_t$, negative realized semivariance $RS_t^-$, signed negative jump $J_t^- = \max(RS_t^- - 0.5\,BV_t, 0)$, signed positive jump $J_t^+$, and total jump $J_t = \max(RV_t - BV_t, 0)$.
-- **Heavy-Tail Student-$t$ `GAS(1,1)` (`1h` Grid, Strictly `< fold_start` MLE):**
-- Fit $(\omega, \phi, \kappa, \nu)$ strictly before each expanding walk-forward fold boundary (`nu in [3, 30]`, `phi in [0.85, 0.9995]`, `kappa in [0.005, 0.25]`), recursively filter log-variance $f_k$ using bounded Student-$t$ score $u_k$, and integrate closed-form 24h ahead variance $\hat{V}_{\text{GAS}, 24\text{h}, t}$ plus trailing 24h downside score $U_{\text{GAS}, 24\text{h}, t}^-$.
+- On strictly adjacent `300 s` own-market log-returns $`r_j`$ over rolling windows $`W \in \{1\text{d}, 7\text{d}, 30\text{d}\}`$ (`288`, `2,016`, `8,640` 5m slots), compute realized variance $`RV_t`$, Barndorff-Nielsen & Shephard Bipower variation $`BV_t`$, negative realized semivariance $`RS_t^-`$, signed negative jump $`J_t^- = \max(RS_t^- - 0.5\,BV_t, 0)`$, signed positive jump $`J_t^+`$, and total jump $`J_t = \max(RV_t - BV_t, 0)`$.
+- **Heavy-Tail Student-$`t`$ `GAS(1,1)` (`1h` Grid, Strictly `< fold_start` MLE):**
+- Fit $`(\omega, \phi, \kappa, \nu)`$ strictly before each expanding walk-forward fold boundary (`nu in [3, 30]`, `phi in [0.85, 0.9995]`, `kappa in [0.005, 0.25]`), recursively filter log-variance $`f_k`$ using bounded Student-$`t`$ score $`u_k`$, and integrate closed-form 24h ahead variance $`\hat{V}_{\text{GAS}, 24\text{h}, t}`$ plus trailing 24h downside score $`U_{\text{GAS}, 24\text{h}, t}^-`$.
 - **Tail-Weighted Positive QLIKE Ridge + Hosking–Wallis PWM EVT GPD Uplift:**
-- Fit an expanding maturity-purged (`maturity_ts < fold_start`) exponential-link QLIKE ridge ($\lambda = 0.02$, tail upweight $\tau = 0.12$ above empirical $Q_{0.90}$ of $y_{\text{train}}$) with unbiased multiplicative intercept recalibration.
-- Fit a Hosking–Wallis (1987) Probability-Weighted Moments (PWM) Generalized Pareto Distribution ($\hat{\xi} \in [0, 0.45]$) to upper-tail shock ratios $y_{\text{tr}} / \hat{h}_{\text{base, tr}}$ above $Q_{0.90}$, applying a smooth bounded stress gate $g(z_{s,t}) = \tanh(0.5\max(0, z_{s,t} - 1))$ with uplift coefficient $\delta_{\text{EVT}} \in [0, 0.35]$ selected on training QLIKE (`90%` overall + `10%` top-10% tail).
+- Fit an expanding maturity-purged (`maturity_ts < fold_start`) exponential-link QLIKE ridge ($`\lambda = 0.02`$, tail upweight $`\tau = 0.12`$ above empirical $`Q_{0.90}`$ of $`y_{\text{train}}`$) with unbiased multiplicative intercept recalibration.
+- Fit a Hosking–Wallis (1987) Probability-Weighted Moments (PWM) Generalized Pareto Distribution ($`\hat{\xi} \in [0, 0.45]`$) to upper-tail shock ratios $`y_{\text{tr}} / \hat{h}_{\text{base, tr}}`$ above $`Q_{0.90}`$, applying a smooth bounded stress gate $`g(z_{s,t}) = \tanh(0.5\max(0, z_{s,t} - 1))`$ with uplift coefficient $`\delta_{\text{EVT}} \in [0, 0.35]`$ selected on training QLIKE (`90%` overall + `10%` top-10% tail).
 - **Hard Precommitted Stage-1 Gate (`GATE_N_OWN_TAIL_VOL`, `R6-N-0053`):**
 - Must beat ALL THREE benchmarks (`N_M0_NATIVE_RV60`, `N_M0B_OWN_HAR_CJ`, `N_M0C_OWN_EWMA94`) on overall QLIKE (`p_30d <= 0.05`, `p_60d <= 0.10`, `>= +1.50%` gain vs `RV60`), top-10% crash-tail QLIKE (`delta_tail10_qlike > 0`), AND beat the `24h`-stale placebo (`N_P1_STALE24H_OWN_BIPOWER_GAS`) on `XBTUSD`.
 - **Stage-2 Economic Volatility Sizing (Strictly Gated):**
-- Exact `exact-zero` parity with native `RV60` when $\hat{\sigma}_{M,t} \equiv \hat{\sigma}_{\text{RV60},t}$: converts $\hat{\sigma}_{M,t} = \sqrt{365.25\,\hat{V}_{24\text{h}, t}}$ into P150 weight $w_{\text{P150},t} = \operatorname{clip}(0.20 / \hat{\sigma}_{M,t}, 0.01, 1.00)$ and weekly-linear scaled weight $w_{\text{wklin},t} = \operatorname{clip}(w_{\text{raw},t} \cdot \operatorname{clip}(\hat{\sigma}_{\text{RV60},t}/\hat{\sigma}_{M,t}, 0.25, 1.50), 0.01, 1.00)$.
+- Exact `exact-zero` parity with native `RV60` when $`\hat{\sigma}_{M,t} \equiv \hat{\sigma}_{\text{RV60},t}`$: converts $`\hat{\sigma}_{M,t} = \sqrt{365.25\,\hat{V}_{24\text{h}, t}}`$ into P150 weight $`w_{\text{P150},t} = \operatorname{clip}(0.20 / \hat{\sigma}_{M,t}, 0.01, 1.00)`$ and weekly-linear scaled weight $`w_{\text{wklin},t} = \operatorname{clip}(w_{\text{raw},t} \cdot \operatorname{clip}(\hat{\sigma}_{\text{RV60},t}/\hat{\sigma}_{M,t}, 0.25, 1.50), 0.01, 1.00)`$.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Own-Market `5m` Bipower-Variation & Signed Jump Decomposition
 
-For strictly adjacent `300 s` own-market log-returns $r_j$:
+For strictly adjacent `300 s` own-market log-returns $`r_j`$:
 
-$$
+```math
 RV_t = \frac{288}{M_{\text{obs}}} \sum_{j \in W} r_j^2, \qquad BV_t = \frac{\pi}{2}\frac{288}{M_{\text{adj}}} \sum_{j \in W_{\text{adj}}} |r_j|\,|r_{j-1}| \tag{1}
-$$
+```
 
-$$
+```math
 RS_t^- = \frac{288}{M_{\text{obs}}} \sum_{j \in W} r_j^2\,\mathbf{1}_{\{r_j < 0\}}, \qquad J_t^- = \max\!\left(RS_t^- - \frac{1}{2}BV_t,\; 0\right), \qquad J_t = \max(RV_t - BV_t,\; 0) \tag{2}
-$$
+```
 
-### 3.2 Heavy-Tail Student-$t$ `GAS(1,1)` Bounded Score Recursion (`1h` Grid)
+### 3.2 Heavy-Tail Student-$`t`$ `GAS(1,1)` Bounded Score Recursion (`1h` Grid)
 
-With $z_k^2 = r_{1\text{h}, k}^2 / \exp(f_k)$ and degrees of freedom $\nu \in [3, 30]$:
+With $`z_k^2 = r_{1\text{h}, k}^2 / \exp(f_k)`$ and degrees of freedom $`\nu \in [3, 30]`$:
 
-$$
+```math
 u_k = \frac{\nu + 3}{\nu}\left(\frac{(\nu + 1)\,z_k^2}{(\nu - 2) + z_k^2} - 1\right), \qquad f_{k+1} = \omega + \phi(f_k - \omega) + \kappa\,u_k \tag{3}
-$$
+```
 
-$$
+```math
 \hat{V}_{\text{GAS}, 24\text{h}, t} = \sum_{m=0}^{23} \exp\!\left(\omega + \phi^m (f_{t+1} - \omega)\right), \qquad U_{\text{GAS}, 24\text{h}, t}^- = \sum_{j=0}^{23} \max(u_{t-j}, 0)\,\mathbf{1}_{\{r_{1\text{h}, t-j} < 0\}} \tag{4}
-$$
+```
 
 ### 3.3 Tail-Calibrated QLIKE Ridge + Hosking–Wallis PWM EVT GPD Uplift
 
-Under Patton (2011) QLIKE loss $\mathcal{L}_{\text{QLIKE}}(y, h) = \frac{y}{h} - 1 - \ln\!\left(\frac{y}{h}\right)$, the base forecast $\hat{h}_{\text{base}, t} = \exp(\hat{\beta}_0 + \tilde{x}_t^\top \hat{\beta})$ minimizes tail-weighted ridge QLIKE ($\tau = 0.12, \lambda = 0.02$). On upper-tail shock ratios $e_i = y_i / \hat{h}_{\text{base}, i} > u_{0.90}$ sorted in ascending order ($m$ exceedances $d_{(1)} \le \dots \le d_{(m)}$):
+Under Patton (2011) QLIKE loss $`\mathcal{L}_{\text{QLIKE}}(y, h) = \frac{y}{h} - 1 - \ln\!\left(\frac{y}{h}\right)`$, the base forecast $`\hat{h}_{\text{base}, t} = \exp(\hat{\beta}_0 + \tilde{x}_t^\top \hat{\beta})`$ minimizes tail-weighted ridge QLIKE ($`\tau = 0.12, \lambda = 0.02`$). On upper-tail shock ratios $`e_i = y_i / \hat{h}_{\text{base}, i} \gt u_{0.90}`$ sorted in ascending order ($`m`$ exceedances $`d_{(1)} \le \dots \le d_{(m)}`$):
 
-$$
+```math
 a_0 = \frac{1}{m}\sum_{i=1}^{m} d_{(i)}, \qquad a_1 = \frac{1}{m}\sum_{i=1}^{m} \frac{m - i}{m - 1}\,d_{(i)}, \qquad \hat{\xi}_{\text{GPD}} = \operatorname{clip}\!\left(2 - \frac{a_0}{a_0 - 2 a_1},\; 0,\; 0.45\right) \tag{5}
-$$
+```
 
-$$
+```math
 \hat{\sigma}_{\text{GPD}} = a_0 (1 - \hat{\xi}_{\text{GPD}}), \qquad \mu_{\text{EVT}} = u_{0.90} + \frac{\hat{\sigma}_{\text{GPD}}}{1 - \hat{\xi}_{\text{GPD}}}, \qquad g(z_{s,t}) = \tanh\!\left(0.5\,\max(0, z_{s,t} - 1)\right) \tag{6}
-$$
+```
 
-$$
+```math
 \hat{V}_{24\text{h}, t} = \hat{h}_{\text{base}, t} \cdot \left(1 + \delta_{\text{EVT}}\,(\mu_{\text{EVT}} - 1)\,g(z_{s,t})\right), \qquad \hat{\sigma}_{M,t} = \sqrt{365.25\,\hat{V}_{24\text{h}, t}} \tag{7}
-$$
+```
 
 ### 3.4 Stage-2 Volatility-Managed Sleeve Sizing
 
-$$
+```math
 w_{\text{P150}, t} = \operatorname{clip}\!\left(\frac{0.20}{\hat{\sigma}_{M,t}},\; 0.01,\; 1.00\right), \qquad w_{\text{wklin}, t} = \operatorname{clip}\!\left(w_{\text{raw}, t} \cdot \operatorname{clip}\!\left(\frac{\hat{\sigma}_{\text{RV60}, t}}{\hat{\sigma}_{M,t}},\; 0.25,\; 1.50\right),\; 0.01,\; 1.00\right) \tag{8}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $RV_t, BV_t, RS_t^-$ | Own-market `5m` realized variance, Bipower variation, and negative semivariance |
-| $J_t^-, J_t$ | Signed negative jump variance $\max(RS_t^- - 0.5 BV_t, 0)$ and total jump variance |
-| $f_k, u_k, \nu$ | Hourly Student-$t$ `GAS(1,1)` log-variance state, bounded score, and tail degrees of freedom |
-| $\hat{V}_{\text{GAS}, 24\text{h}, t}, U_{\text{GAS}, 24\text{h}, t}^-$ | Integrated 24h GAS variance forecast and trailing 24h downside score intensity |
-| $\hat{\xi}_{\text{GPD}}, \hat{\sigma}_{\text{GPD}}, \mu_{\text{EVT}}$ | Hosking–Wallis PWM Generalized Pareto tail shape ($\le 0.45$), scale, and conditional tail mean |
-| $g(z_{s,t}), \delta_{\text{EVT}}$ | Smooth stress gate $\tanh(0.5\max(0, z_{s,t} - 1))$ and tuned EVT uplift weight ($\le 0.35$) |
-| $\hat{\sigma}_{M,t}, \hat{\sigma}_{\text{RV60},t}$ | Forecast annualized volatility and native P150 60-bar `4h` realized volatility |
+| $`RV_t, BV_t, RS_t^-`$ | Own-market `5m` realized variance, Bipower variation, and negative semivariance |
+| $`J_t^-, J_t`$ | Signed negative jump variance $`\max(RS_t^- - 0.5 BV_t, 0)`$ and total jump variance |
+| $`f_k, u_k, \nu`$ | Hourly Student-$`t`$ `GAS(1,1)` log-variance state, bounded score, and tail degrees of freedom |
+| $`\hat{V}_{\text{GAS}, 24\text{h}, t}, U_{\text{GAS}, 24\text{h}, t}^-`$ | Integrated 24h GAS variance forecast and trailing 24h downside score intensity |
+| $`\hat{\xi}_{\text{GPD}}, \hat{\sigma}_{\text{GPD}}, \mu_{\text{EVT}}`$ | Hosking–Wallis PWM Generalized Pareto tail shape ($`\le 0.45`$), scale, and conditional tail mean |
+| $`g(z_{s,t}), \delta_{\text{EVT}}`$ | Smooth stress gate $`\tanh(0.5\max(0, z_{s,t} - 1))`$ and tuned EVT uplift weight ($`\le 0.35`$) |
+| $`\hat{\sigma}_{M,t}, \hat{\sigma}_{\text{RV60},t}`$ | Forecast annualized volatility and native P150 60-bar `4h` realized volatility |
 
 ## 5. Governance & Research Firewall
 

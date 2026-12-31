@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round12-hl1-hyperliquid-14d-weighted-vip-spot-perp.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl1-hyperliquid-14d-weighted-vip-spot-perp/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Nausicaa.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl1-hyperliquid-14d-weighted-vip-spot-perp/)
 
 # BCR-WP-155 · Nausicaa
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round12-hl1-hyperliquid-14d-weighted-vip-spot-perp.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl1-hyperliquid-14d-weighted-vip-spot-perp/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Nausicaa.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl1-hyperliquid-14d-weighted-vip-spot-perp/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,28 +37,28 @@ Phase 11 (`PROJECT HYDRA v5.0`) proved that retail `80 bp` friction eroded inter
 
 ### 3.1 Causal 14-Day Weighted-Volume VIP Schedule & HYPE Staking Compression
 
-$$
+```math
 \text{WeightedVol}_{14\text{d}}(t) = \sum_{\tau = t - 15\text{d}}^{t - 1\text{d}} \left( V^{\text{perp}}_\tau + 2.0 \cdot V^{\text{spot}}_\tau \right) \tag{1}
-$$
+```
 
-$$
+```math
 f^{\text{eff}}_{v,m}(t) = (1 - d_{\text{HYPE}}) \cdot \operatorname{TierFee}_{v,m}\!\left(\text{WeightedVol}_{14\text{d}}(t)\right), \qquad \text{gas}_{\text{L1}} = \mathrm{C}_{\mathrm{notional}} \tag{2}
-$$
+```
 
 ### 3.2 AUM-Scaled Venue Fee Savings Differential
 
-$$
+```math
 \Delta \text{Fee}_{\text{Kraken} - \text{HL}}(\text{AUM}) = \sum_{k} Q_k(\text{AUM}) \cdot \left( f^{\text{Kraken}}_{30\text{d}}(t_k) - f^{\text{HL}}_{14\text{d}}(t_k) \right) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{WeightedVol}_{14\text{d}}(t)$ | Strictly 1-day causally lagged 14-day Hyperliquid qualifying volume (`Perp + 2x Spot`) |
-| $V^{\text{perp}}_\tau, V^{\text{spot}}_\tau$ | Completed daily USD traded notional on Perpetual and Spot books on day $\tau$ |
-| $d_{\text{HYPE}} \in \{0, 0.10, 0.20, 0.40\}$ | Optional HYPE staking fee discount sensitivity tier (`0.0` pinned on `HL1_P1`) |
-| $f^{\text{eff}}_{v,m}(t)$ | Effective one-way fee rate for venue $v$ and mode $m \in \{\text{maker}, \text{taker}\}$ |
+| $`\text{WeightedVol}_{14\text{d}}(t)`$ | Strictly 1-day causally lagged 14-day Hyperliquid qualifying volume (`Perp + 2x Spot`) |
+| $`V^{\text{perp}}_\tau, V^{\text{spot}}_\tau`$ | Completed daily USD traded notional on Perpetual and Spot books on day $`\tau`$ |
+| $`d_{\text{HYPE}} \in \{0, 0.10, 0.20, 0.40\}`$ | Optional HYPE staking fee discount sensitivity tier (`0.0` pinned on `HL1_P1`) |
+| $`f^{\text{eff}}_{v,m}(t)`$ | Effective one-way fee rate for venue $`v`$ and mode $`m \in \{\text{maker}, \text{taker}\}`$ |
 
 ## 5. Governance & Research Firewall
 

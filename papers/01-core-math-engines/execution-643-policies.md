@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/execution-643-policies.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/execution-643-policies/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Daedalus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/execution-643-policies/)
 
 # BCR-WP-006 · Daedalus
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/execution-643-policies.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/execution-643-policies/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Daedalus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/execution-643-policies/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Issue `#643` evaluates five pre-registered Level-2 order-execution policies (**A–E**) against identical mechanical buy/sell intents on CRC32-verified Kraken spot BTC/USD L2 captures (`200,278` frames, 25 bid/ask levels on 100% of frames, zero CRC failures). It implements a **conservative back-of-queue passive fill simulator** (resting buys fill only on sell-aggressor prints at or below limit price after consuming all displayed queue ahead; cancellations never shrink queue ahead) and exact **Implementation Shortfall (IS)** accounting valued against a common pre-declared deadline midpoint $M_D$.
+Issue `#643` evaluates five pre-registered Level-2 order-execution policies (**A–E**) against identical mechanical buy/sell intents on CRC32-verified Kraken spot BTC/USD L2 captures (`200,278` frames, 25 bid/ask levels on 100% of frames, zero CRC failures). It implements a **conservative back-of-queue passive fill simulator** (resting buys fill only on sell-aggressor prints at or below limit price after consuming all displayed queue ahead; cancellations never shrink queue ahead) and exact **Implementation Shortfall (IS)** accounting valued against a common pre-declared deadline midpoint $`M_D`$.
 
 The study demonstrated that on Kraken's 1-tick (`0.02 bps` median) BTC/USD book, **nearly 100% of passive savings come from the maker–taker fee differential** (`15 bps` at Pro Tier 0: 25/40 bps), whereas at zero fees passive policies lose `multi-scale institutional notional` per `standardized notional` to adverse selection.
 
@@ -32,8 +32,8 @@ The study demonstrated that on Kraken's 1-tick (`0.02 bps` median) BTC/USD book,
 
 | Policy | Name | Execution Rule | Mandatory Exit Behavior |
 | --- | --- | --- | --- |
-| **A** | `immediate_market` | Walk visible opposing L2 book at $t_{\text{arrival}}$; pay taker fee on filled quantity. | Immediate market |
-| **B** | `marketable_limit` | Cross up to $M_0 (1 \pm 5\text{ bps})$ IOC; cancel unfilled remainder. | Immediate market |
+| **A** | `immediate_market` | Walk visible opposing L2 book at $`t_{\text{arrival}}`$; pay taker fee on filled quantity. | Immediate market |
+| **B** | `marketable_limit` | Cross up to $`M_0 (1 \pm 5\text{ bps})`$ IOC; cancel unfilled remainder. | Immediate market |
 | **C** | `post_only` | Join best same-side quote (`post_only`); cancel unfilled remainder at `300 s` deadline. | Immediate market (`mandatory_exit=True`) |
 | **D** | `passive_then_market` | Join best same-side quote, wait `60 s`, cancel (with `150 ms` cancel latency), cross remaining quantity as taker. | Immediate market |
 | **E** | `adaptive` | Fee-aware expected-cost selector choosing among pure passive hold (`edge >= 8 bps`, `depth >= 2x`, `vol <= 30 bps`), bounded passive-then-market (`edge >= 1 bp`), or immediate market (stale/thin/toxic books). | Always immediate market |
@@ -45,36 +45,36 @@ The study demonstrated that on Kraken's 1-tick (`0.02 bps` median) BTC/USD book,
 
 ## 3. Mathematical Formulation
 
-**Implementation Shortfall (`bc643/`, ):** For intended size $U$ (BTC), side $d \in \{+1, -1\}$, fills $\{(u_i, P_i)\}$, arrival midpoint $M_0$, common 300 s deadline midpoint $M_D$, and total fees $F$ (USD):
+**Implementation Shortfall (`bc643/`, ):** For intended size $`U`$ (BTC), side $`d \in \{+1, -1\}`$, fills $`\{(u_i, P_i)\}`$, arrival midpoint $`M_0`$, common 300 s deadline midpoint $`M_D`$, and total fees $`F`$ (USD):
 
-$$
+```math
 \text{IS}_{\text{USD}} = d \left[\sum_i u_i (P_i - M_0) + \left(U - \sum_i u_i\right)(M_D - M_0)\right] + F, \qquad \text{IS}_{\text{bps}} = 10^4 \frac{\text{IS}_{\text{USD}}}{U \cdot M_0} \tag{1}
-$$
+```
 
 **Fill-Anchored Markout & Net Edge Reconciliation (Panels 05 + 10):**
 
-$$
+```math
 m_h = d\,(M_{t+h} - P_f), \qquad E_h = u\,\bigl[d\,(M_{t+h} - P_f) + R - f\bigr] \tag{2}
-$$
+```
 
 **Adaptive Policy E Expected-Cost Rule:**
 
-$$
+```math
 \text{cost}_{\text{market}} = \frac{S}{2} + \Delta p_{\text{walk}} + f_{\text{taker}}, \qquad \text{cost}_{\text{passive}} = f_{\text{maker}} + 0.5\,\sigma_{\text{wait}} + \text{flow\_penalty} \tag{3}
-$$
+```
 
-$$
+```math
 \text{edge} = \text{cost}_{\text{market}} - \text{cost}_{\text{passive}} \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $U, (u_i, P_i)$ | Intended BTC quantity and executed partial fills |
-| $M_0, M_D$ | Arrival midpoint and common 300 s deadline midpoint |
-| $\text{IS}_{\text{USD}}, \text{IS}_{\text{bps}}$ | Implementation shortfall (positive = cost) |
-| $m_h$ | Post-fill midpoint markout at horizon $h$ (positive = favorable) |
+| $`U, (u_i, P_i)`$ | Intended BTC quantity and executed partial fills |
+| $`M_0, M_D`$ | Arrival midpoint and common 300 s deadline midpoint |
+| $`\text{IS}_{\text{USD}}, \text{IS}_{\text{bps}}`$ | Implementation shortfall (positive = cost) |
+| $`m_h`$ | Post-fill midpoint markout at horizon $`h`$ (positive = favorable) |
 
 ## 5. Governance & Research Firewall
 

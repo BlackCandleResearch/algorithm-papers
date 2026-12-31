@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round8-y5-12coin-24sleeve-flagship-and-3000path-stress.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y5-12coin-24sleeve-flagship-and-3000path-stress/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Agamemnon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y5-12coin-24sleeve-flagship-and-3000path-stress/)
 
 # BCR-WP-133 · Agamemnon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round8-y5-12coin-24sleeve-flagship-and-3000path-stress.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y5-12coin-24sleeve-flagship-and-3000path-stress/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Agamemnon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y5-12coin-24sleeve-flagship-and-3000path-stress/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -30,9 +30,9 @@ Round 7 Family X (`Aeneas`, 2 coins × 3 speeds = 6 sleeves) achieved `99.32%` `
 
 ## 2. Algorithm Specification
 
-- **24-Sleeve Dual-Speed Signal Stack & `exact-zero`-Fee Internal Netting :** Pairs `4h` `P150` (`0.20 / RV60`, `2*ATR14` `1m` stops) with `Vol-Matched 5m-Bipower Asymmetric-Velocity Skorokhod` ($\sigma_{\text{target}} = 0.35$, 5 horizons `{14,28,91,182,364}d`) across all 12 causal coins (`warmup = 180d`, zero backfill). Opposing `P150` and `Skorokhod` USD deltas on coin $i$ net internally at `exact-zero` fee before external order dispatch.
+- **24-Sleeve Dual-Speed Signal Stack & `exact-zero`-Fee Internal Netting :** Pairs `4h` `P150` (`0.20 / RV60`, `2*ATR14` `1m` stops) with `Vol-Matched 5m-Bipower Asymmetric-Velocity Skorokhod` ($`\sigma_{\text{target}} = 0.35`$, 5 horizons `{14,28,91,182,364}d`) across all 12 causal coins (`warmup = 180d`, zero backfill). Opposing `P150` and `Skorokhod` USD deltas on coin $`i`$ net internally at `exact-zero` fee before external order dispatch.
 - **Zero-Mean Active-Subspace Allocators (`d_t in [2, 24]`, `KKT < 1e-10`, ):** Compares Semicorrelation NCO (`Y5_P1`, `max_kkt = 4.44e-16`), Mohajerin Esfahani & Kuhn Euclidean `l2`-WDRO `CVaR_0.95` SOCP (`Y5_S1`, `eps_W = 0.00075`, certified across `74,716/74,716` solves with `max_kkt = 9.99e-11 < 1e-10` under pure-numerical `ERRATUM-R8-Y5-SOCP-01..01C`), and Rockafellar–Uryasev empirical `Min-CVaR_0.95` (`Y5_S2`), reflected through a `5 pp` L1 Skorokhod deadband (`w_base,t`).
-- **Joint Zero-Decay Crisis Guard :** $m_{\text{total},t} = \min(m_{\text{PCA-AR},t}, m_{\text{ChopSPRT},t})$ multiplies `w_exec,t = m_total,t * w_base,t` with zero geometric decay (`0.5^k` permanently eliminated), routed via Offset-Only Adaptive CJ Maker (`[1, 40] bp`, `15m/60m` horizons, `0m` taker stops).
+- **Joint Zero-Decay Crisis Guard :** $`m_{\text{total},t} = \min(m_{\text{PCA-AR},t}, m_{\text{ChopSPRT},t})`$ multiplies `w_exec,t = m_total,t * w_base,t` with zero geometric decay (`0.5^k` permanently eliminated), routed via Offset-Only Adaptive CJ Maker (`[1, 40] bp`, `15m/60m` horizons, `0m` taker stops).
 - **Deterministic `3,000`-Path 10-Regime Multi-Asset Stress :** `10` crisis regimes × `300` paths (`910d`, `seed = 20261226`, ruin `< standardized notional`) recording exact independent per-regime `mean_alarm_days` with zero synthetic fill-miss bypasses or maker fee-multiplier caps.
 - **Matrix Coverage (`265` pre-registered cells: `R8-Y5-0001..0265`):** `263 VERIFIED` + `2 BLOCKED` (Hyperliquid Spot/Perp) (`0` failed, `0` skipped, `holdout_rows_parsed == 0`).
 
@@ -40,30 +40,30 @@ Round 7 Family X (`Aeneas`, 2 coins × 3 speeds = 6 sleeves) achieved `99.32%` `
 
 ### 3.1 Active-Subspace 24-Sleeve Zero-Mean Allocation & Joint Zero-Decay Guard
 
-Over active post-warmup sleeves $\mathcal{S}_t$ ($d_t = |\mathcal{S}_t| \in [2, 24]$) and trailing $W = 126$ demeaned sleeve returns $\tilde{X}_\tau$:
+Over active post-warmup sleeves $`\mathcal{S}_t`$ ($`d_t = \vert \mathcal{S}_t\vert \in [2, 24]`$) and trailing $`W = 126`$ demeaned sleeve returns $`\tilde{X}_\tau`$:
 
-$$
+```math
 \min_{w \in [w_{\min}(d_t),\, w_{\max}(d_t)]^{d_t}, \, \mathbf{1}^\top w = 1, \, \zeta, \, u \ge 0} \; \zeta + \frac{1}{0.05\,W} \sum_{\tau=1}^{W} u_\tau + \frac{\varepsilon_W}{0.05}\|w\|_2 + \frac{c}{13}\|w - w_{\text{prev}}\|_1 \qquad \text{s.t.} \quad -\tilde{X}_\tau^\top w - \zeta - u_\tau \le 0 \tag{1}
-$$
+```
 
-$$
+```math
 m_{\text{total}, t} = \min\!\left(m_{\text{PCA-AR}, t},\; m_{\text{ChopSPRT}, t}\right), \qquad w_{\text{exec}, t} = m_{\text{total}, t} \cdot \Pi_{\text{Skorokhod}, 5\text{pp}}\!\left(w_{\text{base}, t}\right) \tag{2}
-$$
+```
 
 ### 3.2 Exact `exact-zero`-Residual Leave-One-Out Core-Satellite Decomposition
 
-$$
+```math
 V(Y5_{P1}) - V(\text{Static}_{4\text{slv}}) = \Delta_{\text{Breadth}(2 \to 12)} + \Delta_{\text{Skorokhod}} + \Delta_{\text{NCO}} + \Delta_{\text{OffsetCJ}} + \Delta_{\text{Guard}} + \Delta_{\text{Synergy}}, \qquad \text{Residual} \equiv \mathrm{C}_{\mathrm{notional}} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathcal{S}_t, d_t \in [2, 24]$ | Active causal post-warmup sleeves across the 12-coin × 2-speed (`P150`, `Skorokhod`) book |
-| $\varepsilon_W \in \{0, 0.00075\}$ | Euclidean `l2` 1-Wasserstein ambiguity ball radius (`0.00075` in `Y5_S1`, `0` in `Y5_S2`) |
-| $m_{\text{PCA-AR},t}, m_{\text{ChopSPRT},t}$ | Directional 12-coin PCA Absorption multiplier and multi-scale `ER_20d`/`ER_60d` Chop-Damped Vol-SPRT multiplier |
-| $\Delta_{\text{Breadth}(2 \to 12)}$ | Exact LOO attribution of expanding from the 2-coin `trial-01` bridge (`R8-Y5-0044`) to all 12 causal coins |
+| $`\mathcal{S}_t, d_t \in [2, 24]`$ | Active causal post-warmup sleeves across the 12-coin × 2-speed (`P150`, `Skorokhod`) book |
+| $`\varepsilon_W \in \{0, 0.00075\}`$ | Euclidean `l2` 1-Wasserstein ambiguity ball radius (`0.00075` in `Y5_S1`, `0` in `Y5_S2`) |
+| $`m_{\text{PCA-AR},t}, m_{\text{ChopSPRT},t}`$ | Directional 12-coin PCA Absorption multiplier and multi-scale `ER_20d`/`ER_60d` Chop-Damped Vol-SPRT multiplier |
+| $`\Delta_{\text{Breadth}(2 \to 12)}`$ | Exact LOO attribution of expanding from the 2-coin `trial-01` bridge (`R8-Y5-0044`) to all 12 causal coins |
 
 ## 5. Governance & Research Firewall
 

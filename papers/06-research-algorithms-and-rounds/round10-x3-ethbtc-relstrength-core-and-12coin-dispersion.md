@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round10-x3-ethbtc-relstrength-core-and-12coin-dispersion.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x3-ethbtc-relstrength-core-and-12coin-dispersion/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Dioscuri.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x3-ethbtc-relstrength-core-and-12coin-dispersion/)
 
 # BCR-WP-145 · Dioscuri
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round10-x3-ethbtc-relstrength-core-and-12coin-dispersion.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x3-ethbtc-relstrength-core-and-12coin-dispersion/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Dioscuri.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x3-ethbtc-relstrength-core-and-12coin-dispersion/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,7 +28,7 @@ Holdout `2025–2026` revealed stark cross-asset leadership divergence (`ETH P15
 
 ## 2. Algorithm Specification
 
-- **Pillar 1 (`ETH/BTC` Log-Ratio Relative-Strength + OU Exhaustion):** Strictly causal (`daily_ts[k] < t` via `searchsorted(..., side="left") - 1`) log-ratio $R_k = \log(P_{\text{ETH},k}/P_{\text{BTC},k})$, `20d/60d` vol-normalized momentum tilt mapped into `[0.25, 0.75]` ETH share with OU z-score exhaustion brake, contrasted directly against a contrarian OU mean-reversion comparator.
+- **Pillar 1 (`ETH/BTC` Log-Ratio Relative-Strength + OU Exhaustion):** Strictly causal (`daily_ts[k] < t` via `searchsorted(..., side="left") - 1`) log-ratio $`R_k = \log(P_{\text{ETH},k}/P_{\text{BTC},k})`$, `20d/60d` vol-normalized momentum tilt mapped into `[0.25, 0.75]` ETH share with OU z-score exhaustion brake, contrasted directly against a contrarian OU mean-reversion comparator.
 - **Pillar 2 (`12`-Coin Dispersion-Gated Top-3 Leader Satellite):** Point-in-time eligible `12`-coin universe; activates Top-3 residual-momentum leaders only when cross-sectional dispersion `CSD_t` AND `SMA50` breadth confirm idiosyncratic altcoin dispersion (`X3_S5` reallocates unused satellite budget back to tilted Core).
 - **Unpruned Matrix (`200` cells, `R10-X3-0001..0200`):** `191` pre-2025 verified + `6` quarantined retro + `3` excluded (`0` failed).
 
@@ -36,23 +36,23 @@ Holdout `2025–2026` revealed stark cross-asset leadership divergence (`ETH P15
 
 ### 3.1 Strictly Causal `ETH/BTC` Log-Ratio Relative-Strength Tilt
 
-$$
+```math
 R_k = \log\!\left(\frac{P_{\text{ETH},k}}{P_{\text{BTC},k}}\right), \qquad z_{\text{RS},t} = \frac{1}{2}\!\left(\frac{R_{t-1}-R_{t-21}}{\hat{\sigma}_{R,20}} + \frac{R_{t-1}-R_{t-61}}{\hat{\sigma}_{R,60}}\right), \qquad \alpha_{\text{ETH},t} = \operatorname{clip}\!\left(0.50 + 0.25\,\tanh(z_{\text{RS},t}\cdot d_{\text{OU},t}),\; 0.25,\; 0.75\right) \tag{1}
-$$
+```
 
 ### 3.2 Cross-Sectional Dispersion & Breadth Satellite Gate
 
-$$
+```math
 \text{CSD}_t = \sqrt{\frac{1}{N_{\text{elig},t}}\sum_{i \in \mathcal{U}_t}\left(r_{i,20\text{d}} - \bar{r}_{20\text{d}}\right)^2}, \qquad g_{\text{sat},t} = \mathbf{1}\!\left(\text{CSD}_t \ge \tau_{\text{CSD}}\right) \cdot \mathbf{1}\!\left(\text{Breadth}_{\text{SMA50},t} \ge \tau_{B}\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $R_k,\, z_{\text{RS},t}$ | Daily `20:00 UTC` `ETH/BTC` log-price ratio and multi-horizon (`20d/60d`) vol-normalized relative-strength score |
-| $d_{\text{OU},t},\, \alpha_{\text{ETH},t}$ | Ornstein–Uhlenbeck exhaustion damping factor and bounded `[0.25, 0.75]` ETH core tilt share |
-| $\text{CSD}_t,\, \mathcal{U}_t$ | Cross-sectional `20d` return dispersion across PIT-eligible coins $\mathcal{U}_t$ (`<= 12` coins) |
+| $`R_k,\, z_{\text{RS},t}`$ | Daily `20:00 UTC` `ETH/BTC` log-price ratio and multi-horizon (`20d/60d`) vol-normalized relative-strength score |
+| $`d_{\text{OU},t},\, \alpha_{\text{ETH},t}`$ | Ornstein–Uhlenbeck exhaustion damping factor and bounded `[0.25, 0.75]` ETH core tilt share |
+| $`\text{CSD}_t,\, \mathcal{U}_t`$ | Cross-sectional `20d` return dispersion across PIT-eligible coins $`\mathcal{U}_t`$ (`<= 12` coins) |
 
 ## 5. Governance & Research Firewall
 

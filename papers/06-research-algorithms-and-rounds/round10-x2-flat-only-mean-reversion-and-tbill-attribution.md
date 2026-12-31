@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round10-x2-flat-only-mean-reversion-and-tbill-attribution.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x2-flat-only-mean-reversion-and-tbill-attribution/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Calypso.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x2-flat-only-mean-reversion-and-tbill-attribution/)
 
 # BCR-WP-144 · Calypso
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round10-x2-flat-only-mean-reversion-and-tbill-attribution.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x2-flat-only-mean-reversion-and-tbill-attribution/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Calypso.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x2-flat-only-mean-reversion-and-tbill-attribution/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,32 +28,32 @@ Black Candle's OOS-validated drawdown specialists hold `~70–80%` (`78.17%`) av
 
 ## 2. Algorithm Specification
 
-- **Hard Orthogonality Theorem (`0` Violations):** Wraps `X1` Champion Fusion Core directly via `overlay_sleeves_fn` (`0` duplicated trend math). Activates MR for asset $a$ strictly when $g_{\text{flat},a}(t) = \mathbf{1}(w_{\text{trend},a}(t) \le 10^{-9}) = 1$; transitions into a trend breakout net internally with `exact-zero` wasted round-trip fees.
+- **Hard Orthogonality Theorem (`0` Violations):** Wraps `X1` Champion Fusion Core directly via `overlay_sleeves_fn` (`0` duplicated trend math). Activates MR for asset $`a`$ strictly when $`g_{\text{flat},a}(t) = \mathbf{1}(w_{\text{trend},a}(t) \le 10^{-9}) = 1`$; transitions into a trend breakout net internally with `exact-zero` wasted round-trip fees.
 - **Causal Entry (`24h` post-stop cooldown clear):** Completed `4h` Wilder `RSI(2) <= 12.0`, `20`-bar `4h` log-price `z_20_4h <= -1.85`, `1h` `RSI(4) <= 32.0`, intrabar close recovery `(C - L) / max(H - L, 1e-12) >= 0.30`, and crash-cascade guard `RV60_4h <= 1.60`.
-- **Inverse-Vol Sizing & Causal 3M T-Bill Attribution:** $\sigma_{\text{mr,target}} = 0.12$, asset clip `[0.03, 0.18]`, portfolio cap `<= min(0.35, 1 - sum w_trend)`; separate `X2_S1`/`X2_S2` attribution arms credit strictly causal historical 3M USD T-Bill daily yield on idle cash.
+- **Inverse-Vol Sizing & Causal 3M T-Bill Attribution:** $`\sigma_{\text{mr,target}} = 0.12`$, asset clip `[0.03, 0.18]`, portfolio cap `<= min(0.35, 1 - sum w_trend)`; separate `X2_S1`/`X2_S2` attribution arms credit strictly causal historical 3M USD T-Bill daily yield on idle cash.
 - **Unpruned Matrix (`200` cells, `R10-X2-0001..0200`):** `191` pre-2025 verified + `6` quarantined retro + `3` excluded (`0` failed).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Hard Orthogonality Gate & Risk-Bounded Inverse-Vol MR Sizing
 
-$$
+```math
 g_{\text{flat},a}(t) = \mathbf{1}\!\left(w_{\text{trend},a}(t) \le 10^{-9}\right), \qquad w_{\text{mr},a}^*(t) = g_{\text{flat},a}(t) \cdot \operatorname{clip}\!\left(\frac{0.12}{\text{RV}_{60,4\text{h},a}(t)},\; 0.03,\; 0.18\right) \tag{1}
-$$
+```
 
 ### 3.2 Portfolio Cap & Causal 3M T-Bill Idle-Cash Accrual
 
-$$
+```math
 \sum_a w_{\text{mr},a}(t) \le \min\!\left(0.35,\; 1 - \sum_a w_{\text{trend},a}(t)\right), \qquad \text{Yield}_{t} = \text{Cash}_{t-1} \cdot \frac{r_{\text{TBill3M},t-1}}{365} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $g_{\text{flat},a}(t)$ | Binary orthogonality indicator (`1` iff Core trend weight for asset $a$ is strictly flat) |
-| $\text{RV}_{60,4\text{h},a}(t)$ | Causal `60`-bar `4h` annualized realized volatility for asset $a$ |
-| $r_{\text{TBill3M},t-1}$ | Strictly causal lagged annualized 3-Month US Treasury Bill rate on idle USD cash |
+| $`g_{\text{flat},a}(t)`$ | Binary orthogonality indicator (`1` iff Core trend weight for asset $`a`$ is strictly flat) |
+| $`\text{RV}_{60,4\text{h},a}(t)`$ | Causal `60`-bar `4h` annualized realized volatility for asset $`a`$ |
+| $`r_{\text{TBill3M},t-1}`$ | Strictly causal lagged annualized 3-Month US Treasury Bill rate on idle USD cash |
 
 ## 5. Governance & Research Firewall
 

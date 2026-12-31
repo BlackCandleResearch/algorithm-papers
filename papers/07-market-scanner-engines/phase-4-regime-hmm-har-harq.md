@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/phase-4-regime-hmm-har-harq.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/phase-4-regime-hmm-har-harq/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Nyx.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/phase-4-regime-hmm-har-harq/)
 
 # BCR-WP-203 · Nyx
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 11 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/phase-4-regime-hmm-har-harq.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/phase-4-regime-hmm-har-harq/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Nyx.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/phase-4-regime-hmm-har-harq/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -25,11 +25,11 @@
 This engine family implements Black Candle's **probabilistic regime classification** and **realized-variance forecasting** stack:
 
 1. **5-State Diagonal-Gaussian Sticky-Prior HMM :** Self-contained NumPy Baum–Welch EM + Viterbi decoder + strictly causal forward-filtered marginal estimator over a 5-feature cross-sectional equal-weight market state vector `[ret_1, ret_5, realized_vol, trend, drawdown]`. Supports multi-horizon blending (`fast: 0.25`, `base: 0.45`, `slow: 0.30`) and enforces a hard `fit_cutoff` training-prefix freeze for historical/backtest evaluation (`purpose != "live"`).
-2. **Institutional Regime & GARCH Adapters (`institutional/`):** Wraps `hmmlearn.GaussianHMM` (with strict EM monotonicity verification and forward-only filtering) and `arch.arch_model` Student-$t$ GARCH$(1,1)$, degrading cleanly to deterministic Gaussian quantile classification or $\lambda = 0.94$ EWMA volatility on non-convergence.
+2. **Institutional Regime & GARCH Adapters (`institutional/`):** Wraps `hmmlearn.GaussianHMM` (with strict EM monotonicity verification and forward-only filtering) and `arch.arch_model` Student-$`t`$ GARCH$`(1,1)`$, degrading cleanly to deterministic Gaussian quantile classification or $`\lambda = 0.94`$ EWMA volatility on non-convergence.
 3. **Causal HAR / HARQ / Yang–Zhang Volatility Forecast Stack :**
 4. Computes daily OHLC variance proxies (**Yang–Zhang 2000**, **Parkinson**, **Garman–Klass**, **Rogers–Satchell**) without synthesizing quarticity.
 5. Computes intraday session **Realized Variance (`RV`)**, **Realized Quarticity (`RQ`)**, signed **Semivariances** (`RS-`, `RS+`), **Bipower Variation (`BV`)**, **Tripower Quarticity (`TQ`)**, and **Barndorff-Nielsen–Shephard (BNS) jump test** on explicitly bounded, equally spaced sessions.
-6. Fits direct-$h$-horizon **HAR**, **HARQ** (admitted *only* with measured intraday `RQ`), **log-HAR** (Duan smearing or Gaussian half-variance retransformation), **HAR-RS** (semivariance decomposition), and **HAR-CJN** (continuous/jump/overnight/intraday-gap decomposition), paired with **Newey–West Bartlett HAC** coefficient inference and a mandatory expanding causal **ML-vs-HAR/HARQ** holdout gate requiring simultaneous MSE *and* QLIKE improvement.
+6. Fits direct-$`h`$-horizon **HAR**, **HARQ** (admitted *only* with measured intraday `RQ`), **log-HAR** (Duan smearing or Gaussian half-variance retransformation), **HAR-RS** (semivariance decomposition), and **HAR-CJN** (continuous/jump/overnight/intraday-gap decomposition), paired with **Newey–West Bartlett HAC** coefficient inference and a mandatory expanding causal **ML-vs-HAR/HARQ** holdout gate requiring simultaneous MSE *and* QLIKE improvement.
 
 ## 2. Algorithm Specification
 
@@ -40,11 +40,11 @@ This engine family implements Black Candle's **probabilistic regime classificati
 - States: `BULL`, `CHOP`, `BEAR`, `HIGH_VOL`, `CRASH_RISK` (with 3-state compatibility map `TRENDING`, `MEAN_REVERTING`, `VOLATILE`).
 - `HMMRegimeConfig`: `n_states=5`, `max_iter=32`, `min_obs=80`, `vol_window=20`, `trend_fast=20`, `trend_slow=80`, `covariance_floor=1e-4`, `sticky_prior=0.12`.
 - Multi-horizon configs: `fast` (`vol=10, trend=10/40, sticky=0.70×`), `base` (`20, 20/80, 1.0×`), `slow` (`40, 50/160, 1.35×`), combined with weights `(0.25, 0.45, 0.30)`.
-- Risk Gate (`_gate_and_mult`): Let $p_{\text{on}} = p_{\text{BULL}} + 0.35\,p_{\text{CHOP}}$ and $p_{\text{off}} = p_{\text{BEAR}} + p_{\text{HV}} + 1.35\,p_{\text{CRASH}}$:
-- `BLOCK` ($\times 0.35$) if $p_{\text{CRASH}} \ge 0.35$ or $p_{\text{off}} \ge 0.72$;
-- `REDUCE` ($\times 0.65$) if $p_{\text{HV}} \ge 0.45$ or $p_{\text{BEAR}} \ge 0.45$ or $p_{\text{off}} \ge 0.50$;
-- `ALLOW` ($\times 1.05$) if $p_{\text{BULL}} \ge 0.45$ or $p_{\text{on}} \ge 0.55$;
-- else `REDUCE` ($\times 0.85$).
+- Risk Gate (`_gate_and_mult`): Let $`p_{\text{on}} = p_{\text{BULL}} + 0.35\,p_{\text{CHOP}}`$ and $`p_{\text{off}} = p_{\text{BEAR}} + p_{\text{HV}} + 1.35\,p_{\text{CRASH}}`$:
+- `BLOCK` ($`\times 0.35`$) if $`p_{\text{CRASH}} \ge 0.35`$ or $`p_{\text{off}} \ge 0.72`$;
+- `REDUCE` ($`\times 0.65`$) if $`p_{\text{HV}} \ge 0.45`$ or $`p_{\text{BEAR}} \ge 0.45`$ or $`p_{\text{off}} \ge 0.50`$;
+- `ALLOW` ($`\times 1.05`$) if $`p_{\text{BULL}} \ge 0.45`$ or $`p_{\text{on}} \ge 0.55`$;
+- else `REDUCE` ($`\times 0.85`$).
 - **HAR / HARQ Guardrails :**
 - `asof` must carry an explicit timezone (converted to UTC); rows after `asof` are dropped before any computation.
 - `HARQ` raises `ValueError("harq_requires_measured_intraday_quarticity")` if called on daily OHLC Yang–Zhang proxies.
@@ -54,88 +54,88 @@ This engine family implements Black Candle's **probabilistic regime classificati
 
 ### 3.1 Diagonal-Gaussian Sticky-Prior HMM
 
-For standardized $d = 5$ market features $z_t = (x_t - \mu)/\sigma \in \mathbb{R}^5$ and $K \le 5$ latent states with diagonal Gaussian emissions:
+For standardized $`d = 5`$ market features $`z_t = (x_t - \mu)/\sigma \in \mathbb{R}^5`$ and $`K \le 5`$ latent states with diagonal Gaussian emissions:
 
-$$
+```math
 \log b_k(z_t) = -\frac{1}{2} \sum_{j=1}^5 \left[\frac{(z_{t,j} - \mu_{k,j})^2}{\sigma_{k,j}^2} + \ln(2\pi \sigma_{k,j}^2)\right]. \tag{1}
-$$
+```
 
 Log-space forward and backward recursions prevent underflow:
 
-$$
+```math
 \alpha_t(k) = \log b_k(z_t) + \operatorname{logsumexp}_{i=1}^K \big(\alpha_{t-1}(i) + \log A_{i,k}\big), \qquad \beta_t(i) = \operatorname{logsumexp}_{k=1}^K \big(\log A_{i,k} + \log b_k(z_{t+1}) + \beta_{t+1}(k)\big). \tag{2}
-$$
+```
 
-Baum–Welch M-step updates apply a diagonal sticky Dirichlet-like pseudocount $\kappa = \texttt{sticky\_prior} = 0.12$ and covariance floor $\epsilon_{\text{cov}} = 10^{-4}$:
+Baum–Welch M-step updates apply a diagonal sticky Dirichlet-like pseudocount $`\kappa = \texttt{sticky\_prior} = 0.12`$ and covariance floor $`\epsilon_{\text{cov}} = 10^{-4}`$:
 
-$$
+```math
 \gamma_t(k) = \frac{\exp(\alpha_t(k) + \beta_t(k) - \ell)}{\sum_j \exp(\alpha_t(j) + \beta_t(j) - \ell)}, \qquad A_{i,k} = \frac{\sum_{t=1}^{T-1}\xi_t(i,k) + \kappa \mathbf{1}_{i=k} + 10^{-6}}{\sum_{k'} \big(\sum_{t=1}^{T-1}\xi_t(i,k') + \kappa \mathbf{1}_{i=k'} + 10^{-6}\big)}, \tag{3}
-$$
+```
 
-$$
+```math
 \mu_k = \frac{\sum_{t=1}^T \gamma_t(k) z_t}{\sum_{t=1}^T \gamma_t(k)}, \qquad \sigma_{k,j}^2 = \max\!\left(\frac{\sum_{t=1}^T \gamma_t(k)(z_{t,j} - \mu_{k,j})^2}{\sum_{t=1}^T \gamma_t(k)},\; \epsilon_{\text{cov}}\right). \tag{4}
-$$
+```
 
-**Causal Forward-Filtered Marginals:** Risk diagnostics consume strictly forward-only marginals rather than smoothed $\gamma_t$:
+**Causal Forward-Filtered Marginals:** Risk diagnostics consume strictly forward-only marginals rather than smoothed $`\gamma_t`$:
 
-$$
+```math
 p^{\text{filt}}_t(k) = \exp\!\big(\alpha_t(k) - \operatorname{logsumexp}_j \alpha_t(j)\big). \tag{5}
-$$
+```
 
 A final E-step is run *after* the last M-step so returned likelihoods and posteriors correspond to the exact final parameter vector.
 
 ### 3.2 Daily OHLC Variance Proxies (`yang_zhang_daily_proxy`)
 
-Over a trailing $n$-session window ($n = 20$), with $o_t = \ln(O_t/C_{t-1})$, $c_t = \ln(C_t/O_t)$, $u_t = \ln(H_t/O_t)$, $d_t = \ln(L_t/O_t)$, $r_t = \ln(H_t/L_t)$:
+Over a trailing $`n`$-session window ($`n = 20`$), with $`o_t = \ln(O_t/C_{t-1})`$, $`c_t = \ln(C_t/O_t)`$, $`u_t = \ln(H_t/O_t)`$, $`d_t = \ln(L_t/O_t)`$, $`r_t = \ln(H_t/L_t)`$:
 
-- **Rogers–Satchell:** $\hat{\sigma}_{\mathrm{RS},t}^2 = \frac{1}{n}\sum_{j=0}^{n-1}\big[\ln(H_{t-j}/O_{t-j})\ln(H_{t-j}/C_{t-j}) + \ln(L_{t-j}/O_{t-j})\ln(L_{t-j}/C_{t-j})\big]$
-- **Yang–Zhang (2000):** With minimum-variance weight $k = \dfrac{0.34}{1.34 + \frac{n+1}{n-1}}$,
+- **Rogers–Satchell:** $`\hat{\sigma}_{\mathrm{RS},t}^2 = \frac{1}{n}\sum_{j=0}^{n-1}\big[\ln(H_{t-j}/O_{t-j})\ln(H_{t-j}/C_{t-j}) + \ln(L_{t-j}/O_{t-j})\ln(L_{t-j}/C_{t-j})\big]`$
+- **Yang–Zhang (2000):** With minimum-variance weight $`k = \dfrac{0.34}{1.34 + \frac{n+1}{n-1}}`$,
 
-$$
+```math
 \hat{\sigma}_{\mathrm{YZ},t}^2 = s_o^2 + k\, s_c^2 + (1 - k)\,\hat{\sigma}_{\mathrm{RS},t}^2, \tag{6}
-$$
+```
 
-where $s_o^2, s_c^2$ use unbiased sample denominator $n - 1$.
+where $`s_o^2, s_c^2`$ use unbiased sample denominator $`n - 1`$.
 
-- **Parkinson & Garman–Klass:** $\hat{\sigma}_{\mathrm{PK}}^2 = \overline{r^2}/(4\ln 2)$, $\hat{\sigma}_{\mathrm{GK}}^2 = \overline{0.5 r^2 - (2\ln 2 - 1) c^2}$.
+- **Parkinson & Garman–Klass:** $`\hat{\sigma}_{\mathrm{PK}}^2 = \overline{r^2}/(4\ln 2)`$, $`\hat{\sigma}_{\mathrm{GK}}^2 = \overline{0.5 r^2 - (2\ln 2 - 1) c^2}`$.
 
 ### 3.3 Intraday Realized Measures & BNS Jump Test
 
-For $m$ equally spaced within-session log-returns $r_1, \dots, r_m$, $\mu_p = \mathbb{E}[|Z|^p] = 2^{p/2}\Gamma\!\big(\frac{p+1}{2}\big)/\sqrt{\pi}$:
+For $`m`$ equally spaced within-session log-returns $`r_1, \dots, r_m`$, $`\mu_p = \mathbb{E}[\vert Z\vert ^p] = 2^{p/2}\Gamma\!\big(\frac{p+1}{2}\big)/\sqrt{\pi}`$:
 
-$$
+```math
 \mathrm{RV}_t = \sum_{i=1}^m r_i^2, \qquad \mathrm{RQ}_t = \frac{m}{3}\sum_{i=1}^m r_i^4, \qquad \mathrm{RS}_t^- = \sum_{r_i < 0} r_i^2, \qquad \mathrm{RS}_t^+ = \sum_{r_i > 0} r_i^2, \tag{7}
-$$
+```
 
-$$
+```math
 \mathrm{BV}_t = \frac{m}{m-1}\,\mu_1^{-2}\sum_{i=2}^m |r_i||r_{i-1}|, \qquad \mathrm{TQ}_t = \frac{m^2}{m-2}\,\mu_{4/3}^{-3}\sum_{i=3}^m |r_i|^{4/3}|r_{i-1}|^{4/3}|r_{i-2}|^{4/3}. \tag{8}
-$$
+```
 
-The one-sided Andersen–Bollerslev–Diebold (2007) / BNS ratio test statistic (with $\vartheta = \frac{\pi^2}{4} + \pi - 5$) is:
+The one-sided Andersen–Bollerslev–Diebold (2007) / BNS ratio test statistic (with $`\vartheta = \frac{\pi^2}{4} + \pi - 5`$) is:
 
-$$
+```math
 Z_{\mathrm{BNS},t} = \frac{\sqrt{m}\,(1 - \mathrm{BV}_t / \mathrm{RV}_t)}{\sqrt{\vartheta \cdot \max\!\big(1,\; \mathrm{TQ}_t / \mathrm{BV}_t^2\big)}}, \qquad J_t = \max(\mathrm{RV}_t - \mathrm{BV}_t, 0)\,\mathbf{1}_{\{Z_{\mathrm{BNS},t} > \Phi^{-1}(1-\alpha)\}}. \tag{9}
-$$
+```
 
-### 3.4 Causal Direct-$h$ HAR, HARQ, Log-HAR, HAR-RS & QLIKE Gate (`forecast_har`)
+### 3.4 Causal Direct-$`h`$ HAR, HARQ, Log-HAR, HAR-RS & QLIKE Gate (`forecast_har`)
 
-Let $\overline{V}_{t,h} = \frac{1}{h}\sum_{j=1}^h V_{t+j}$ be the future $h$-session mean daily variance, and $V_t^{(w)} = \frac{1}{5}\sum_{j=0}^4 V_{t-j}$, $V_t^{(m)} = \frac{1}{22}\sum_{j=0}^{21} V_{t-j}$:
+Let $`\overline{V}_{t,h} = \frac{1}{h}\sum_{j=1}^h V_{t+j}`$ be the future $`h`$-session mean daily variance, and $`V_t^{(w)} = \frac{1}{5}\sum_{j=0}^4 V_{t-j}`$, $`V_t^{(m)} = \frac{1}{22}\sum_{j=0}^{21} V_{t-j}`$:
 
-- **Level HAR (Corsi 2009):** $\widehat{\overline{V}}_{t,h} = \beta_0 + \beta_d V_t + \beta_w V_t^{(w)} + \beta_m V_t^{(m)}$.
-- **HARQ (Bollerslev, Patton & Quaedvlieg 2016):** Adds quarticity attenuation term $\beta_q V_t \sqrt{\mathrm{RQ}_t}$ (admitted *only* for measured intraday `RQ`):
+- **Level HAR (Corsi 2009):** $`\widehat{\overline{V}}_{t,h} = \beta_0 + \beta_d V_t + \beta_w V_t^{(w)} + \beta_m V_t^{(m)}`$.
+- **HARQ (Bollerslev, Patton & Quaedvlieg 2016):** Adds quarticity attenuation term $`\beta_q V_t \sqrt{\mathrm{RQ}_t}`$ (admitted *only* for measured intraday `RQ`):
 
-$$
+```math
 \widehat{\overline{V}}_{t,h} = \beta_0 + \big(\beta_d + \beta_q \sqrt{\mathrm{RQ}_t}\big) V_t + \beta_w V_t^{(w)} + \beta_m V_t^{(m)}. \tag{10}
-$$
+```
 
-- **HAR-RS (Patton & Sheppard 2015):** Replaces $V_t$ with $(\mathrm{RS}_t^-, \mathrm{RS}_t^+)$.
-- **Log-HAR:** Regresses $\ln \overline{V}_{t,h}$ on $(\ln V_t, \ln V_t^{(w)}, \ln V_t^{(m)})$ and retransforms via either **Duan smearing** $\widehat{\overline{V}}_{t,h} = \exp(\hat{y}_t)\cdot \frac{1}{N}\sum_{i=1}^N e^{\hat{e}_i}$ or **Gaussian** $\exp(\hat{y}_t + \frac{1}{2} s_{\hat{e}}^2)$.
-- **Newey–West Bartlett HAC (`har_hac_inference`):** Bandwidth $L_{\text{eff}} = \max\!\big(\lfloor 4(n/100)^{2/9}\rfloor,\; h - 1\big)$, kernel $w_\ell = 1 - \frac{\ell}{L_{\text{eff}}+1}$, small-sample factor $\frac{n}{n-k}$.
+- **HAR-RS (Patton & Sheppard 2015):** Replaces $`V_t`$ with $`(\mathrm{RS}_t^-, \mathrm{RS}_t^+)`$.
+- **Log-HAR:** Regresses $`\ln \overline{V}_{t,h}`$ on $`(\ln V_t, \ln V_t^{(w)}, \ln V_t^{(m)})`$ and retransforms via either **Duan smearing** $`\widehat{\overline{V}}_{t,h} = \exp(\hat{y}_t)\cdot \frac{1}{N}\sum_{i=1}^N e^{\hat{e}_i}`$ or **Gaussian** $`\exp(\hat{y}_t + \frac{1}{2} s_{\hat{e}}^2)`$.
+- **Newey–West Bartlett HAC (`har_hac_inference`):** Bandwidth $`L_{\text{eff}} = \max\!\big(\lfloor 4(n/100)^{2/9}\rfloor,\; h - 1\big)`$, kernel $`w_\ell = 1 - \frac{\ell}{L_{\text{eff}}+1}`$, small-sample factor $`\frac{n}{n-k}`$.
 - **Patton (2011) QLIKE Loss:**
 
-$$
+```math
 \mathrm{QLIKE}(a, f) = \frac{1}{M}\sum_{j=1}^M \left(\frac{a_j}{f_j} - \ln\!\frac{a_j}{f_j} - 1\right). \tag{11}
-$$
+```
 
 ## 5. Governance & Research Firewall
 

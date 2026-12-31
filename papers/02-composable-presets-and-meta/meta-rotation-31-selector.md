@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/meta-rotation-31-selector.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/meta-rotation-31-selector/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Athena.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/meta-rotation-31-selector/)
 
 # BCR-WP-014 · Athena
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/meta-rotation-31-selector.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/meta-rotation-31-selector/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Athena.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/meta-rotation-31-selector/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -39,49 +39,49 @@ Because the 20 December 2026 historical replay lost money against cash and the 7
 ### Step-by-Step Rules (`observe` → `ranking_score` → `size_limit` → `select`)
 
 1. **Shadow Observation (`observe`):** Records unit-notional quote-to-quote episodes for every confirmed source opening (even while wallet holds another trade). Keeps trailing `64` closes per rule within `3 years`. Never imports historical seeds.
-2. **After-Cost Uncertainty-Penalized Ranking (`score` / `ranking_score`):** Requires $\ge 3$ prior closed opportunities strictly before `now`. Caps positive log returns at `+2,000 log bps` while retaining full losses; halves weights of cross-regime observations; decays weights with 1-year half-life; shrinks toward zero with 4 neutral pseudo-observations; subtracts modeled two-sided log switching cost (`fee + 4 bp` impact each way).
+2. **After-Cost Uncertainty-Penalized Ranking (`score` / `ranking_score`):** Requires $`\ge 3`$ prior closed opportunities strictly before `now`. Caps positive log returns at `+2,000 log bps` while retaining full losses; halves weights of cross-regime observations; decays weights with 1-year half-life; shrinks toward zero with 4 neutral pseudo-observations; subtracts modeled two-sided log switching cost (`fee + 4 bp` impact each way).
 3. **Selection & Hold-Until-Exit (`select`):** If wallet already holds a position or pending entry, emit reductions/exits only (higher score elsewhere **never** forces a switch). Otherwise select the highest positive-scoring eligible rule once per source bar window (tie-break by `sleeve_id`) and pass to `SingleWalletMetaBot` Gates 1–6.
 4. **Risk-Tapered Position Sizing (`size_limit`):** Caps entry weight at the minimum of: source target, loss-budget bisection (`1%` equity tapering linearly to `0%` at `10%` drawdown), `15%` annual vol target (trailing 21–30 completed daily closes), `40%` BTC cap, and `10%` of top-of-book liquidity.
 5. **Optional Multi-Timeframe Monitor :** Independent 57-bar `SMA20/SMA55` vs `0.5×ATR14` classifier across `1h`, `4h`, and `1d` charts (`off`, `shadow` [template default], or experimental `confirm` veto), plus diagnostic 12-bar efficiency `transition_warning` (cannot place orders).
 
 ## 3. Mathematical Formulation
 
-**Shadow Opportunity Return & Decay Weights:** For prior closed episodes $\{(t_i, g_i, \rho_i)\}$ with $0 < t_{\text{now}} - t_i \le 3\text{ yr}$ and $\rho_i = 10^4 \ln(P_{\text{exit},i}/P_{\text{entry},i})$:
+**Shadow Opportunity Return & Decay Weights:** For prior closed episodes $`\{(t_i, g_i, \rho_i)\}`$ with $`0 \lt t_{\text{now}} - t_i \le 3\text{ yr}`$ and $`\rho_i = 10^4 \ln(P_{\text{exit},i}/P_{\text{entry},i})`$:
 
-$$
+```math
 \tilde{\rho}_i = \min(2000,\; \rho_i), \qquad w_i = \begin{cases} 1, & g_i = g_{\text{now}} \\ 0.5, & g_i \ne g_{\text{now}} \end{cases} \cdot 2^{-(t_{\text{now}} - t_i) / (365\text{ d})} \tag{1}
-$$
+```
 
-$$
+```math
 W = \sum_i w_i, \qquad m = \frac{\sum_i w_i \tilde{\rho}_i}{W}, \qquad v = \frac{\sum_i w_i (\tilde{\rho}_i - m)^2}{W} \tag{2}
-$$
+```
 
 **Conservative After-Cost Ranking Score (Heuristic, Not a Significance Test):**
 
-$$
+```math
 P_{\text{eff}} = \begin{cases} W, & \text{default} \\ W^2 / \sum_i w_i^2, & \text{Kish } N_{\text{eff}} \text{ flag} \end{cases}, \qquad S_{\text{net}} = \left(m - \sqrt{\frac{v}{P_{\text{eff}}}}\right)\frac{W}{W + 4} - 10^4\,\kappa_{\text{rt}}(f, 4\text{ bps}) \tag{3}
-$$
+```
 
-*(Optional `regime_rank`: blends same-regime score $S_{\text{local}}$ with $S_{\text{net}}$ via $S_{\text{net}} + (S_{\text{local}} - S_{\text{net}})\frac{W_{\text{local}}}{W_{\text{local}} + 4}$ when $\ge 3$ matching-regime closes exist.)*
+*(Optional `regime_rank`: blends same-regime score $`S_{\text{local}}`$ with $`S_{\text{net}}`$ via $`S_{\text{net}} + (S_{\text{local}} - S_{\text{net}})\frac{W_{\text{local}}}{W_{\text{local}} + 4}`$ when $`\ge 3`$ matching-regime closes exist.)*
 
 **Drawdown-Tapered Single-Position Size Cap (`size_limit`):**
 
-$$
+```math
 L_{\text{eff}} = 0.01 \cdot \max\!\left(0,\; 1 + \frac{\text{DD}_t}{0.10}\right) \quad (\text{DD}_t \le 0) \tag{4}
-$$
+```
 
-$$
+```math
 w_{\max}^{\text{rot}} = \min\!\left(w_{\text{bisect}}\!\left(1 - \frac{P_{\text{stop}}}{P_t},\; f,\; L_{\text{eff}}\right),\;\; \frac{0.15}{\max(\hat{\sigma}_{30d}, 0.01)},\;\; \frac{\text{Liq}_{\text{USD}}}{E_t},\;\; 0.40\right) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\tilde{\rho}_i, w_i$ | Upside-capped shadow return (log bps) and decayed weight |
-| $W, m, v$ | Total weight mass, weighted mean, weighted variance |
-| $S_{\text{net}}$ | After-cost heuristic ranking score (must be $> 0$ to qualify) |
-| $w_{\max}^{\text{rot}}$ | Maximum permitted single-position weight |
+| $`\tilde{\rho}_i, w_i`$ | Upside-capped shadow return (log bps) and decayed weight |
+| $`W, m, v`$ | Total weight mass, weighted mean, weighted variance |
+| $`S_{\text{net}}`$ | After-cost heuristic ranking score (must be $`\gt 0`$ to qualify) |
+| $`w_{\max}^{\text{rot}}`$ | Maximum permitted single-position weight |
 
 ## 5. Governance & Research Firewall
 

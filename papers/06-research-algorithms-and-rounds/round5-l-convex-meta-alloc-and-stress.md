@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round5-l-convex-meta-alloc-and-stress.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-l-convex-meta-alloc-and-stress/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Styx.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-l-convex-meta-alloc-and-stress/)
 
 # BCR-WP-116 · Styx
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round5-l-convex-meta-alloc-and-stress.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-l-convex-meta-alloc-and-stress/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Styx.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-l-convex-meta-alloc-and-stress/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,7 +26,7 @@ Round 4 Family F's worst-quarter minimax objective suffered a fatal **cash-lock 
 
 Round 5 Family L completely redesigned the multi-sleeve meta-allocator around three rigorous primitives:
 
-1. **Empirical-Bayes / James–Stein 52-Week Mean Shrinkage + Ledoit–Wolf 5-Simplex $\ell_1$-Turnover QP (`L_P1`):** Replaced worst-quarter minimax with full 52-week Bayes–Stein shrunk means and an exact active-set QP (`kkt_residual < 1e-10` enforced, `2.22e-16` achieved) over 4 cost-embedded sleeves + Cash, eliminating double-charging and exploiting cross-sleeve netting.
+1. **Empirical-Bayes / James–Stein 52-Week Mean Shrinkage + Ledoit–Wolf 5-Simplex $`\ell_1`$-Turnover QP (`L_P1`):** Replaced worst-quarter minimax with full 52-week Bayes–Stein shrunk means and an exact active-set QP (`kkt_residual < 1e-10` enforced, `2.22e-16` achieved) over 4 cost-embedded sleeves + Cash, eliminating double-charging and exploiting cross-sleeve netting.
 2. **Online Page–CUSUM Structural Drift Kill-Switch (`L_S1`):** Separated tail-regime defense from ex-ante mean estimation by monitoring live sleeve drift residuals and cleanly halving risky sleeve budgets whenever a structural edge breakdown triggers.
 3. **1,000-Path Adversarial Crisis Stress Engine :** Subjected `L_P1`, `L_S1`, and static equal-weight baselines to 1,000 synthetic severe crisis paths (prolonged bear regimes, flash crashes, correlation-1 contagion, and fee/slippage shocks) to measure ruin probability and 5th-percentile (`P05`) terminal survival wealth.
 
@@ -35,12 +35,12 @@ Round 5 Family L completely redesigned the multi-sleeve meta-allocator around th
 ## 2. Algorithm Specification
 
 - **Cost-Embedded Decoupled Reference Sleeves (Zero Double-Charging):**
-- Maintain 4 decoupled reference sleeve return histories $\{r_{s,\tau}^{\text{net}}\}_{s=1}^4$ over trailing 52 weeks with internal execution costs already embedded.
+- Maintain 4 decoupled reference sleeve return histories $`\{r_{s,\tau}^{\text{net}}\}_{s=1}^4`$ over trailing 52 weeks with internal execution costs already embedded.
 - **Ledoit–Wolf Covariance & Empirical-Bayes / James–Stein Shrunk Means:**
-- Shrink sample $4 \times 4$ weekly covariance $S_{52}$ toward $\frac{\operatorname{tr}(S_{52})}{4} I_4$ with $\delta_{\text{LW}} \in [0.05, 1.0]$.
-- Compute the Hotelling-like quadratic form $q_{\text{JS},t_m} = 52\,\bar{r}_{52}^\top \hat{\Sigma}_{\text{LW},t_m}^{-1} \bar{r}_{52}$ and shrink $\bar{r}_{52}$ smoothly toward zero via $\frac{52 + q_{\text{JS}}}{52 + 26 + q_{\text{JS}}}$.
-- **Exact 5-Simplex $\ell_1$-Turnover QP (`solve_l1_turnover_simplex_qp`):**
-- Maximize shrunk expected return minus $\frac{\gamma}{2} w_{1:4}^\top \hat{\Sigma}_{\text{LW}} w_{1:4}$ ($\gamma = 5.0$) minus amortized one-way $\ell_1$ turnover cost over $\Delta_5 = \{w \in \mathbb{R}_{\ge 0}^5 : \sum_{s=1}^5 w_s = 1\}$, breaking ties within $10^{-12}$ strictly toward `HOLD_ACTUAL`.
+- Shrink sample $`4 \times 4`$ weekly covariance $`S_{52}`$ toward $`\frac{\operatorname{tr}(S_{52})}{4} I_4`$ with $`\delta_{\text{LW}} \in [0.05, 1.0]`$.
+- Compute the Hotelling-like quadratic form $`q_{\text{JS},t_m} = 52\,\bar{r}_{52}^\top \hat{\Sigma}_{\text{LW},t_m}^{-1} \bar{r}_{52}`$ and shrink $`\bar{r}_{52}`$ smoothly toward zero via $`\frac{52 + q_{\text{JS}}}{52 + 26 + q_{\text{JS}}}`$.
+- **Exact 5-Simplex $`\ell_1`$-Turnover QP (`solve_l1_turnover_simplex_qp`):**
+- Maximize shrunk expected return minus $`\frac{\gamma}{2} w_{1:4}^\top \hat{\Sigma}_{\text{LW}} w_{1:4}`$ ($`\gamma = 5.0`$) minus amortized one-way $`\ell_1`$ turnover cost over $`\Delta_5 = \{w \in \mathbb{R}_{\ge 0}^5 : \sum_{s=1}^5 w_s = 1\}`$, breaking ties within $`10^{-12}`$ strictly toward `HOLD_ACTUAL`.
 - **Online Page–CUSUM Kill-Switch (`L_S1`) & 1,000-Path Stress Engine:**
 - `L_S1` tracks one-sided negative drift CUSUM on portfolio residuals; upon alarm, halves total risky sleeve budget cleanly into cash until recovery.
 - simulates 1,000 seeded adversarial multi-regime crisis trajectories and records survival rate (`ending_usd >= ruin_floor`) and `P05` terminal wealth.
@@ -51,45 +51,45 @@ Round 5 Family L completely redesigned the multi-sleeve meta-allocator around th
 
 ### 3.1 Ledoit–Wolf Shrunk Covariance & Bayes–Stein Shrunk Sleeve Means
 
-Given trailing 52-week cost-embedded sleeve mean vector $\bar{r}_{52} \in \mathbb{R}^4$ and sample covariance $S_{52} \in \mathbb{R}^{4 \times 4}$:
+Given trailing 52-week cost-embedded sleeve mean vector $`\bar{r}_{52} \in \mathbb{R}^4`$ and sample covariance $`S_{52} \in \mathbb{R}^{4 \times 4}`$:
 
-$$
+```math
 \hat{\Sigma}_{\text{LW}, t_m} = (1 - \delta_{\text{LW}}) S_{52} + \delta_{\text{LW}}\,\frac{\operatorname{tr}(S_{52})}{4} I_4 \qquad (\delta_{\text{LW}} \in [0.05, 1.0]) \tag{1}
-$$
+```
 
-$$
+```math
 q_{\text{JS}, t_m} = 52\,\bar{r}_{52}^\top \hat{\Sigma}_{\text{LW}, t_m}^{-1} \bar{r}_{52}, \qquad \hat{\mu}_{\text{shrunk}, t_m} = \frac{52 + q_{\text{JS}, t_m}}{52 + 26 + q_{\text{JS}, t_m}}\,\bar{r}_{52} \tag{2}
-$$
+```
 
-### 3.2 Exact Active-Set KKT 5-Simplex $\ell_1$-Turnover Convex QP
+### 3.2 Exact Active-Set KKT 5-Simplex $`\ell_1`$-Turnover Convex QP
 
-With risk aversion $\gamma = 5.0$, pre-decision sleeve weights $u_{1:4}$, and amortized one-way cost $c_{\text{oneway}} / H_{\text{hold}}$:
+With risk aversion $`\gamma = 5.0`$, pre-decision sleeve weights $`u_{1:4}`$, and amortized one-way cost $`c_{\text{oneway}} / H_{\text{hold}}`$:
 
-$$
+```math
 w_{t_m}^\star = \arg\max_{w \in \Delta_5} \left\{ \sum_{s=1}^{4} w_s \hat{\mu}_{\text{shrunk}, s, t_m} - \frac{\gamma}{2}\, w_{1:4}^\top \hat{\Sigma}_{\text{LW}, t_m} w_{1:4} - \frac{c_{\text{oneway}}}{H_{\text{hold}}} \sum_{s=1}^{4} |w_s - u_s| \right\} \tag{3}
-$$
+```
 
 ### 3.3 Online Page–CUSUM Negative-Drift Kill-Switch (`L_S1`)
 
-Monitoring standardized portfolio return innovations $z_t$ against a downward edge-loss shift $-\delta_{\text{kill}} < 0$:
+Monitoring standardized portfolio return innovations $`z_t`$ against a downward edge-loss shift $`-\delta_{\text{kill}} \lt 0`$:
 
-$$
+```math
 C_0 = 0, \qquad C_t = \max\!\left(0,\; C_{t-1} + \delta_{\text{kill}}(-z_t) - \frac{\delta_{\text{kill}}^2}{2}\right) \tag{4}
-$$
+```
 
-$$
+```math
 \text{KillSwitchActive}(t) \iff C_t \ge h_{\text{kill}} \implies w_{1:4}^{\text{exec}}(t) = 0.50\, w_{1:4}^\star(t), \quad w_{\text{cash}}^{\text{exec}}(t) = 1 - \sum_{s=1}^4 w_s^{\text{exec}}(t) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\bar{r}_{52}, S_{52}$ | Trailing 52-week cost-embedded sleeve mean return vector and sample covariance |
-| $\hat{\Sigma}_{\text{LW}, t_m}, \delta_{\text{LW}}$ | Ledoit–Wolf shrunk $4 \times 4$ sleeve covariance and shrinkage intensity |
-| $q_{\text{JS}, t_m}, \hat{\mu}_{\text{shrunk}, t_m}$ | Empirical-Bayes / James–Stein quadratic signal strength and shrunk sleeve mean vector |
-| $\Delta_5$ | 5-simplex over 4 active sleeves + USD Cash |
-| $C_t, h_{\text{kill}}$ | One-sided Page–CUSUM negative-drift alarm statistic and kill-switch threshold |
+| $`\bar{r}_{52}, S_{52}`$ | Trailing 52-week cost-embedded sleeve mean return vector and sample covariance |
+| $`\hat{\Sigma}_{\text{LW}, t_m}, \delta_{\text{LW}}`$ | Ledoit–Wolf shrunk $`4 \times 4`$ sleeve covariance and shrinkage intensity |
+| $`q_{\text{JS}, t_m}, \hat{\mu}_{\text{shrunk}, t_m}`$ | Empirical-Bayes / James–Stein quadratic signal strength and shrunk sleeve mean vector |
+| $`\Delta_5`$ | 5-simplex over 4 active sleeves + USD Cash |
+| $`C_t, h_{\text{kill}}`$ | One-sided Page–CUSUM negative-drift alarm statistic and kill-switch threshold |
 
 ## 5. Governance & Research Firewall
 

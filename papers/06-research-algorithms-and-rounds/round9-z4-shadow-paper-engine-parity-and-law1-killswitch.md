@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round9-z4-shadow-paper-engine-parity-and-law1-killswitch.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z4-shadow-paper-engine-parity-and-law1-killswitch/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Philoctetes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z4-shadow-paper-engine-parity-and-law1-killswitch/)
 
 # BCR-WP-138 · Philoctetes
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round9-z4-shadow-paper-engine-parity-and-law1-killswitch.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z4-shadow-paper-engine-parity-and-law1-killswitch/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Philoctetes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z4-shadow-paper-engine-parity-and-law1-killswitch/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -42,31 +42,31 @@ Before any future post-research shadow/paper observation can be trusted, two eng
 
 ### 3.1 Stateful Law I `low_liquidity` Hysteresis State Machine
 
-At each valid WS v2 depth-10 tick $k$ (with CRC32 valid, book age $\Delta \tau_k \le 15.0\text{s}$, and zero gap fabrication), define the empirical Law I breach indicator:
+At each valid WS v2 depth-10 tick $`k`$ (with CRC32 valid, book age $`\Delta \tau_k \le 15.0\text{s}`$, and zero gap fabrication), define the empirical Law I breach indicator:
 
-$$
+```math
 B_k = \mathbf{1}\!\left\{\text{Spread}_k > S_{P90} \;\lor\; \text{Depth}_{10,k} < D_{P10} \;\lor\; \lvert z_{\text{OFI},k} \rvert > Z_{P95}\right\} \tag{1}
-$$
+```
 
-Consecutive breach and clean counters $c_{\text{bad},k}, c_{\text{ok},k}$ govern stateful hysteresis transitions parameterized by $(K_{\text{enter}}, K_{\text{recover}}) \in \{1, 3, 5\} \times \{3, 5, 10\}$:
+Consecutive breach and clean counters $`c_{\text{bad},k}, c_{\text{ok},k}`$ govern stateful hysteresis transitions parameterized by $`(K_{\text{enter}}, K_{\text{recover}}) \in \{1, 3, 5\} \times \{3, 5, 10\}`$:
 
-$$
+```math
 S_k = \begin{cases} \text{HALTED\_DISCONNECT\_RESNAPSHOT} & \text{if } \neg\text{CRC32}_k \lor \Delta \tau_k > 15\text{s} \lor \neg\text{Anchored}_k \\ \text{ACTIVE\_KILLSWITCH} & \text{if } S_{k-1} = \text{NORMAL} \land c_{\text{bad},k} \ge K_{\text{enter}} \\ \text{NORMAL} & \text{if } S_{k-1} \in \{\text{MAKER\_PAUSED}, \text{CASH\_PARK}\} \land c_{\text{ok},k} \ge K_{\text{recover}} \\ S_{k-1} & \text{otherwise} \end{cases} \tag{2}
-$$
+```
 
 ### 3.2 Pure-`Decimal` Conservation & Event-Exact Dual-Engine Parity Invariant
 
-$$
+```math
 \max_{r \in \{1..350\}} \max_{t} \left\lvert E_t^{\text{shadow}}(r) - E_t^{\text{batch}}(r) \right\rvert = \mathrm{C}_{\mathrm{notional}} \le \mathrm{C}_{\mathrm{notional}}^{-8}, \qquad \left\lvert \text{Cash}_t + \sum_a q_{a,t} P_{a,t} - E_t \right\rvert = \mathrm{C}_{\mathrm{notional}} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $S_{P90}, D_{P10}, Z_{P95}$ | Certified empirical Kraken WS v2 L2 Law I thresholds (`BTC`: `2.279 bp`, `standardized notional`, `0.740`; `ETH`: `3.410 bp`, `standardized notional`, `0.845`) |
-| $K_{\text{enter}}, K_{\text{recover}}$ | Hysteresis entry persistence ticks (`3` optimal) and clean recovery confirmation ticks (`5` optimal) |
-| $E_t^{\text{shadow}}, E_t^{\text{batch}}$ | Marked USD equity from standalone `shadow_paper_r9/` vs reference `core_r9/` |
+| $`S_{P90}, D_{P10}, Z_{P95}`$ | Certified empirical Kraken WS v2 L2 Law I thresholds (`BTC`: `2.279 bp`, `standardized notional`, `0.740`; `ETH`: `3.410 bp`, `standardized notional`, `0.845`) |
+| $`K_{\text{enter}}, K_{\text{recover}}`$ | Hysteresis entry persistence ticks (`3` optimal) and clean recovery confirmation ticks (`5` optimal) |
+| $`E_t^{\text{shadow}}, E_t^{\text{batch}}`$ | Marked USD equity from standalone `shadow_paper_r9/` vs reference `core_r9/` |
 
 ## 5. Governance & Research Firewall
 

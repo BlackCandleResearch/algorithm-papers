@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/rot-bollinger-1h.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-bollinger-1h/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Iris.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-bollinger-1h/)
 
 # BCR-WP-043 · Iris
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/rot-bollinger-1h.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-bollinger-1h/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Iris.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-bollinger-1h/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -27,46 +27,46 @@
 ## 2. Algorithm Specification
 
 - **Frozen Module Provenance:** `paper/` (initial SHA-256 `32de18bbae760135d6e345a5c6eb4a95d83481311d44261646096b4d0b925a02`, `LOOKBACK = 64` consecutive UTC candles).
-- **Entry Rule:** Freeze the 20-bar mean $\mu$ and population standard deviation $\sigma$ over `bars[-22:-2]` (strictly before both bars of the signal pair). Trigger when $\sigma > 0$, $C_{t-1} < \mu - 2\sigma$, and $C_t \ge \mu - 2\sigma$, with positive volume on both pair bars, positive `ATR14`, stop within `[0.75%, 6.0%]`, and room $\mu_{\text{prior},20} - C_t \ge \max(0.0125 C_t, C_t - P_{\text{stop}})$.
-- **Ordinary Exit Rule:** Ordinary exit when $C_t \ge \mu_{\text{prior},20}$ (rolling mean of the 20 closes immediately preceding bar $t$), or caller-enforced `MAX_BARS = 24` (`24h`). Ordinary exit takes precedence over entry even when flat.
-- **Protective Stop:** $P_{\text{stop}} = \min\bigl(\min(L_{t-1}, L_t) - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t\bigr)$; rejected if $P_{\text{stop}} < 0.94\,C_t$.
+- **Entry Rule:** Freeze the 20-bar mean $`\mu`$ and population standard deviation $`\sigma`$ over `bars[-22:-2]` (strictly before both bars of the signal pair). Trigger when $`\sigma \gt 0`$, $`C_{t-1} \lt \mu - 2\sigma`$, and $`C_t \ge \mu - 2\sigma`$, with positive volume on both pair bars, positive `ATR14`, stop within `[0.75%, 6.0%]`, and room $`\mu_{\text{prior},20} - C_t \ge \max(0.0125 C_t, C_t - P_{\text{stop}})`$.
+- **Ordinary Exit Rule:** Ordinary exit when $`C_t \ge \mu_{\text{prior},20}`$ (rolling mean of the 20 closes immediately preceding bar $`t`$), or caller-enforced `MAX_BARS = 24` (`24h`). Ordinary exit takes precedence over entry even when flat.
+- **Protective Stop:** $`P_{\text{stop}} = \min\bigl(\min(L_{t-1}, L_t) - 0.5\,\text{ATR}_{14},\; 0.9925\,C_t\bigr)`$; rejected if $`P_{\text{stop}} \lt 0.94\,C_t`$.
 - **Shared Execution Boundaries:** Caller enforces fill timing, deduplication, `MAX_BARS`, and independent protective stop evaluation. Missing bars, gaps, duplicates, or zero-volume signal pairs fail closed.
 
 ## 3. Mathematical Formulation
 
-Using the 64-bar completed `1h` suffix ending at bar $t$:
+Using the 64-bar completed `1h` suffix ending at bar $`t`$:
 
 **Frozen Pre-Pair Bollinger Lower Band (`bars[-22:-2]`):**
 
-$$
+```math
 \mu_{\text{ref}} = \frac{1}{20}\sum_{j=2}^{21} C_{t-j}, \qquad \sigma_{\text{ref}} = \sqrt{\frac{1}{20}\sum_{j=2}^{21} (C_{t-j} - \mu_{\text{ref}})^2}, \qquad L^{\text{BB}} = \mu_{\text{ref}} - 2\sigma_{\text{ref}} \tag{1}
-$$
+```
 
 **Signal, Rolling Mean Target & Risk/Room Screen:**
 
-$$
+```math
 \text{Trigger}_t = \mathbf{1}\bigl\{\sigma_{\text{ref}} > 0 \;\land\; C_{t-1} < L^{\text{BB}} \le C_t\bigr\}, \qquad T_t = \frac{1}{20}\sum_{j=1}^{20} C_{t-j} \tag{2}
-$$
+```
 
-$$
+```math
 P_{\text{stop}} = \min\!\bigl(\min(L_{t-1}, L_t) - 0.5\,\text{ATR}_{14,\text{prior}},\; 0.9925\,C_t\bigr) \tag{3}
-$$
+```
 
-$$
+```math
 \text{Enter}_t = \text{Trigger}_t \land \neg\text{Exit}_t \land (0.94\,C_t \le P_{\text{stop}} < C_t) \land \bigl(T_t - C_t \ge \max(0.0125\,C_t,\; C_t - P_{\text{stop}})\bigr) \tag{4}
-$$
+```
 
-$$
+```math
 \text{Exit}_t = \mathbf{1}\{C_t \ge T_t\} \quad (\text{or } h_t \ge 24 \text{ bars}) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mu_{\text{ref}}, \sigma_{\text{ref}}$ | Mean and population SD of the 20 closes strictly prior to the signal pair (`bars[-22:-2]`) |
-| $T_t$ | Rolling 20-bar prior mean close target (`bars[-21:-1]`) |
-| $\text{ATR}_{14,\text{prior}}$ | Simple mean of the 14 prior true ranges (excluding bar $t$) |
+| $`\mu_{\text{ref}}, \sigma_{\text{ref}}`$ | Mean and population SD of the 20 closes strictly prior to the signal pair (`bars[-22:-2]`) |
+| $`T_t`$ | Rolling 20-bar prior mean close target (`bars[-21:-1]`) |
+| $`\text{ATR}_{14,\text{prior}}`$ | Simple mean of the 14 prior true ranges (excluding bar $`t`$) |
 
 ## 5. Governance & Research Firewall
 

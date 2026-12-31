@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/tan-5m-v2.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/tan-5m-v2/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Orpheus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/tan-5m-v2/)
 
 # BCR-WP-039 · Orpheus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/tan-5m-v2.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/tan-5m-v2/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Orpheus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/tan-5m-v2/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,46 +26,46 @@ Tan V2 is a 5-minute BTC/USD waterfall mean-reversion rule derived from the 4-ba
 
 ## 2. Algorithm Specification
 
-- **Entry Rule:** While flat (after `C2c` fresh 4-drop reset and `12`-bar [`1h`] post-stop cooldown), enter long when 4 consecutive completed `5m` simple returns satisfy $(C_k - C_{k-1})/C_{k-1} \le -0.005$ AND the causal completed daily trend gate holds ($C_{\text{daily}} > \text{EMA}_{200,\text{daily}}$). Routed maker-first via `MicrostructureExecutionRouter` (retreating under Hawkes sell-dump bursts).
-- **Ordinary Exit Rule (`tan_4up_reversal_or_pre_waterfall_anchor_after_12bars_or_288bar_expiry`):** 100% ordinary exit (`tan_4up_reversal_or_pre_waterfall_anchor_after_12bars_or_288bar_expiry`) on the first of: (1) 4 consecutive `5m` rises $\ge +0.50\%$, (2) after $\ge 12$ post-fill `5m` bars (`1h`), close recovers above $\min(C_{\text{anchor}}, \text{SMA}_{20,5\text{m}})$ while clearing $P_{\text{entry}}(1 + \kappa_{\text{rt}} + 0.0025)$, or (3) `288` completed post-fill `5m` bars (`24h`) stall expiry.
-- **Protective Stop (`fixed_8pct_catastrophe_floor_1m_and_bid`):** Immutable per-lot wide fixed floor $P_{\text{stop}} = \lfloor 0.92 \cdot P_{\text{fill}} \rfloor_{\text{tick}}$ (`-8.0%`, `stop_mode = fixed_pct`), monitored on `1m` lows and fresh live bid, executed at `0ms` market. `5m` `2×ATR14` stops/trails and Almgren–Chriss 5m sliced exits are explicitly banned.
+- **Entry Rule:** While flat (after `C2c` fresh 4-drop reset and `12`-bar [`1h`] post-stop cooldown), enter long when 4 consecutive completed `5m` simple returns satisfy $`(C_k - C_{k-1})/C_{k-1} \le -0.005`$ AND the causal completed daily trend gate holds ($`C_{\text{daily}} \gt \text{EMA}_{200,\text{daily}}`$). Routed maker-first via `MicrostructureExecutionRouter` (retreating under Hawkes sell-dump bursts).
+- **Ordinary Exit Rule (`tan_4up_reversal_or_pre_waterfall_anchor_after_12bars_or_288bar_expiry`):** 100% ordinary exit (`tan_4up_reversal_or_pre_waterfall_anchor_after_12bars_or_288bar_expiry`) on the first of: (1) 4 consecutive `5m` rises $`\ge +0.50\%`$, (2) after $`\ge 12`$ post-fill `5m` bars (`1h`), close recovers above $`\min(C_{\text{anchor}}, \text{SMA}_{20,5\text{m}})`$ while clearing $`P_{\text{entry}}(1 + \kappa_{\text{rt}} + 0.0025)`$, or (3) `288` completed post-fill `5m` bars (`24h`) stall expiry.
+- **Protective Stop (`fixed_8pct_catastrophe_floor_1m_and_bid`):** Immutable per-lot wide fixed floor $`P_{\text{stop}} = \lfloor 0.92 \cdot P_{\text{fill}} \rfloor_{\text{tick}}`$ (`-8.0%`, `stop_mode = fixed_pct`), monitored on `1m` lows and fresh live bid, executed at `0ms` market. `5m` `2×ATR14` stops/trails and Almgren–Chriss 5m sliced exits are explicitly banned.
 - **Post-Sale `C2c` Re-Entry Reset:** `c2c_fresh_4drop_cascade_plus_12bar_post_stop_cooldown` (protective exits remain independent and never blocked by entry gates).
 - **`M100` Dust Sweep & Lot Accounting:** `per_lot_independent_stops = True`, `prefer_1m_stops = True`, `can_emit_full_exit = True`, `uses_microstructure_router = True`. Sub-minimum residuals are swept cleanly via `M100` dust sweep.
 - **Explicitly Banned / Falsified Exits:** `2atr_5m_tight_stop`, `2atr_5m_trail`, `almgren_chriss_5m_sliced_exit`
 
 ## 3. Mathematical Formulation
 
-Let $C_t$ be the completed `5m` close and $R_k = (C_k - C_{k-1})/C_{k-1}$ be the simple 1-bar return.
+Let $`C_t`$ be the completed `5m` close and $`R_k = (C_k - C_{k-1})/C_{k-1}`$ be the simple 1-bar return.
 
 **Entry Condition (4-Bar Waterfall Cascade + Macro Gate):**
 
-$$
+```math
 \text{Drop4}_t = \bigwedge_{j=0}^{3} \bigl(R_{t-j} \le -0.005\bigr), \qquad \text{MacroOK}_t = \mathbf{1}\bigl\{C^{\text{1d}}_{\tau(t)} > \text{EMA}_{200}\bigl(C^{\text{1d}}\bigr)_{\tau(t)}\bigr\} \tag{1}
-$$
+```
 
-$$
+```math
 \text{Enter}_t = \mathbf{1}\bigl\{\text{flat}_t \land \text{reset}_t \land (\text{bars\_since\_stop}_t \ge 12) \land \text{Drop4}_t \land \text{MacroOK}_t\bigr\} \tag{2}
-$$
+```
 
 **Ordinary Exit Condition (Reversal, Anchor Recovery, or 24h Expiry):**
 
-$$
+```math
 \text{Rise4}_t = \bigwedge_{j=0}^{3} \bigl(R_{t-j} \ge +0.005\bigr), \qquad \text{AnchorRec}_t = \mathbf{1}\bigl\{h_t \ge 12 \land C_t \ge \min(C_{\text{anchor}}, \text{SMA}_{20,t}) \land C_t \ge P_{\text{entry}}(1 + \kappa_{\text{rt}} + 0.0025)\bigr\} \tag{3}
-$$
+```
 
-$$
+```math
 \text{Exit}_t = \mathbf{1}\bigl\{\text{held}_t \land (\text{Rise4}_t \lor \text{AnchorRec}_t \lor h_t \ge 288)\bigr\}, \qquad P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(0.92 \cdot P_{\text{fill},j}\bigr) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $R_k$ | Simple `5m` bar return $(C_k - C_{k-1})/C_{k-1}$ |
-| $C^{\text{1d}}_{\tau(t)}$ | Latest completed daily close at or before `5m` close timestamp $t$ |
-| $C_{\text{anchor}}$ | Pre-waterfall close $C_{t_{\text{entry}}-4}$ immediately preceding the 4-bar drop |
-| $h_t$ | Whole completed `5m` bars elapsed since position fill |
-| $\kappa_{\text{rt}}$ | Effective round-trip transaction cost fraction |
+| $`R_k`$ | Simple `5m` bar return $`(C_k - C_{k-1})/C_{k-1}`$ |
+| $`C^{\text{1d}}_{\tau(t)}`$ | Latest completed daily close at or before `5m` close timestamp $`t`$ |
+| $`C_{\text{anchor}}`$ | Pre-waterfall close $`C_{t_{\text{entry}}-4}`$ immediately preceding the 4-bar drop |
+| $`h_t`$ | Whole completed `5m` bars elapsed since position fill |
+| $`\kappa_{\text{rt}}`$ | Effective round-trip transaction cost fraction |
 
 ## 5. Governance & Research Firewall
 

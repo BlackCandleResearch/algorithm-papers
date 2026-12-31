@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/breakout-20-10-v2.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/breakout-20-10-v2/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Bellerophon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/breakout-20-10-v2/)
 
 # BCR-WP-025 · Bellerophon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/breakout-20-10-v2.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/breakout-20-10-v2/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Bellerophon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/breakout-20-10-v2/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,42 +26,42 @@ Breakout 20/10 V2 is the fast 4-hour BTC/USD Donchian channel breakout strategy 
 
 ## 2. Algorithm Specification
 
-- **Entry Rule:** While flat (and after `C2c` combined non-breakout / strong-candle reset), enter long via `HarTiltM3Sizer` + `MicrostructureExecutionRouter` when $C_t > \max_{j=1}^{20} H_{t-j}$ AND the `M125` strong-candle predicate holds: $(C_t - O_t) \ge 0.50(H_t - L_t)$ and $(C_t - L_t)/(H_t - L_t) \ge 0.75$ (with $H_t > L_t$).
-- **Ordinary Exit Rule (`donchian_10bar_prior_low_channel_exit`):** 100% ordinary exit (`donchian_10bar_prior_low_channel_exit`) when $C_t < \min_{j=1}^{10} L_{t-j}$ on a completed 4h close.
-- **Protective Stop (`entry_frozen_2.0x_atr14_4h_1m_low_and_live_bid_stop`):** Entry-frozen protective stop $P_{\text{stop},j} = \text{round\_tick}_{\downarrow}(P_{\text{fill},j} - 2.0\,\text{ATR}_{14,4\text{h}})$ (`stop_mode = atr_entry_frozen`) on completed `1m` lows and fresh live bid (`0ms` market). Trailing stops, `30`-bar expiries, and `+5%` gain caps are explicitly banned.
+- **Entry Rule:** While flat (and after `C2c` combined non-breakout / strong-candle reset), enter long via `HarTiltM3Sizer` + `MicrostructureExecutionRouter` when $`C_t \gt \max_{j=1}^{20} H_{t-j}`$ AND the `M125` strong-candle predicate holds: $`(C_t - O_t) \ge 0.50(H_t - L_t)`$ and $`(C_t - L_t)/(H_t - L_t) \ge 0.75`$ (with $`H_t \gt L_t`$).
+- **Ordinary Exit Rule (`donchian_10bar_prior_low_channel_exit`):** 100% ordinary exit (`donchian_10bar_prior_low_channel_exit`) when $`C_t \lt \min_{j=1}^{10} L_{t-j}`$ on a completed 4h close.
+- **Protective Stop (`entry_frozen_2.0x_atr14_4h_1m_low_and_live_bid_stop`):** Entry-frozen protective stop $`P_{\text{stop},j} = \text{round\_tick}_{\downarrow}(P_{\text{fill},j} - 2.0\,\text{ATR}_{14,4\text{h}})`$ (`stop_mode = atr_entry_frozen`) on completed `1m` lows and fresh live bid (`0ms` market). Trailing stops, `30`-bar expiries, and `+5%` gain caps are explicitly banned.
 - **Post-Sale `C2c` Re-Entry Reset:** `c2c_combined_non_breakout_or_m125_strong_candle_reset` (protective exits remain independent and never blocked by entry gates).
 - **`M100` Dust Sweep & Lot Accounting:** `per_lot_independent_stops = True`, `prefer_1m_stops = True`, `can_emit_full_exit = True`, `uses_microstructure_router = True`. Sub-minimum residuals are swept cleanly via `M100` dust sweep.
 - **Explicitly Banned / Falsified Exits:** `daily_ema200_breakout_lag`, `2atr_trailing_stop`, `atr_now_dynamic_stop_tightening`, `retest_anchor_loss_exit`, `macd_histogram_turn_exit`
 
 ## 3. Mathematical Formulation
 
-On completed `4h` BTC/USD bars ($N \ge 22$), define the prior 20-bar high, prior 10-bar low, and `M125` strong-candle quality filter:
+On completed `4h` BTC/USD bars ($`N \ge 22`$), define the prior 20-bar high, prior 10-bar low, and `M125` strong-candle quality filter:
 
-$$
+```math
 H^{(20)}_{t-1} = \max_{j=1}^{20} H_{t-j}, \qquad L^{(10)}_{t-1} = \min_{j=1}^{10} L_{t-j} \tag{1}
-$$
+```
 
-$$
+```math
 \text{StrongCandle}_t = \mathbf{1}\!\left\{H_t > L_t \;\land\; \frac{C_t - O_t}{H_t - L_t} \ge 0.50 \;\land\; \frac{C_t - L_t}{H_t - L_t} \ge 0.75\right\} \tag{2}
-$$
+```
 
 **Entry, Ordinary Exit & Entry-Frozen Stop:**
 
-$$
+```math
 \text{Enter}_t = \mathbf{1}\bigl\{\text{flat}_t \land \text{reset}_t \land (C_t > H^{(20)}_{t-1}) \land \text{StrongCandle}_t\bigr\} \tag{3}
-$$
+```
 
-$$
+```math
 \text{Exit}_t = \mathbf{1}\bigl\{\text{held}_t \land (C_t < L^{(10)}_{t-1})\bigr\}, \qquad P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(P_{\text{fill},j} - 2.0\,\text{ATR}_{14,4\text{h}}\bigr) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $H^{(20)}_{t-1}, L^{(10)}_{t-1}$ | Prior 20-bar highest high and prior 10-bar lowest low (excluding bar $t$) |
-| $\text{StrongCandle}_t$ | Bullish body $\ge 50\%$ of high-low range and close in top $25\%$ of range |
-| $\text{ATR}_{14,4\text{h}}$ | 14-bar Wilder Average True Range frozen at entry fill |
+| $`H^{(20)}_{t-1}, L^{(10)}_{t-1}`$ | Prior 20-bar highest high and prior 10-bar lowest low (excluding bar $`t`$) |
+| $`\text{StrongCandle}_t`$ | Bullish body $`\ge 50\%`$ of high-low range and close in top $`25\%`$ of range |
+| $`\text{ATR}_{14,4\text{h}}`$ | 14-bar Wilder Average True Range frozen at entry fill |
 
 ## 5. Governance & Research Firewall
 

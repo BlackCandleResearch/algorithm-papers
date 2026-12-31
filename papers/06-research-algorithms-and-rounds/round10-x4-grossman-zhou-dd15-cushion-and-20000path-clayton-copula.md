@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round10-x4-grossman-zhou-dd15-cushion-and-20000path-clayton-copula.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x4-grossman-zhou-dd15-cushion-and-20000path-clayton-copula/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Epimetheus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x4-grossman-zhou-dd15-cushion-and-20000path-clayton-copula/)
 
 # BCR-WP-146 · Epimetheus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round10-x4-grossman-zhou-dd15-cushion-and-20000path-clayton-copula.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x4-grossman-zhou-dd15-cushion-and-20000path-clayton-copula/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Epimetheus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x4-grossman-zhou-dd15-cushion-and-20000path-clayton-copula/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -29,30 +29,30 @@ Binary hard drawdown stops suffer catastrophic "cash-lock" (Zeno trap) when equi
 ## 2. Algorithm Specification
 
 - **Grossman–Zhou Continuous Cushion (`X4_P1`):** Target ceiling `DD_max = 0.15`, linear ramp width `DD_cushion = 0.08` (`1.00x` exposure for `DD <= 7.0%`, ramping smoothly down to `m_min = 0.15`), plus causal `180d` HWM hysteresis preventing permanent cash-lock.
-- **`20,000`-Path `10`-Regime Clayton Lower-Tail Copula Stress:** Marshall–Olkin Gamma frailty $V \sim \text{Gamma}(1/\theta, 1)$ with $\theta = 2.50 \implies \lambda_L = 2^{-1/\theta} = 0.7579 > 0.70$ across `10` crisis regimes x `2,000` paths x `910` days x `12` coins (`66` matrix cells across `6` contenders).
+- **`20,000`-Path `10`-Regime Clayton Lower-Tail Copula Stress:** Marshall–Olkin Gamma frailty $`V \sim \text{Gamma}(1/\theta, 1)`$ with $`\theta = 2.50 \implies \lambda_L = 2^{-1/\theta} = 0.7579 \gt 0.70`$ across `10` crisis regimes x `2,000` paths x `910` days x `12` coins (`66` matrix cells across `6` contenders).
 - **Unpruned Matrix (`200` cells, `R10-X4-0001..0200`):** `194` pre-2025 verified + `3` quarantined retro + `3` excluded (`0` failed).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Grossman–Zhou Continuous Drawdown-Cushion Multiplier with Positive Floor
 
-$$
+```math
 \text{DD}_t = 1 - \frac{E_t}{H_t}, \qquad m_{\text{DD}}(t) = \operatorname{clip}\!\left(\frac{\text{DD}_{\max} - \text{DD}_t}{\text{DD}_{\text{cushion}}},\; m_{\min},\; 1.0\right), \qquad (\text{DD}_{\max}=0.15,\; \text{DD}_{\text{cushion}}=0.08,\; m_{\min}=0.15) \tag{1}
-$$
+```
 
 ### 3.2 Marshall–Olkin Clayton Lower-Tail Dependence (`12`-Coin Crisis Copula)
 
-$$
+```math
 C_{\theta}(u_1,\dots,u_{12}) = \left(\sum_{j=1}^{12} u_j^{-\theta} - 11\right)^{-1/\theta}, \qquad \lambda_L = 2^{-1/\theta} = 2^{-1/2.50} = 0.7579 > 0.70 \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $E_t,\, H_t,\, \text{DD}_t$ | Portfolio equity, causal effective High-Water Mark (`180d` hysteresis), and realized drawdown at time $t$ |
-| $\text{DD}_{\max},\, \text{DD}_{\text{cushion}},\, m_{\min}$ | Target drawdown ceiling (`15%`), linear ramp width (`8%`), and positive non-cash-lock exposure floor (`0.15`) |
-| $\theta,\, \lambda_L$ | Clayton copula dependence parameter (`2.50`) and exact pairwise lower-tail dependence coefficient (`0.7579`) |
+| $`E_t,\, H_t,\, \text{DD}_t`$ | Portfolio equity, causal effective High-Water Mark (`180d` hysteresis), and realized drawdown at time $`t`$ |
+| $`\text{DD}_{\max},\, \text{DD}_{\text{cushion}},\, m_{\min}`$ | Target drawdown ceiling (`15%`), linear ramp width (`8%`), and positive non-cash-lock exposure floor (`0.15`) |
+| $`\theta,\, \lambda_L`$ | Clayton copula dependence parameter (`2.50`) and exact pairwise lower-tail dependence coefficient (`0.7579`) |
 
 ## 5. Governance & Research Firewall
 

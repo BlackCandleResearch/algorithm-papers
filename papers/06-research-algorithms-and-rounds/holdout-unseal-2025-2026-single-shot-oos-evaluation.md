@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/holdout-unseal-2025-2026-single-shot-oos-evaluation.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/holdout-unseal-2025-2026-single-shot-oos-evaluation/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Alcyoneus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/holdout-unseal-2025-2026-single-shot-oos-evaluation/)
 
 # BCR-WP-142 · Alcyoneus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/holdout-unseal-2025-2026-single-shot-oos-evaluation.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/holdout-unseal-2025-2026-single-shot-oos-evaluation/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Alcyoneus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/holdout-unseal-2025-2026-single-shot-oos-evaluation/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -38,24 +38,24 @@ Across Rounds 1–9 (`47` formal primaries), all development and selection occur
 
 ### 3.1 Strictly Pre-2025 Risk-Matched Scaling & Charter R9 Objective-2 Gate
 
-$$
+```math
 \theta_{2025} = \frac{\hat{\sigma}_{\text{F3},\,2024}}{\hat{\sigma}_{\text{Static4-L2},\,2024}} = \frac{0.0104}{0.0126} = 0.827395, \qquad r_{\text{RM+Cash},t} = \theta_{2025}\,r_{\text{Static4-L2},t} \quad (t \in [2025\text{-}01\text{-}01,\, 2026\text{-}09\text{-}30]) \tag{1}
-$$
+```
 
 ### 3.2 Synchronized Politis–Romano Stationary Bootstrap & Berger IUT (`M_HOLDOUT = 3`)
 
-$$
+```math
 p_{\text{IUT},i}^{(L)} = \max_{b \in \{\text{BTC P150},\,\text{Static4-L2}\}} \frac{1 + \sum_{s=1}^{B} \mathbf{1}\!\left(\Delta \text{CER}_{5,i,b}^{*(s)} \le 0\right)}{1 + B}, \qquad B = 10{,}000,\; L \in \{30, 60, 90\}\,\text{days} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\theta_{2025}$ | Frozen pre-2025 (`2024` only) volatility-matching scalar (`0.827395`) applied to `Static 4-Sleeve L2 + USD Cash` |
-| $\text{CER}_5$ | Annualized Constant-Relative-Risk-Aversion Certainty-Equivalent Return at risk aversion $\gamma = 5$ |
-| $p_{\text{IUT},i}^{(L)}$ | Berger Intersection-Union bootstrap p-value for finalist $i \in \{F_1, F_2, F_3\}$ at stationary block length $L$ |
-| $B, M_{\text{HOLDOUT}}$ | Bootstrap resamples (`10,000`, `seed = 20261228`) and Holm multiplicity (`3` formal finalists) |
+| $`\theta_{2025}`$ | Frozen pre-2025 (`2024` only) volatility-matching scalar (`0.827395`) applied to `Static 4-Sleeve L2 + USD Cash` |
+| $`\text{CER}_5`$ | Annualized Constant-Relative-Risk-Aversion Certainty-Equivalent Return at risk aversion $`\gamma = 5`$ |
+| $`p_{\text{IUT},i}^{(L)}`$ | Berger Intersection-Union bootstrap p-value for finalist $`i \in \{F_1, F_2, F_3\}`$ at stationary block length $`L`$ |
+| $`B, M_{\text{HOLDOUT}}`$ | Bootstrap resamples (`10,000`, `seed = 20261228`) and Holm multiplicity (`3` formal finalists) |
 
 ## 5. Governance & Research Firewall
 

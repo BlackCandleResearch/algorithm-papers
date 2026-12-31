@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round2-e-ledoit-wolf-erc-netting.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round2-e-ledoit-wolf-erc-netting/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Eirene.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round2-e-ledoit-wolf-erc-netting/)
 
 # BCR-WP-101 · Eirene
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round2-e-ledoit-wolf-erc-netting.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round2-e-ledoit-wolf-erc-netting/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Eirene.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round2-e-ledoit-wolf-erc-netting/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -27,72 +27,72 @@ Round 1 evaluated the five Core BTC 4h parents as five independent `standardized
 Family E tested whether combining the five overlapping BTC parents inside a **single shared `standardized notional` account** using Ledoit–Wolf shrunk covariance Equal Risk Contribution (ERC) weights with a turnover penalty (`E_P1`) could:
 
 1. Reduce order-flow friction via internal crossing/netting across sleeves,
-2. Eliminate order-dependent allocation bias (verified to `0`-ULP invariance across all $5! = 120$ sleeve permutations), and
+2. Eliminate order-dependent allocation bias (verified to `0`-ULP invariance across all $`5! = 120`$ sleeve permutations), and
 3. Improve risk-adjusted terminal wealth (`CER_5` and 1m drawdown) relative to naive `5×standardized notional` segregated sleeves (`E_C1b`), plain shared-cash netting (`E_C2`), and a simple crowding cap (`E_C3`).
 
 ## 2. Algorithm Specification
 
-- **Inputs (strictly causal on each 4h decision bar $t$):**
-- Five Core parent desired spot weights $s_t = (s_{1,t}, \dots, s_{5,t})^\top \in [0, 1]^5$.
-- Trailing causal sleeve daily/4h return matrix $R_{<t} \in \mathbb{R}^{T \times 5}$ for the $m = 5$ parents.
-- Current portfolio BTC weight $u_t \in [0, 1]$.
+- **Inputs (strictly causal on each 4h decision bar $`t`$):**
+- Five Core parent desired spot weights $`s_t = (s_{1,t}, \dots, s_{5,t})^\top \in [0, 1]^5`$.
+- Trailing causal sleeve daily/4h return matrix $`R_{\lt t} \in \mathbb{R}^{T \times 5}`$ for the $`m = 5`$ parents.
+- Current portfolio BTC weight $`u_t \in [0, 1]`$.
 - **Ledoit–Wolf Covariance & ERC Weight Solver:**
-- Estimate the shrunk $5 \times 5$ covariance matrix $\hat{\Sigma}_t = (1 - \hat{\alpha}_{\text{LW}}) S_t + \hat{\alpha}_{\text{LW}} F_t$ via analytical Ledoit–Wolf shrinkage toward the constant-correlation / scaled-identity target $F_t$.
-- Solve for long-only simplex weights $b_t \in \Delta^5$ ($\sum_{i=1}^5 b_{i,t} = 1$, $b_{i,t} \ge 0$) such that every sleeve contributes an equal share $1/m$ of total portfolio variance.
-- Aggregate desired portfolio BTC exposure $x_t = \sum_{i=1}^5 b_{i,t} s_{i,t}$, then apply a variance-and-cost-scaled turnover deadband around $u_t$.
+- Estimate the shrunk $`5 \times 5`$ covariance matrix $`\hat{\Sigma}_t = (1 - \hat{\alpha}_{\text{LW}}) S_t + \hat{\alpha}_{\text{LW}} F_t`$ via analytical Ledoit–Wolf shrinkage toward the constant-correlation / scaled-identity target $`F_t`$.
+- Solve for long-only simplex weights $`b_t \in \Delta^5`$ ($`\sum_{i=1}^5 b_{i,t} = 1`$, $`b_{i,t} \ge 0`$) such that every sleeve contributes an equal share $`1/m`$ of total portfolio variance.
+- Aggregate desired portfolio BTC exposure $`x_t = \sum_{i=1}^5 b_{i,t} s_{i,t}`$, then apply a variance-and-cost-scaled turnover deadband around $`u_t`$.
 - **Comparators & Controls:**
 - `E_C1b`: Five independent segregated `standardized notional` wallets (`5×standardized notional = standardized notional`, zero cross-sleeve interference).
 - `E_C2`: Shared-cash equal-weight netting (`1/5` target per sleeve netted into one order).
 - `E_C3`: Simple crowding-cap shared-cash rule (caps concurrent aggregate exposure).
 - **Execution & Cost Model:**
-- Causal `4h/1m` spot simulator (`COST_80_BPS` primary, `COST_STRESS` secondary, `standardized notional` shared wallet, `< 2025-01-01T00:00:00Z`). Permutation invariance audited across all $5! = 120$ strategy orderings.
+- Causal `4h/1m` spot simulator (`COST_80_BPS` primary, `COST_STRESS` secondary, `standardized notional` shared wallet, `< 2025-01-01T00:00:00Z`). Permutation invariance audited across all $`5! = 120`$ strategy orderings.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Ledoit–Wolf Shrunk Covariance Estimator
 
-Given centered causal sleeve return matrix $R \in \mathbb{R}^{T \times m}$ ($m = 5$) with sample covariance $S = \frac{1}{T} R^\top R$ and structured target $F = \bar{v} I_m$ (where $\bar{v} = \operatorname{tr}(S)/m$):
+Given centered causal sleeve return matrix $`R \in \mathbb{R}^{T \times m}`$ ($`m = 5`$) with sample covariance $`S = \frac{1}{T} R^\top R`$ and structured target $`F = \bar{v} I_m`$ (where $`\bar{v} = \operatorname{tr}(S)/m`$):
 
-$$
+```math
 \hat{\Sigma} = (1 - \hat{\alpha}_{\text{LW}}) S + \hat{\alpha}_{\text{LW}} F, \qquad \hat{\alpha}_{\text{LW}} = \operatorname{clip}\!\left(\frac{\hat{\pi} - \hat{\rho}}{\hat{\gamma} T},\; 0,\; 1\right) \tag{1}
-$$
+```
 
-ensuring $\hat{\Sigma} \succ 0$ even when sleeves are flat or collinear.
+ensuring $`\hat{\Sigma} \succ 0`$ even when sleeves are flat or collinear.
 
 ### 3.2 Equal Risk Contribution (ERC) System
 
-The risk budget weights $b = (b_1, \dots, b_m)^\top$ on the simplex ($b_i \ge 0$, $\sum_{i=1}^m b_i = 1$) satisfy the equal marginal risk-contribution equations:
+The risk budget weights $`b = (b_1, \dots, b_m)^\top`$ on the simplex ($`b_i \ge 0`$, $`\sum_{i=1}^m b_i = 1`$) satisfy the equal marginal risk-contribution equations:
 
-$$
+```math
 b_i (\hat{\Sigma} b)_i = \frac{1}{m}\, b^\top \hat{\Sigma} b, \qquad \forall\, i \in \{1, \dots, m\} \tag{2}
-$$
+```
 
-Equivalently, $b^\star$ solves the strictly convex log-barrier formulation (Spinu, 2013; Maillard, Roncalli & Teïletche, 2010):
+Equivalently, $`b^\star`$ solves the strictly convex log-barrier formulation (Spinu, 2013; Maillard, Roncalli & Teïletche, 2010):
 
-$$
+```math
 y^\star = \arg\min_{y \in \mathbb{R}_{>0}^m} \left\{ \frac{1}{2} y^\top \hat{\Sigma} y - \frac{1}{m} \sum_{i=1}^m \ln y_i \right\}, \qquad b^\star = \frac{y^\star}{\mathbf{1}^\top y^\star} \tag{3}
-$$
+```
 
 ### 3.3 Turnover-Penalized Portfolio Aggregation & Deadband Failure Mode
 
-Let $x_t = \sum_{i=1}^m b_{i,t}^\star s_{i,t}$ be the ERC-weighted aggregate BTC target and $u_t$ the current portfolio BTC weight. Applying the Round 2 quadratic turnover-penalty band:
+Let $`x_t = \sum_{i=1}^m b_{i,t}^\star s_{i,t}`$ be the ERC-weighted aggregate BTC target and $`u_t`$ the current portfolio BTC weight. Applying the Round 2 quadratic turnover-penalty band:
 
-$$
+```math
 w_t = \operatorname{clip}\!\left(u_t,\; x_t - \Delta_t,\; x_t + \Delta_t\right) \tag{4}
-$$
+```
 
-Because sleeve returns are zero whenever a parent is flat, the effective variance $\sigma_{\text{eff},t}^2$ of the already-sparse sleeve mixture was far smaller than spot BTC variance — inflating the inverse-variance deadband half-width $\Delta_t$ to **`95.7 pp`** ("double-variance deadband") and preventing almost all trades from firing.
+Because sleeve returns are zero whenever a parent is flat, the effective variance $`\sigma_{\text{eff},t}^2`$ of the already-sparse sleeve mixture was far smaller than spot BTC variance — inflating the inverse-variance deadband half-width $`\Delta_t`$ to **`95.7 pp`** ("double-variance deadband") and preventing almost all trades from firing.
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $m = 5$ | Number of Core BTC 4-hour parent strategies |
-| $S, F, \hat{\Sigma}$ | Sample covariance, shrinkage target, and Ledoit–Wolf shrunk covariance matrix |
-| $\hat{\alpha}_{\text{LW}} \in [0, 1]$ | Analytical Ledoit–Wolf optimal shrinkage intensity |
-| $b_i$ | ERC capital-budget weight assigned to parent sleeve $i$ |
-| $s_{i,t} \in [0, 1]$ | Raw spot BTC target weight requested by parent $i$ at bar $t$ |
-| $u_t, w_t$ | Current and post-decision aggregate spot BTC portfolio weight |
+| $`m = 5`$ | Number of Core BTC 4-hour parent strategies |
+| $`S, F, \hat{\Sigma}`$ | Sample covariance, shrinkage target, and Ledoit–Wolf shrunk covariance matrix |
+| $`\hat{\alpha}_{\text{LW}} \in [0, 1]`$ | Analytical Ledoit–Wolf optimal shrinkage intensity |
+| $`b_i`$ | ERC capital-budget weight assigned to parent sleeve $`i`$ |
+| $`s_{i,t} \in [0, 1]`$ | Raw spot BTC target weight requested by parent $`i`$ at bar $`t`$ |
+| $`u_t, w_t`$ | Current and post-decision aggregate spot BTC portfolio weight |
 
 ## 5. Governance & Research Firewall
 

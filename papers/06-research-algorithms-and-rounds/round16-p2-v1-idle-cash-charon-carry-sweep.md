@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round16-p2-v1-idle-cash-charon-carry-sweep.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p2-v1-idle-cash-charon-carry-sweep/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Ceres.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p2-v1-idle-cash-charon-carry-sweep/)
 
 # BCR-WP-178 · Ceres
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round16-p2-v1-idle-cash-charon-carry-sweep.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p2-v1-idle-cash-charon-carry-sweep/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Ceres.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p2-v1-idle-cash-charon-carry-sweep/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -29,32 +29,32 @@ Volatility-targeted crypto trend strategies such as Round 15 `V1` spend over hal
 ## 2. Algorithm Specification
 
 - **Per-Asset Asymmetric Positive-APR Selection (`_compute_per_asset_carry_returns`):** Runs independent `CharonCarryConfig` (`min_entry_funding_apr = 0.07`, `max_carry_weight = 0.85`, `hawkes_brake_threshold = 1.65`) on `BTC/USD`, `ETH/USD`, and `SOL/USD` using sealed real 2024 HL 1h funding (`366` real BTC days, `holdout_rows_parsed == 0`) + pre-2024 causal parametric baseline. On day `t`, allocates strictly to coins whose trailing 3-day APR (`[t-3, t-1]`) is `>= 7.0%`, weighted proportionally to APR (`1,808` positive carry days).
-- **Strictly Causal Idle-Cash Sweep (`_compute_idle_cash_sweep_overlay`):** Sets $w_t^{\text{sweep}} = \min(0.75, \max(0, 1 - E_{t-1}^{\text{spot}} - 0.15))$ with a `5%` deadband ($|w_t^{\text{sweep}} - w_{t-1}^{\text{sweep}}| < 0.05 \implies$ hold), charges exact perp turnover cost $|\Delta w_t^{\text{sweep}}| \cdot \max(1.5, c_{\text{bps}})/10^4$, and adds `+29.36%` cumulative carry overlay (`mean_idle_sweep_weight = 0.5656` at `4 bp`).
+- **Strictly Causal Idle-Cash Sweep (`_compute_idle_cash_sweep_overlay`):** Sets $`w_t^{\text{sweep}} = \min(0.75, \max(0, 1 - E_{t-1}^{\text{spot}} - 0.15))`$ with a `5%` deadband ($`\vert w_t^{\text{sweep}} - w_{t-1}^{\text{sweep}}\vert \lt 0.05 \implies`$ hold), charges exact perp turnover cost $`\vert \Delta w_t^{\text{sweep}}\vert \cdot \max(1.5, c_{\text{bps}})/10^4`$, and adds `+29.36%` cumulative carry overlay (`mean_idle_sweep_weight = 0.5656` at `4 bp`).
 - **Fee-Regime Sensitivity & Pod 2 Role:** Dominant at institutional fees (`+22.01% CER_5` 7-sched `hl_spot_4bp`, `p = 0.0005` vs `R15 V1`; `DSR_T1 = 0.9919`), while transparently degrading at `kraken_80bp` (`-10.22% CER_5`, `-32.30%` carry sleeve under 160 bp round-trip) — confirming why Hyperliquid / VIP fees unlock carry sweep. Anchors Pod 2 (`31.25%` mean weight) of `P8 HYDRA-META V3`.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Per-Asset Positive-APR Carry Selection & Lagged Idle-Cash Sweep
 
-$$
+```math
 \mathcal{A}_t^+ = \left\{ a \in \{\text{BTC}, \text{ETH}, \text{SOL}\} \;:\; \overline{\text{APR}}_{a,[t-3,t-1]} \ge 0.07 \;\land\; w_{a,t}^{\text{Charon}} > 10^{-4} \right\} \tag{1}
-$$
+```
 
-$$
+```math
 r_t^{\text{asym}} = \sum_{a \in \mathcal{A}_t^+} \frac{\overline{\text{APR}}_{a,[t-3,t-1]}}{\sum_{b \in \mathcal{A}_t^+} \overline{\text{APR}}_{b,[t-3,t-1]}} \, r_{a,t}^{\text{Charon}}, \qquad w_t^{\text{sweep}} = \min\!\left(0.75,\; \max(0,\; 1 - E_{t-1}^{\text{spot}} - 0.15)\right) \tag{2}
-$$
+```
 
-$$
+```math
 r_t^{\text{overlay}} = w_t^{\text{sweep}} r_t^{\text{asym}} - \left|w_t^{\text{sweep}} - w_{t-1}^{\text{sweep}}\right| \frac{\max(1.5, c_{\text{bps}})}{10{,}000} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $E_{t-1}^{\text{spot}}$ | Strictly lagged day `t-1` completed spot exposure ensuring `G4` prefix-invariance `delta == 0.0` |
-| $w_t^{\text{sweep}} \in [0, 0.75]$ | Swept idle-cash fraction (`15%` hot buffer, `5%` turnover deadband; mean `0.5656` at `hl_spot_4bp`) |
-| $\mathcal{A}_t^+, r_t^{\text{asym}}$ | Active positive-funding asset subset (`>= 7.0%` trailing 3d APR) and APR-weighted delta-neutral carry return |
+| $`E_{t-1}^{\text{spot}}`$ | Strictly lagged day `t-1` completed spot exposure ensuring `G4` prefix-invariance `delta == 0.0` |
+| $`w_t^{\text{sweep}} \in [0, 0.75]`$ | Swept idle-cash fraction (`15%` hot buffer, `5%` turnover deadband; mean `0.5656` at `hl_spot_4bp`) |
+| $`\mathcal{A}_t^+, r_t^{\text{asym}}`$ | Active positive-funding asset subset (`>= 7.0%` trailing 3d APR) and APR-weighted delta-neutral carry return |
 
 ## 5. Governance & Research Firewall
 
@@ -70,7 +70,7 @@ $$
 2. **Ackerer, D., Hugonnier, J., & Jermann, U. (2024).** *Perpetual Futures Pricing.*
 3. **Bacry, E., Mastromatteo, I., & Muzy, J.-F. (2015).** *Hawkes Processes in Finance.* Market Microstructure and Liquidity (DOI: `10.1142/s2382626615500057`)
 4. **Muhle-Karbe, J., Reppen, M., & Soner, H. M. (2017).** *A Primer on Portfolio Choice with Small Transaction Costs.* Annu. Rev. Financ. Econ. (DOI: `10.1146/annurev-financial-110716-032534`)
-5. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII
+5. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII
 6. **Bailey, D. H., & López de Prado, M. (2014).** *The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality.* (DOI: `10.3905/jpm.2014.40.5.094`)
 7. **Romano, J. P., & Wolf, M. (2005).** *Stepwise Multiple Testing as Formalized Data Snooping.* (DOI: `10.1111/j.1468-0262.2005.00615.x`)
 8. **Politis, D. N., & White, H. (2004).** *Automatic Block-Length Selection for the Dependent Bootstrap.* (DOI: `10.1081/ETC-120028836`)

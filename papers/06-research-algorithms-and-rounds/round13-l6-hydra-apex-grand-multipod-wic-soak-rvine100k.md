@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l6-hydra-apex-grand-multipod-wic-soak-rvine100k.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l6-hydra-apex-grand-multipod-wic-soak-rvine100k/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Sarpedon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l6-hydra-apex-grand-multipod-wic-soak-rvine100k/)
 
 # BCR-WP-166 · Sarpedon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l6-hydra-apex-grand-multipod-wic-soak-rvine100k.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l6-hydra-apex-grand-multipod-wic-soak-rvine100k/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Sarpedon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l6-hydra-apex-grand-multipod-wic-soak-rvine100k/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,22 +37,22 @@
 
 ### 3.1 Asymmetric `R-Vine` Clayton Conditional Inverse & `Shiryaev–Roberts` / `V7` Meta-Guards
 
-$$
+```math
 h^{-1}(v \mid u; \theta) = \left( u^{-\theta}\left(v^{-\theta/(\theta+1)} - 1\right) + 1 \right)^{-1/\theta} \tag{1}
-$$
+```
 
-$$
+```math
 R_t = (1 + R_{t-1}) \cdot \Lambda_t, \qquad \tau_{\text{SR}} = \inf\{t \ge 1 : R_t \ge A_{\text{SR}} = 40.0\}, \qquad E_t = \prod_{u=1}^t \left(1 + \lambda_u (r_u - \mu_0)\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $h^{-1}(v \mid u; \theta)$ | Exact Clayton conditional inverse sampling `BTC -> ETH` (`theta=2.6`), `BTC -> MAJ_ALT` (`3.0`), `MAJ_ALT -> SMALL_ALT` (`3.4`) |
-| $R_t, A_{\text{SR}}$ | `Shiryaev–Roberts` sequential alpha-decay statistic and frozen threshold (`40.0`) |
-| $E_t$ | `V7` anytime-valid sequential E-Value wealth martingale (`final E = 1.97982`) |
-| $\alpha_{\text{OOD}}$ | `Xu–Xie` regime-conditional conformal out-of-distribution abstention level (`0.08`; `26/313` abstentions) |
+| $`h^{-1}(v \mid u; \theta)`$ | Exact Clayton conditional inverse sampling `BTC -> ETH` (`theta=2.6`), `BTC -> MAJ_ALT` (`3.0`), `MAJ_ALT -> SMALL_ALT` (`3.4`) |
+| $`R_t, A_{\text{SR}}`$ | `Shiryaev–Roberts` sequential alpha-decay statistic and frozen threshold (`40.0`) |
+| $`E_t`$ | `V7` anytime-valid sequential E-Value wealth martingale (`final E = 1.97982`) |
+| $`\alpha_{\text{OOD}}`$ | `Xu–Xie` regime-conditional conformal out-of-distribution abstention level (`0.08`; `26/313` abstentions) |
 
 ## 5. Governance & Research Firewall
 

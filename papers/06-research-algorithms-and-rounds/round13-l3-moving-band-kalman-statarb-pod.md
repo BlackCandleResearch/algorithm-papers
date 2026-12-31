@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l3-moving-band-kalman-statarb-pod.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l3-moving-band-kalman-statarb-pod/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Patroclus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l3-moving-band-kalman-statarb-pod/)
 
 # BCR-WP-163 · Patroclus
 
@@ -16,42 +16,42 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l3-moving-band-kalman-statarb-pod.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l3-moving-band-kalman-statarb-pod/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Patroclus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l3-moving-band-kalman-statarb-pod/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Directional trend followers suffer during prolonged sideways chop, motivating zero-beta relative-value pairs pods. **Round 13 Family L3 (Patroclus)** implements a strictly causal online Kalman filter tracking dynamic log-price cointegration hedge ratios $\theta_t = [\alpha_t, \beta_t]^\top$ paired with a Boyd-inspired convex-concave moving-band controller (no-trade deadband, concave entry ramp, and cointegration-break stop) billed honestly for BOTH legs' Hyperliquid Perp fees, L2 markout, and funding.
+Directional trend followers suffer during prolonged sideways chop, motivating zero-beta relative-value pairs pods. **Round 13 Family L3 (Patroclus)** implements a strictly causal online Kalman filter tracking dynamic log-price cointegration hedge ratios $`\theta_t = [\alpha_t, \beta_t]^\top`$ paired with a Boyd-inspired convex-concave moving-band controller (no-trade deadband, concave entry ramp, and cointegration-break stop) billed honestly for BOTH legs' Hyperliquid Perp fees, L2 markout, and funding.
 
 > *At Hyperliquid's `1.5/4.5 bp` Perp fee tier, can causal Kalman dynamic-beta moving-band pairs generate net positive orthogonal alpha after honest two-leg friction and cointegration-break stops?*
 
 ## 2. Algorithm Specification
 
 - **Frozen New Parameters (`3 <= 3`):** `z_entry = 1.65`, `z_exit = 0.35`, `z_stop = 3.80`.
-- **Strict 1-Step-Ahead Causality:** Computes prediction $\hat{y}_{t|t-1} = H_t \hat{\theta}_{t|t-1}$, innovation $e_t = y_t - \hat{y}_{t|t-1}$, and standardized spread $z_t = e_t / \sqrt{S_t}$ strictly BEFORE applying the Kalman gain update $K_t$.
-- **Moving-Band Control & Dollar Neutrality:** Holds zero trade inside deadband $|z_t| < 0.35$, ramps concavely across $[1.65, 3.80]$, flattens immediately on cointegration breaks $|z_t| > 3.80$ (`28` stops), and enforces `max_abs_net_weight == 0.0`.
+- **Strict 1-Step-Ahead Causality:** Computes prediction $`\hat{y}_{t\vert t-1} = H_t \hat{\theta}_{t\vert t-1}`$, innovation $`e_t = y_t - \hat{y}_{t\vert t-1}`$, and standardized spread $`z_t = e_t / \sqrt{S_t}`$ strictly BEFORE applying the Kalman gain update $`K_t`$.
+- **Moving-Band Control & Dollar Neutrality:** Holds zero trade inside deadband $`\vert z_t\vert \lt 0.35`$, ramps concavely across $`[1.65, 3.80]`$, flattens immediately on cointegration breaks $`\vert z_t\vert \gt 3.80`$ (`28` stops), and enforces `max_abs_net_weight == 0.0`.
 - **Unpruned Matrix Coverage (`85` cells):** `83 VERIFIED` (`78` pre-2025 + `5` retro) + `2 BLOCKED` (`0` failed, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Causal Online Kalman Dynamic Hedge Ratio & Moving-Band Target Position
 
-$$
+```math
 y_t = \ln P_{Y,t}, \quad H_t = [1, \ln P_{X,t}], \quad e_t = y_t - H_t \hat{\theta}_{t \mid t-1}, \quad S_t = H_t P_{t \mid t-1} H_t^\top + R, \quad z_t = \frac{e_t}{\sqrt{S_t}} \tag{1}
-$$
+```
 
-$$
+```math
 q^{\text{target}}(z_t) = \begin{cases} 0 & \text{if } \lvert z_t \rvert < z_{\text{exit}} \;\lor\; \lvert z_t \rvert > z_{\text{stop}} \\ -\operatorname{sgn}(z_t) \cdot \sqrt{\frac{\lvert z_t \rvert - z_{\text{entry}}}{z_{\text{stop}} - z_{\text{entry}}}} & \text{if } z_{\text{entry}} \le \lvert z_t \rvert \le z_{\text{stop}} \end{cases} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\hat{\theta}_{t \mid t-1} = [\hat{\alpha}_t, \hat{\beta}_t]^\top$ | Strictly causal prior Kalman state estimate of intercept and dynamic hedge ratio |
-| $z_t, S_t$ | Standardized 1-step-ahead innovation z-score and innovation variance |
-| $z_{\text{exit}}, z_{\text{entry}}, z_{\text{stop}}$ | Frozen moving-band deadband (`0.35`), entry (`1.65`), and cointegration-break stop (`3.80`) |
+| $`\hat{\theta}_{t \mid t-1} = [\hat{\alpha}_t, \hat{\beta}_t]^\top`$ | Strictly causal prior Kalman state estimate of intercept and dynamic hedge ratio |
+| $`z_t, S_t`$ | Standardized 1-step-ahead innovation z-score and innovation variance |
+| $`z_{\text{exit}}, z_{\text{entry}}, z_{\text{stop}}`$ | Frozen moving-band deadband (`0.35`), entry (`1.65`), and cointegration-break stop (`3.80`) |
 
 ## 5. Governance & Research Firewall
 

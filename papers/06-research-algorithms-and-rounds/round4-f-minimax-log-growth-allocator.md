@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round4-f-minimax-log-growth-allocator.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round4-f-minimax-log-growth-allocator/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Deimos.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round4-f-minimax-log-growth-allocator/)
 
 # BCR-WP-109 · Deimos
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round4-f-minimax-log-growth-allocator.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round4-f-minimax-log-growth-allocator/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Deimos.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round4-f-minimax-log-growth-allocator/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -34,15 +34,15 @@ To guard against overfitting sleeve weights to a single bull quarter, Family F f
 ## 2. Algorithm Specification
 
 - **Two Decoupled Cost-Embedded Reference Sleeves:**
-- Compute net weekly returns $\{r_{\text{fast},\tau}^{\text{net}}, r_{\text{slow},\tau}^{\text{net}}\}_{\tau=0}^{51}$ over the trailing 52 weeks with execution friction already embedded (preventing double-charging of internal sleeve turnover).
+- Compute net weekly returns $`\{r_{\text{fast},\tau}^{\text{net}}, r_{\text{slow},\tau}^{\text{net}}\}_{\tau=0}^{51}`$ over the trailing 52 weeks with execution friction already embedded (preventing double-charging of internal sleeve turnover).
 - **Conservative 50% Positive Drift Shrinkage:**
-- For each sleeve $s \in \{\text{fast}, \text{slow}\}$, shrink positive trailing 52-week mean returns downward by 50% before forming the 4 quarterly blocks.
+- For each sleeve $`s \in \{\text{fast}, \text{slow}\}`$, shrink positive trailing 52-week mean returns downward by 50% before forming the 4 quarterly blocks.
 - **Minimax 4×13-Week Log-Growth Objective:**
-- Evaluate candidate simplex allocations $c = (w_{\text{fast}}, w_{\text{slow}}, w_{\text{cash}}) \in \Delta_3$ over a frozen discrete simplex grid.
-- Score each candidate by the **worst (minimum)** of the four 13-week quarterly mean log-growth rates minus the incremental rebalance cost from current weight $u_t$.
+- Evaluate candidate simplex allocations $`c = (w_{\text{fast}}, w_{\text{slow}}, w_{\text{cash}}) \in \Delta_3`$ over a frozen discrete simplex grid.
+- Score each candidate by the **worst (minimum)** of the four 13-week quarterly mean log-growth rates minus the incremental rebalance cost from current weight $`u_t`$.
 - **Exact Shared Spot Ledger & Zero-Residual Attribution Bridge:**
 - Virtual sleeve inventories `qty_fast + qty_slow == physical_qty` (`Decimal` exact), isolating P150's fill-anchored `2 × ATR14` 1m protective stop exclusively to `qty_fast`.
-- Exact telescoping attribution bridge from segregated `50/50` (`F_C1`) $\to$ netted `50/50` (`F_C2`) $\to$ intermediate control (`F_C3`) $\to$ `F_P1`.
+- Exact telescoping attribution bridge from segregated `50/50` (`F_C1`) $`\to`$ netted `50/50` (`F_C2`) $`\to`$ intermediate control (`F_C3`) $`\to`$ `F_P1`.
 - **Comparators & Controls:**
 - `F_C1`: Segregated `50/50` (`standardized notional` fast + `standardized notional` slow).
 - `F_C2`: Static shared-cash netted `50/50` (`standardized notional`).
@@ -54,45 +54,45 @@ To guard against overfitting sleeve weights to a single bull quarter, Family F f
 
 ### 3.1 Slow Reference Sleeve (`tangent`) Target Weight
 
-With trailing 13-week sum of causally 26-week-standardized clipped weekly returns $S_t$ and $a = \exp(-13 \cdot 0.35^2 / 2)$:
+With trailing 13-week sum of causally 26-week-standardized clipped weekly returns $`S_t`$ and $`a = \exp(-13 \cdot 0.35^2 / 2)`$:
 
-$$
+```math
 w_{\text{slow}}^{\text{rec}}(t) = \operatorname{clip}\!\left(\frac{0.4 + 0.9 a + 0.245 a S_t}{1 + 2a},\; 0.10,\; 0.80\right) \tag{1}
-$$
+```
 
 ### 3.2 50% Positive Drift Shrinkage
 
-For each sleeve $s \in \{\text{fast}, \text{slow}\}$ and trailing week $\tau \in \{0, \dots, 51\}$:
+For each sleeve $`s \in \{\text{fast}, \text{slow}\}`$ and trailing week $`\tau \in \{0, \dots, 51\}`$:
 
-$$
+```math
 \tilde{r}_{s,\tau}^{\text{net}} = \max\!\left(-0.95,\; r_{s,\tau}^{\text{net}} - 0.50\,\max\!\left(0,\; \bar{r}_{s,52\text{w}}^{\text{net}}\right)\right) \tag{2}
-$$
+```
 
 ### 3.3 Minimax Worst-Quarter Log-Growth Objective
 
-Partition the 52 trailing weeks into 4 non-overlapping 13-week quarters $b \in \{0, 1, 2, 3\}$. For candidate allocation $w = (w_{\text{fast}}, w_{\text{slow}}, w_{\text{cash}}) \in \Delta_3$ and current allocation $u$:
+Partition the 52 trailing weeks into 4 non-overlapping 13-week quarters $`b \in \{0, 1, 2, 3\}`$. For candidate allocation $`w = (w_{\text{fast}}, w_{\text{slow}}, w_{\text{cash}}) \in \Delta_3`$ and current allocation $`u`$:
 
-$$
+```math
 \mathcal{J}(w) = \min_{b \in \{0, 1, 2, 3\}} \left(\frac{1}{13}\sum_{\tau = 13b}^{13b + 12} \ln\!\left(1 + w_{\text{fast}} \tilde{r}_{\text{fast},\tau}^{\text{net}} + w_{\text{slow}} \tilde{r}_{\text{slow},\tau}^{\text{net}}\right)\right) - \operatorname{cost}(w, u) \tag{3}
-$$
+```
 
-$$
+```math
 w^\star = \arg\max_{w \in \Delta_3^{\text{grid}}} \mathcal{J}(w) \tag{4}
-$$
+```
 
 ### 3.4 Structural Cash-Lock Pathology
 
-Notice why $\max_w \min_b$ collapses to `100%` cash in crypto: **cash ($w_{\text{fast}} = w_{\text{slow}} = 0$) guarantees $\mathcal{J}(\text{cash}) = 0$ across every quarter $b$.** Whenever *any single one* of the trailing 4 quarters had a negative return for both sleeves (especially after subtracting 50% of positive mean drift), **every risky allocation satisfies $\min_b g_b(w) < 0 = \mathcal{J}(\text{cash})$**, mathematically forcing $w^\star = (0, 0, 1)$ (`100%` cash).
+Notice why $`\max_w \min_b`$ collapses to `100%` cash in crypto: **cash ($`w_{\text{fast}} = w_{\text{slow}} = 0`$) guarantees $`\mathcal{J}(\text{cash}) = 0`$ across every quarter $`b`$.** Whenever *any single one* of the trailing 4 quarters had a negative return for both sleeves (especially after subtracting 50% of positive mean drift), **every risky allocation satisfies $`\min_b g_b(w) \lt 0 = \mathcal{J}(\text{cash})`$**, mathematically forcing $`w^\star = (0, 0, 1)`$ (`100%` cash).
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $r_{s,\tau}^{\text{net}}$ | Cost-embedded weekly net return of sleeve $s \in \{\text{fast}, \text{slow}\}$ |
-| $\tilde{r}_{s,\tau}^{\text{net}}$ | Drift-shrunk weekly sleeve return (50% haircut on positive 52w mean) |
-| $b \in \{0, 1, 2, 3\}$ | Index of the four 13-week quarterly blocks inside the trailing 52-week window |
-| $\operatorname{cost}(w, u)$ | Linear one-way turnover cost amortized over the planning horizon |
-| $\Delta_3$ | 3-simplex of non-negative weights summing to 1 over `(fast, slow, cash)` |
+| $`r_{s,\tau}^{\text{net}}`$ | Cost-embedded weekly net return of sleeve $`s \in \{\text{fast}, \text{slow}\}`$ |
+| $`\tilde{r}_{s,\tau}^{\text{net}}`$ | Drift-shrunk weekly sleeve return (50% haircut on positive 52w mean) |
+| $`b \in \{0, 1, 2, 3\}`$ | Index of the four 13-week quarterly blocks inside the trailing 52-week window |
+| $`\operatorname{cost}(w, u)`$ | Linear one-way turnover cost amortized over the planning horizon |
+| $`\Delta_3`$ | 3-simplex of non-negative weights summing to 1 over `(fast, slow, cash)` |
 
 ## 5. Governance & Research Firewall
 

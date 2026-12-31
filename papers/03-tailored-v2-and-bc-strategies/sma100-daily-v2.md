@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/sma100-daily-v2.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/sma100-daily-v2/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Hector.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/sma100-daily-v2/)
 
 # BCR-WP-038 · Hector
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/sma100-daily-v2.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/sma100-daily-v2/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Hector.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/sma100-daily-v2/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,45 +26,45 @@ SMA100 V2 is a daily BTC/USD macro trend-overlay strategy with `±2%` hysteresis
 
 ## 2. Algorithm Specification
 
-- **Entry Rule:** Target full exposure $w^* = 1.00$ when $C_t > 1.02 \cdot \text{SMA}_{100,t}$ (subject to `±5%` minimum no-trade deadband, `C2c` recovery above `1.02×SMA100`, and the `D_LOT_05` `T+1` rising-close refill guard after any partial stop-out). Routed maker-first.
-- **Ordinary Exit Rule (`sma100_50pct_defensive_trim_0p98_and_0pct_deep_bear_0p90`):** Two-stage ordinary SELL (`sma100_50pct_defensive_trim_0p98_and_0pct_deep_bear_0p90`): (1) **Stage-1 `50%` Partial Defensive Trim** ($w^* = 0.50$) when $C_t < 0.98 \cdot \text{SMA}_{100,t}$; (2) **Stage-2 `0%` Deep-Bear Full Exit** ($w^* = 0.00$, `M100` dust sweep) when $C_t < 0.90 \cdot \text{SMA}_{100,t}$ AND $\text{SMA}_{100,t} < \text{SMA}_{100,t-5}$.
-- **Protective Stop (`immutable_per_lot_p_lot_3atr14_1d_or_12pct_floor_1m_and_bid`):** Independent immutable per-lot protective stop (`P_lot`) $P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(\max(P_{\text{fill},j} - 3.0\cdot\text{ATR}_{14,1\text{d}},\; 0.88\,P_{\text{fill},j})\bigr)$ on `1m` lows and fresh live bid (`0ms` market), never ratcheting older core lots (`forbid_c3_shared_stop_ratchet = True`), paired with `D_LOT_05` `T+1` rising-close refill guard.
+- **Entry Rule:** Target full exposure $`w^* = 1.00`$ when $`C_t \gt 1.02 \cdot \text{SMA}_{100,t}`$ (subject to `±5%` minimum no-trade deadband, `C2c` recovery above `1.02×SMA100`, and the `D_LOT_05` `T+1` rising-close refill guard after any partial stop-out). Routed maker-first.
+- **Ordinary Exit Rule (`sma100_50pct_defensive_trim_0p98_and_0pct_deep_bear_0p90`):** Two-stage ordinary SELL (`sma100_50pct_defensive_trim_0p98_and_0pct_deep_bear_0p90`): (1) **Stage-1 `50%` Partial Defensive Trim** ($`w^* = 0.50`$) when $`C_t \lt 0.98 \cdot \text{SMA}_{100,t}`$; (2) **Stage-2 `0%` Deep-Bear Full Exit** ($`w^* = 0.00`$, `M100` dust sweep) when $`C_t \lt 0.90 \cdot \text{SMA}_{100,t}`$ AND $`\text{SMA}_{100,t} \lt \text{SMA}_{100,t-5}`$.
+- **Protective Stop (`immutable_per_lot_p_lot_3atr14_1d_or_12pct_floor_1m_and_bid`):** Independent immutable per-lot protective stop (`P_lot`) $`P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(\max(P_{\text{fill},j} - 3.0\cdot\text{ATR}_{14,1\text{d}},\; 0.88\,P_{\text{fill},j})\bigr)`$ on `1m` lows and fresh live bid (`0ms` market), never ratcheting older core lots (`forbid_c3_shared_stop_ratchet = True`), paired with `D_LOT_05` `T+1` rising-close refill guard.
 - **Post-Sale `C2c` Re-Entry Reset:** `c2c_above_1p02_sma100_plus_d_lot_05_t_plus_1_rising_close_refill` (protective exits remain independent and never blocked by entry gates).
 - **`M100` Dust Sweep & Lot Accounting:** `per_lot_independent_stops = True`, `prefer_1m_stops = True`, `can_emit_full_exit = True`, `uses_microstructure_router = True`. Sub-minimum residuals are swept cleanly via `M100` dust sweep.
 - **Explicitly Banned / Falsified Exits:** `c3_shared_stop_ratchet`, `2atr_1d_trailing_ratchet`, `2atr_1d_tight_binary_stop`, `binary_100pct_dump_at_0p98_sma100`, `drawdown_pressure_exit`
 
 ## 3. Mathematical Formulation
 
-Let $\text{SMA}_{100,t} = \frac{1}{100}\sum_{j=0}^{99} C_{t-j}$ and $x_t = C_t / \text{SMA}_{100,t}$ on completed daily closes (`Timing Contract v2.3`).
+Let $`\text{SMA}_{100,t} = \frac{1}{100}\sum_{j=0}^{99} C_{t-j}`$ and $`x_t = C_t / \text{SMA}_{100,t}`$ on completed daily closes (`Timing Contract v2.3`).
 
-**Two-Stage Hysteresis Target Weight $w^*_t$:**
+**Two-Stage Hysteresis Target Weight $`w^*_t`$:**
 
-$$
+```math
 w^*_t = \begin{cases} 0.00 & \text{if } x_t < 0.90 \land \text{SMA}_{100,t} < \text{SMA}_{100,t-5} \quad (\text{Stage-2 Deep-Bear Exit}) \\ 0.50 & \text{else if } x_t < 0.98 \quad (\text{Stage-1 Defensive Trim}) \\ 1.00 & \text{else if } x_t > 1.02 \quad (\text{Bull Restore / Entry}) \\ w_{t-1} & \text{otherwise (hysteresis band } [0.98, 1.02]\text{)} \end{cases} \tag{1}
-$$
+```
 
 **No-Trade Deadband, Per-Lot Stop (`P_lot`) & `D_LOT_05` Refill Guard:**
 
-$$
+```math
 \text{Trade only if } |w^*_t - u_t| \ge 0.05 \text{ (or } w^*_t \in \{0, 1\}\text{)} \tag{2}
-$$
+```
 
-$$
+```math
 P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\bigl(\max(P_{\text{fill},j} - 3.0\,\text{ATR}_{14,1\text{d}},\; 0.88\,P_{\text{fill},j})\bigr) \tag{3}
-$$
+```
 
-$$
+```math
 \text{RefillPermitted}_t = \mathbf{1}\{\text{no partial stop on } t\} \land \mathbf{1}\{C_t > C_{t-1}\} \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $x_t$ | Price-to-SMA100 ratio $C_t / \text{SMA}_{100,t}$ |
-| $w^*_t, u_t$ | Target BTC portfolio fraction and current held BTC fraction |
-| $P_{\text{stop},j}$ | Lot-specific immutable protective stop (never ratcheted across lots) |
-| $\text{RefillPermitted}_t$ | `D_LOT_05` `T+1` rising-close guard preventing same-day post-partial-stop double-stops |
+| $`x_t`$ | Price-to-SMA100 ratio $`C_t / \text{SMA}_{100,t}`$ |
+| $`w^*_t, u_t`$ | Target BTC portfolio fraction and current held BTC fraction |
+| $`P_{\text{stop},j}`$ | Lot-specific immutable protective stop (never ratcheted across lots) |
+| $`\text{RefillPermitted}_t`$ | `D_LOT_05` `T+1` rising-close guard preventing same-day post-partial-stop double-stops |
 
 ## 5. Governance & Research Firewall
 

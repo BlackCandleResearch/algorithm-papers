@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/risk-and-runtime-guards.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/risk-and-runtime-guards/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Aegis.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/risk-and-runtime-guards/)
 
 # BCR-WP-020 · Aegis
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/risk-and-runtime-guards.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/risk-and-runtime-guards/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Aegis.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/risk-and-runtime-guards/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -45,39 +45,39 @@ Black Candle enforces a **defense-in-depth, fail-closed safety architecture** se
 
 ## 3. Mathematical Formulation
 
-Each guard implements a deterministic Boolean safety predicate $\mathcal{G} \in \{0, 1\}$ with fail-closed semantics ($\mathcal{G} = 0 \implies \text{ABORT}$):
+Each guard implements a deterministic Boolean safety predicate $`\mathcal{G} \in \{0, 1\}`$ with fail-closed semantics ($`\mathcal{G} = 0 \implies \text{ABORT}`$):
 
 **1. Strategy Exit-Policy Completeness Predicate:**
 
-$$
+```math
 \mathcal{G}_{\text{exit}}(s, \text{sym}) = \mathbf{1}_{\text{control}}(s) \;\vee\; \Bigl(\bigl(0 < d_{\min} \le d_{\text{cat}} < 1\bigr) \wedge \neg(E_{50} \wedge (T_{\text{chand}} \vee T_{\text{shock}})) \wedge \neg(F_{\text{trend}} \wedge T_{\text{tp}}) \wedge \neg(\neg\text{BTC}(\text{sym}) \wedge T_{\text{shock}})\Bigr) \tag{1}
-$$
+```
 
 **2. Paper-Only & Holdout Invariant:**
 
-$$
+```math
 \mathcal{G}_{\text{safe}} = \bigl(\text{LIVE\_ENABLED} = 0\bigr) \;\wedge\; \bigl(\text{RELEASE\_APPROVED} = 0\bigr) \;\wedge\; \bigl(t_{\text{discovery}} < \text{2025-01-01T00:00:00Z}\bigr) \tag{2}
-$$
+```
 
 **3. Independent Observer Causal Receipt Condition:**
 
-$$
+```math
 \text{receipt\_valid}(r, \ell, t_{\text{exec}}) \;\iff\; \bigl(t_{\text{open}}(\ell) < t_{\text{obs}}(r) < t_{\text{exec}}\bigr) \;\wedge\; \bigl(b(r) \le S(\ell)\bigr) \;\wedge\; \bigl(t_{\text{now}} - t_{\text{hb}} \le 30\text{ s}\bigr) \tag{3}
-$$
+```
 
 **4. Exact Runtime Identity Predicate:**
 
-$$
+```math
 \mathcal{G}_{\text{rt}} = \bigl(\text{ver} = \text{3.15.2}\bigr) \;\wedge\; \bigl(\text{SOABI} \in \texttt{cpython-315t*}\bigr) \;\wedge\; \bigl(\text{Py\_GIL\_DISABLED} = 1\bigr) \;\wedge\; \bigl(\text{GIL\_enabled} = 0\bigr) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $d_{\min}, d_{\text{cat}}$ | Minimum and catastrophic protective stop distances |
-| $E_{50}, T_{\text{chand}}, T_{\text{shock}}, T_{\text{tp}}$ | External 50% trim, Chandelier, BTC shock, and scale-out TP flags |
-| $t_{\text{open}}(\ell), b(r), S(\ell)$ | Lot open time, observed bid, lot stop price |
+| $`d_{\min}, d_{\text{cat}}`$ | Minimum and catastrophic protective stop distances |
+| $`E_{50}, T_{\text{chand}}, T_{\text{shock}}, T_{\text{tp}}`$ | External 50% trim, Chandelier, BTC shock, and scale-out TP flags |
+| $`t_{\text{open}}(\ell), b(r), S(\ell)`$ | Lot open time, observed bid, lot stop price |
 
 ## 5. Governance & Research Firewall
 

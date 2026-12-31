@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round9-z1-apex-core-nco-l2wdro-wklin-vm1-maker-sprt.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z1-apex-core-nco-l2wdro-wklin-vm1-maker-sprt/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Idomeneus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z1-apex-core-nco-l2wdro-wklin-vm1-maker-sprt/)
 
 # BCR-WP-135 · Idomeneus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round9-z1-apex-core-nco-l2wdro-wklin-vm1-maker-sprt.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z1-apex-core-nco-l2wdro-wklin-vm1-maker-sprt/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Idomeneus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z1-apex-core-nco-l2wdro-wklin-vm1-maker-sprt/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -38,42 +38,42 @@ Round 8 isolated three uncombined Track A breakthroughs on `trial-01/` (`BTC+ETH
 - Fast breakout sleeves: Canonical `4h` `P150` (`0.20 / RV60` quantized to `1 bp`, `2.0 * ATR14` `1m` protective stop).
 - Slow trend sleeves: Causal `365d` `20:00 UTC` `Weekly Linear` tangent weights (`5 pp` rebalance deadband).
 - **Zero-Mean (`mu_hat == 0`) `126d` `50/50` `NCO + l2-WDRO` Meta-Allocator (`core_r9/`):**
-- Equal blend of Semicorrelation NCO (`0.50 * Cov_LW + 0.50 * Cov_downside`) and Mohajerin Esfahani–Kuhn Euclidean `l2`-WDRO `CVaR_0.95` SOCP ($\varepsilon_W = 0.00075$, $[0.10, 0.55]^4$, exact-Hessian capped-simplex solver with max KKT residual `7.18e-11 < 1e-10`), reflected through a `5 pp` Skorokhod $L_1$ simplex deadband (`w_{base,t}`).
+- Equal blend of Semicorrelation NCO (`0.50 * Cov_LW + 0.50 * Cov_downside`) and Mohajerin Esfahani–Kuhn Euclidean `l2`-WDRO `CVaR_0.95` SOCP ($`\varepsilon_W = 0.00075`$, $`[0.10, 0.55]^4`$, exact-Hessian capped-simplex solver with max KKT residual `7.18e-11 < 1e-10`), reflected through a `5 pp` Skorokhod $`L_1`$ simplex deadband (`w_{base,t}`).
 - Pre-registered secondaries: `Z1_S1` (`100%` NCO, no `V_M1` = formalized `Y1_A5`), `Z1_S2` (`100%` `l2`-WDRO + `V_M1`), `Z1_S3` (`Min-CVaR_0.95` + `V_M1`), and `Z1_S4` (`50/50 NCO + l2-WDRO`, no `V_M1`).
 - **Zero-Decay Non-Capping `V_M1` Tail Sizer & `ER_20d` Chop-Damped Vol-SPRT:**
-- Asset-level causal expanding `5m` `HAR-CJ + Student-t GAS(1,1) + Q_0.90` tail volatility $\hat{\sigma}_{V_{M1},a,t}$ drives non-capping $[0.25, 1.00]$ tail scaling (`1.00x` in normal/bull trends), composed zero-decay with portfolio `ER_20d` Chop-Damped Vol-SPRT.
+- Asset-level causal expanding `5m` `HAR-CJ + Student-t GAS(1,1) + Q_0.90` tail volatility $`\hat{\sigma}_{V_{M1},a,t}`$ drives non-capping $`[0.25, 1.00]`$ tail scaling (`1.00x` in normal/bull trends), composed zero-decay with portfolio `ER_20d` Chop-Damped Vol-SPRT.
 - **L2-Calibrated Offset-Only Adaptive CJ Maker:** Routes net `(BTC, ETH)` orders on one `standardized notional` pure-`Decimal` ledger with `[1, 40] bp` causal offset (`ofi_1m_gain_ratio = 0.50`, `15m` breakout / `60m` scheduled horizons, `eps_queue = 5 bp`, immediate `1m` stops; `75.30%` passive fill rate).
 - **Unpruned Matrix Coverage (`210` pre-registered cells: `R9-Z1-0001..0210`):** `207 VERIFIED` + `3 EXCLUDED` (`R9-Z1-0159..0161`, insufficient full prior-year ETH 2015 for 2016 calibration) (`0` failed, `0` skipped, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
-### 3.1 Zero-Mean `50/50` Semicorrelation NCO + Euclidean $\ell_2$-WDRO `CVaR_0.95` SOCP
+### 3.1 Zero-Mean `50/50` Semicorrelation NCO + Euclidean $`\ell_2`$-WDRO `CVaR_0.95` SOCP
 
-Over trailing $W = 126$ demeaned daily `20:00 UTC` sleeve net returns $\tilde{X}_\tau = X_\tau - \bar{X}$ ($\hat{\mu} \equiv \mathbf{0}$):
+Over trailing $`W = 126`$ demeaned daily `20:00 UTC` sleeve net returns $`\tilde{X}_\tau = X_\tau - \bar{X}`$ ($`\hat{\mu} \equiv \mathbf{0}`$):
 
-$$
+```math
 w_{\text{alloc},t} = \tfrac{1}{2}\,w_{\text{NCO}}\!\left(\Sigma_{\text{LW+Down},126\text{d}}\right) + \tfrac{1}{2}\,w_{\ell_2\text{-WDRO}}\!\left(\text{CVaR}_{0.95},\,\varepsilon_W = 0.00075\right), \qquad w_{\text{base},t} = \Pi_{\text{Skorokhod},5\text{pp}}(w_{\text{alloc},t}) \tag{1}
-$$
+```
 
-$$
+```math
 w_{\ell_2\text{-WDRO}} = \arg\min_{\substack{w \in [0.10, 0.55]^4 \\ \mathbf{1}^\top w = 1,\; \zeta,\; u \ge 0}} \left\{ \zeta + \frac{1}{(1 - \alpha) W}\sum_{\tau=1}^W u_\tau + \frac{\varepsilon_W}{1 - \alpha}\|w\|_2 + \frac{c_{\text{one\_way}}}{13}\|w - w_{\text{prev}}\|_1 \right\} \quad \text{s.t.}\; -\tilde{X}_\tau^\top w - \zeta - u_\tau \le 0 \tag{2}
-$$
+```
 
 ### 3.2 Zero-Decay Non-Capping `V_M1` Tail Sizer & Chop-Damped Vol-SPRT Composition
 
-$$
+```math
 m_{V_{M1},a,t} = \operatorname{clip}\!\left(\frac{0.35}{\max\!\left(w_{\text{raw},a,t}\,\hat{\sigma}_{V_{M1},a,t},\; 10^{-12}\right)},\; 0.25,\; 1.00\right), \qquad w_{\text{exec},a,t} = m_{\text{ChopSPRT},t} \cdot m_{V_{M1},a,t} \cdot w_{\text{raw},a,t} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\tilde{X}_\tau, \Sigma_{\text{LW+Down},126\text{d}}$ | Demeaned `126d` sleeve returns and 50/50 Ledoit–Wolf + downside semicovariance matrix |
-| $\varepsilon_W, \alpha, \zeta, u_\tau$ | 1-Wasserstein ambiguity ball radius (`0.00075`), tail confidence (`0.95`), VaR auxiliary variable, and excess-loss slacks |
-| $\Pi_{\text{Skorokhod},5\text{pp}}(\cdot)$ | Nearest-boundary $L_1$ simplex reflection with `5 pp` no-trade deadband |
-| $\hat{\sigma}_{V_{M1},a,t}, m_{V_{M1},a,t}$ | Causal expanding `5m` `HAR-CJ + Student-t GAS(1,1) + Q_0.90` asset tail vol forecast and non-capping `[0.25, 1.00]` multiplier |
-| $m_{\text{ChopSPRT},t}$ | Zero-decay portfolio `ER_20d` Chop-Damped Volatility-Normalized SPRT crisis guard multiplier |
+| $`\tilde{X}_\tau, \Sigma_{\text{LW+Down},126\text{d}}`$ | Demeaned `126d` sleeve returns and 50/50 Ledoit–Wolf + downside semicovariance matrix |
+| $`\varepsilon_W, \alpha, \zeta, u_\tau`$ | 1-Wasserstein ambiguity ball radius (`0.00075`), tail confidence (`0.95`), VaR auxiliary variable, and excess-loss slacks |
+| $`\Pi_{\text{Skorokhod},5\text{pp}}(\cdot)`$ | Nearest-boundary $`L_1`$ simplex reflection with `5 pp` no-trade deadband |
+| $`\hat{\sigma}_{V_{M1},a,t}, m_{V_{M1},a,t}`$ | Causal expanding `5m` `HAR-CJ + Student-t GAS(1,1) + Q_0.90` asset tail vol forecast and non-capping `[0.25, 1.00]` multiplier |
+| $`m_{\text{ChopSPRT},t}`$ | Zero-decay portfolio `ER_20d` Chop-Damped Volatility-Normalized SPRT crisis guard multiplier |
 
 ## 5. Governance & Research Firewall
 

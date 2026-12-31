@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/lo-mackinlay-vr-v1.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/lo-mackinlay-vr-v1/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Sphinx.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/lo-mackinlay-vr-v1/)
 
 # BCR-WP-065 · Sphinx
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/lo-mackinlay-vr-v1.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/lo-mackinlay-vr-v1/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Sphinx.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/lo-mackinlay-vr-v1/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`LoMacKinlayVRRegime` implements the exact unbiased overlapping multi-horizon **Lo & MacKinlay (1988) Variance Ratio** $\text{VR}(W, q)$ as a causal streaming detector. Under a random walk, $\text{VR} = 1$. Positive return serial correlation (persistent trending) pushes $\text{VR} > 1 + \delta_{\text{VR}}$ (`1.12`), while negative autocorrelation (mean-reverting range) pulls $\text{VR} < 1 - \delta_{\text{VR}}$ (`0.88`).
+`LoMacKinlayVRRegime` implements the exact unbiased overlapping multi-horizon **Lo & MacKinlay (1988) Variance Ratio** $`\text{VR}(W, q)`$ as a causal streaming detector. Under a random walk, $`\text{VR} = 1`$. Positive return serial correlation (persistent trending) pushes $`\text{VR} \gt 1 + \delta_{\text{VR}}`$ (`1.12`), while negative autocorrelation (mean-reverting range) pulls $`\text{VR} \lt 1 - \delta_{\text{VR}}`$ (`0.88`).
 
 ## 2. Algorithm Specification
 
@@ -34,45 +34,45 @@
 
 - `_r1_buf`: `dequefloat` of strictly contiguous 1-bar log returns.
 - **Defaults**: `window = 72`, `q_horizon = 6`, `delta_vr = 0.12`.
-- Gap (`contiguous_prev = False`) clears `_r1_buf` so $q$-bar overlapping sums never bridge missing bars.
+- Gap (`contiguous_prev = False`) clears `_r1_buf` so $`q`$-bar overlapping sums never bridge missing bars.
 
 ### 2.3 Regime Outputs & Protective-Exit Priority
 
-- **Persistent Trend ($\text{VR} > 1.12$)**: `BULL` if cumulative drift $\sum r_k \ge 0$ (`p = (0.66, 0.09, 0.22, 0.03)`), else `BEAR` (`p = (0.09, 0.63, 0.21, 0.07)`).
-- **Mean-Reverting Range ($\text{VR} < 0.88$)**: `RANGE` (`p = (0.18, 0.16, 0.64, 0.02)`), flag `mean_reverting_range = TRUE`.
-- **Random-Walk Noise ($|\text{VR} - 1| \le 0.12$)**: `RANGE` (`p = (0.26, 0.22, 0.49, 0.03)`), flag `random_walk_noise = TRUE`; downstream `OrthogonalRegimeEnsemble` widens `deadband_mult` by `1.25x` to suppress fee-bleeding churn.
+- **Persistent Trend ($`\text{VR} \gt 1.12`$)**: `BULL` if cumulative drift $`\sum r_k \ge 0`$ (`p = (0.66, 0.09, 0.22, 0.03)`), else `BEAR` (`p = (0.09, 0.63, 0.21, 0.07)`).
+- **Mean-Reverting Range ($`\text{VR} \lt 0.88`$)**: `RANGE` (`p = (0.18, 0.16, 0.64, 0.02)`), flag `mean_reverting_range = TRUE`.
+- **Random-Walk Noise ($`\vert \text{VR} - 1\vert \le 0.12`$)**: `RANGE` (`p = (0.26, 0.22, 0.49, 0.03)`), flag `random_walk_noise = TRUE`; downstream `OrthogonalRegimeEnsemble` widens `deadband_mult` by `1.25x` to suppress fee-bleeding churn.
 - **Protective-exit priority**: Non-blocking; feeds `vr_persistence` to `RegimePosterior` and `RegimeArchetypeRouter` (`RANGE_REVERSION` gate).
 
 ## 3. Mathematical Formulation
 
-Given $W = 72$ contiguous 1-bar log returns $r_1, \dots, r_W$ and aggregation horizon $q = 6$, the Lo & MacKinlay (1988, eq. 12a–12b) unbiased estimators are:
+Given $`W = 72`$ contiguous 1-bar log returns $`r_1, \dots, r_W`$ and aggregation horizon $`q = 6`$, the Lo & MacKinlay (1988, eq. 12a–12b) unbiased estimators are:
 
-$$
+```math
 \hat{\mu} = \frac{1}{W} \sum_{k=1}^{W} r_k, \qquad \hat{\sigma}_a^2 = \frac{1}{W - 1} \sum_{k=1}^{W} (r_k - \hat{\mu})^2, \tag{1}
-$$
+```
 
-$$
+```math
 R_k^{(q)} = \sum_{j=0}^{q-1} r_{k-j} \quad (k = q,\dots,W), \qquad m = q(W - q + 1)\!\left(1 - \frac{q}{W}\right), \tag{2}
-$$
+```
 
-$$
+```math
 \hat{\sigma}_c^2 = \frac{1}{m} \sum_{k=q}^{W} \big(R_k^{(q)} - q\hat{\mu}\big)^2, \qquad \text{VR}(W, q) = \frac{\hat{\sigma}_c^2}{\hat{\sigma}_a^2}. \tag{3}
-$$
+```
 
-Homoscedastic asymptotic variance and $z$-statistic:
+Homoscedastic asymptotic variance and $`z`$-statistic:
 
-$$
+```math
 \theta(W, q) = \frac{2(2q - 1)(q - 1)}{3 q W}, \qquad Z_{\text{VR}} = \frac{\text{VR}(W, q) - 1}{\sqrt{\theta(W, q)}}, \qquad \text{conf}_t = \text{clip}\!\left(\frac{|\text{VR} - 1|}{3\delta_{\text{VR}}},\; 0.15,\; 1.0\right). \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $W, q$ | `cfg.window`, `cfg.q_horizon` | Rolling return window (`72`) and multi-bar horizon (`6`) |
-| $\hat{\sigma}_a^2, \hat{\sigma}_c^2$ | `sigma_a2`, `sigma_c2` | 1-bar and unbiased overlapping $q$-bar variance estimators |
-| $m$ | `m_factor` | Finite-sample bias correction factor |
-| $\text{VR}(W,q), Z_{\text{VR}}$ | `vr`, `vr_z` | Variance ratio and asymptotic random-walk test statistic |
+| $`W, q`$ | `cfg.window`, `cfg.q_horizon` | Rolling return window (`72`) and multi-bar horizon (`6`) |
+| $`\hat{\sigma}_a^2, \hat{\sigma}_c^2`$ | `sigma_a2`, `sigma_c2` | 1-bar and unbiased overlapping $`q`$-bar variance estimators |
+| $`m`$ | `m_factor` | Finite-sample bias correction factor |
+| $`\text{VR}(W,q), Z_{\text{VR}}`$ | `vr`, `vr_z` | Variance ratio and asymptotic random-walk test statistic |
 
 ## 5. Governance & Research Firewall
 

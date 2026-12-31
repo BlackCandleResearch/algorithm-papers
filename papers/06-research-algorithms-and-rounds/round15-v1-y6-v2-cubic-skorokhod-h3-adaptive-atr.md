@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round15-v1-y6-v2-cubic-skorokhod-h3-adaptive-atr.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v1-y6-v2-cubic-skorokhod-h3-adaptive-atr/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Pelops.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v1-y6-v2-cubic-skorokhod-h3-adaptive-atr/)
 
 # BCR-WP-169 · Pelops
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round15-v1-y6-v2-cubic-skorokhod-h3-adaptive-atr.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v1-y6-v2-cubic-skorokhod-h3-adaptive-atr/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Pelops.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v1-y6-v2-cubic-skorokhod-h3-adaptive-atr/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,33 +28,33 @@ Round 8's live out-of-sample winner `R8-Y6-0043` (`Leucothea`) relied on a stati
 
 ## 2. Algorithm Specification
 
-- **Core V2 Upgrade (`M1` Cubic Skorokhod):** Computes per-asset no-trade half-width $\delta_{i,t} \in [0.025, 0.22]$ from fee rate $c_{\text{fee}}$, realized annualized variance $\sigma_{i,t}^2$, and 24-hour causal signal velocity $|v_{i,t}|$ (`gamma = 4.0`, `kappa = 0.85`, `s_min = 0.05`). Small drifts inside $|w^* - w| \le \delta$ are suppressed (`86` trades blocked at `hl_spot_4bp`, `113` at `kraken_80bp`), while protective exits to zero bypass reflection (`force_exit_zero = True`).
-- **Unclipped Entry & Protective Stops (`H2 v2` + `H3 v2`):** Allocates $w_{i,t}^{\text{raw}} = \min(0.55, \operatorname{clip}(0.26 / \max(\sigma_i, 0.20), 0.12, 0.55) \cdot m_{\text{SPRT}} \cdot \min(1.15, 0.85 + 0.35 \cdot \text{trend}_i))$ whenever `trend_score > 0.05`, protected by 1-minute intrabar stops at $P_{\text{fill}} - k_{\text{ATR}} \cdot \text{ATR}_{14}$ where $k_{\text{ATR}} \in [1.6, 3.4]$ widens in persistent trends ($H_t > 0.56$) and tightens under elevated crisis probability or high volatility.
+- **Core V2 Upgrade (`M1` Cubic Skorokhod):** Computes per-asset no-trade half-width $`\delta_{i,t} \in [0.025, 0.22]`$ from fee rate $`c_{\text{fee}}`$, realized annualized variance $`\sigma_{i,t}^2`$, and 24-hour causal signal velocity $`\vert v_{i,t}\vert`$ (`gamma = 4.0`, `kappa = 0.85`, `s_min = 0.05`). Small drifts inside $`\vert w^* - w\vert \le \delta`$ are suppressed (`86` trades blocked at `hl_spot_4bp`, `113` at `kraken_80bp`), while protective exits to zero bypass reflection (`force_exit_zero = True`).
+- **Unclipped Entry & Protective Stops (`H2 v2` + `H3 v2`):** Allocates $`w_{i,t}^{\text{raw}} = \min(0.55, \operatorname{clip}(0.26 / \max(\sigma_i, 0.20), 0.12, 0.55) \cdot m_{\text{SPRT}} \cdot \min(1.15, 0.85 + 0.35 \cdot \text{trend}_i))`$ whenever `trend_score > 0.05`, protected by 1-minute intrabar stops at $`P_{\text{fill}} - k_{\text{ATR}} \cdot \text{ATR}_{14}`$ where $`k_{\text{ATR}} \in [1.6, 3.4]`$ widens in persistent trends ($`H_t \gt 0.56`$) and tightens under elevated crisis probability or high volatility.
 - **Causality & Accounting Seal:** Strictly causal (`G4` prefix-invariance delta = `0.0`), `exact-zero` ledger conservation residual across all 7 weekday schedules and all 4 fee schedules (`SEED_R15 = 20261245`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 M1 Signal-Velocity-Scaled Cubic Skorokhod Corridor & H3 v2 Adaptive ATR Stop
 
-$$
+```math
 \delta_{i,t} = \operatorname{clip}\!\left(\kappa \left(\frac{3 c_{\text{fee}}}{2 \gamma \max(\sigma_{i,t}^2, 0.04) \max(|v_{i,t}|, s_{\min})}\right)^{1/3},\; \delta_{\min},\; \delta_{\max}\right) \tag{1}
-$$
+```
 
-$$
+```math
 w_{i,t}^{\text{exec}} = \begin{cases} 0, & w_{i,t}^* \le 10^{-6} \text{ (forced exit)} \\ w_{i,t^-} , & |w_{i,t}^* - w_{i,t^-}| \le \delta_{i,t} \\ \operatorname{clip}(w_{i,t}^* - \operatorname{sgn}(w_{i,t}^* - w_{i,t^-}) \delta_{i,t}, 0, 1), & |w_{i,t}^* - w_{i,t^-}| > \delta_{i,t} \end{cases} \tag{2}
-$$
+```
 
-$$
+```math
 k_{\text{ATR}}(t) = \operatorname{clip}\!\left(2.4 + 1.2 (H_{i,t} - 0.50) - 0.90 \max(0, p_{\text{crisis}} - 0.20) - 0.35 \max(0, \sigma_{i,t} - 0.80),\; 1.6,\; 3.4\right) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\delta_{i,t}$ | M1 cubic Skorokhod no-trade half-width (`kappa = 0.85`, `gamma = 4.0`, `s_min = 0.05`, `[0.025, 0.22]`) |
-| $c_{\text{fee}}, \sigma_{i,t}, v_{i,t}$ | One-way fee rate (`fee_bps / 10,000`), causal annualized vol, and 6-bar (24h) fast-trend z-score velocity |
-| $k_{\text{ATR}}(t), H_{i,t}$ | H3 v2 regime-adaptive ATR14 stop multiplier (`[1.6, 3.4]`) conditioned on causal Variance-Ratio Local Hurst $H_{i,t}$ |
+| $`\delta_{i,t}`$ | M1 cubic Skorokhod no-trade half-width (`kappa = 0.85`, `gamma = 4.0`, `s_min = 0.05`, `[0.025, 0.22]`) |
+| $`c_{\text{fee}}, \sigma_{i,t}, v_{i,t}`$ | One-way fee rate (`fee_bps / 10,000`), causal annualized vol, and 6-bar (24h) fast-trend z-score velocity |
+| $`k_{\text{ATR}}(t), H_{i,t}`$ | H3 v2 regime-adaptive ATR14 stop multiplier (`[1.6, 3.4]`) conditioned on causal Variance-Ratio Local Hurst $`H_{i,t}`$ |
 
 ## 5. Governance & Research Firewall
 
@@ -68,7 +68,7 @@ $$
 
 1. **Muhle-Karbe, J., Reppen, M., & Soner, H. M. (2017).** *A Primer on Portfolio Choice with Small Transaction Costs.* Annu. Rev. Financ. Econ. (DOI: `10.1146/annurev-financial-110716-032534`)
 2. **Gerhold, S., Guasoni, P., Muhle-Karbe, J., & Schachermayer, W. (2014).** *Transaction Costs, Trading Volume, and the Liquidity Premium.* Finance Stoch. (DOI: `10.1007/s00780-013-0213-6`)
-3. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII
+3. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII
 4. **Leung, T., & Li, X. (2015).** *Optimal Mean Reversion Trading with Transaction Costs and Stop-Loss Exit.* Int. J. Theor. Appl. Finance
 5. **Bailey, D. H., & López de Prado, M. (2014).** *The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting and Non-Normality.* (DOI: `10.3905/jpm.2014.40.5.094`)
 6. **Romano, J. P., & Wolf, M. (2005).** *Stepwise Multiple Testing as Formalized Data Snooping.* (DOI: `10.1111/j.1468-0262.2005.00615.x`)

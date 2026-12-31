@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round8-y6-prospective-kraken-l2-calibration-and-charter.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y6-prospective-kraken-l2-calibration-and-charter/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Leucothea.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y6-prospective-kraken-l2-calibration-and-charter/)
 
 # BCR-WP-134 · Leucothea
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round8-y6-prospective-kraken-l2-calibration-and-charter.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y6-prospective-kraken-l2-calibration-and-charter/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Leucothea.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y6-prospective-kraken-l2-calibration-and-charter/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -44,34 +44,34 @@ Across Rounds 1–7, Five Laws Law I `low_liquidity` remained `UNKNOWN` and the 
 
 ### 3.1 Prospective Top-10 L2 Spread, Depth & Cont–Kukanov–Stoikov (2014) OFI
 
-From top-10 reconstructed WS v2 book levels $(p_{b,l,n}, q_{b,l,n}, p_{a,l,n}, q_{a,l,n})_{l=1}^{10}$ with mid-price $m_n = \frac{1}{2}(p_{a,1,n} + p_{b,1,n})$:
+From top-10 reconstructed WS v2 book levels $`(p_{b,l,n}, q_{b,l,n}, p_{a,l,n}, q_{a,l,n})_{l=1}^{10}`$ with mid-price $`m_n = \frac{1}{2}(p_{a,1,n} + p_{b,1,n})`$:
 
-$$
+```math
 s_{\text{bps}, n} = 10^4\,\frac{p_{a,1,n} - p_{b,1,n}}{m_n}, \qquad D_{10,\text{USD}, n} = \sum_{l=1}^{10}\left(p_{b,l,n}\,q_{b,l,n} + p_{a,l,n}\,q_{a,l,n}\right) \tag{1}
-$$
+```
 
-$$
+```math
 e_n = \Delta W_n^b - \Delta W_n^a, \qquad \Delta m_n = \beta_{\text{OFI}}\,\text{OFI}_n + \eta_n \tag{2}
-$$
+```
 
 ### 3.2 Empirical Law I `low_liquidity` Kill-Switch & Pre-2025 L2 Execution Friction
 
-$$
+```math
 \mathcal{I}_{\text{low\_liq}, n} = \mathbf{1}\!\left(s_{\text{bps}, n} \ge Q_{0.90}(s_{\text{bps}}) \;\lor\; D_{10,\text{USD}, n} \le Q_{0.10}(D_{10,\text{USD}}) \;\lor\; |z_{\text{OFI}, n}| \ge Q_{0.95}(|z_{\text{OFI}}|)\right) \tag{3}
-$$
+```
 
-$$
+```math
 c_{\text{L2-exec}} = c_{\text{fee}} + \tfrac{1}{2}\hat{s}_{\text{L2}}(\text{regime}) + \hat{\psi}_{\text{depth}}(\text{regime}) + \varepsilon_{\text{queue}}, \qquad \varepsilon_{\text{queue}}^{\text{emp}} = \begin{cases} 0.430\text{ bp} < 5.0\text{ bp}, & \text{BTC/USD}, \\ 0.911\text{ bp} < 5.0\text{ bp}, & \text{ETH/USD.} \end{cases} \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $s_{\text{bps}, n}, D_{10,\text{USD}, n}$ | Instantaneous top-of-book bid-ask spread (bps) and cumulative top-10-level USD book depth |
-| $e_n, \beta_{\text{OFI}}$ | Cont–Kukanov–Stoikov BBO order-flow imbalance event (`exact-zero.191 bp / standardized notional`, `t = 98.60` on BTC) |
-| $Q_{0.90}(s), Q_{0.10}(D_{10}), Q_{0.95}(\lvert z_{\text{OFI}} \rvert)$ | Empirically resolved Five Laws Law I `low_liquidity` trigger thresholds (`2.279/3.410 bps`, `standardized notional /standardized notional`, `0.740/0.845`) |
-| $\varepsilon_{\text{queue}}^{\text{emp}}$ | Empirical L2 queue-depletion adverse-selection cost validating our conservative `5.0 bp` pass-through assumption |
+| $`s_{\text{bps}, n}, D_{10,\text{USD}, n}`$ | Instantaneous top-of-book bid-ask spread (bps) and cumulative top-10-level USD book depth |
+| $`e_n, \beta_{\text{OFI}}`$ | Cont–Kukanov–Stoikov BBO order-flow imbalance event (`exact-zero.191 bp / standardized notional`, `t = 98.60` on BTC) |
+| $`Q_{0.90}(s), Q_{0.10}(D_{10}), Q_{0.95}(\lvert z_{\text{OFI}} \rvert)`$ | Empirically resolved Five Laws Law I `low_liquidity` trigger thresholds (`2.279/3.410 bps`, `standardized notional /standardized notional`, `0.740/0.845`) |
+| $`\varepsilon_{\text{queue}}^{\text{emp}}`$ | Empirical L2 queue-depletion adverse-selection cost validating our conservative `5.0 bp` pass-through assumption |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round10-x6-multi-champion-shadow-daemon-parity-and-7blocker-dossier.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x6-multi-champion-shadow-daemon-parity-and-7blocker-dossier/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Hecatoncheires.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round10-x6-multi-champion-shadow-daemon-parity-and-7blocker-dossier/)
 
 # BCR-WP-148 · Hecatoncheires
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round10-x6-multi-champion-shadow-daemon-parity-and-7blocker-dossier.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x6-multi-champion-shadow-daemon-parity-and-7blocker-dossier/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Hecatoncheires.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round10-x6-multi-champion-shadow-daemon-parity-and-7blocker-dossier/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,23 +37,23 @@ Before any owner sign-off for forward shadow observation, an execution engine mu
 
 ### 3.1 Streaming-vs-Batch & Crash-Restart Parity Invariants
 
-$$
-\max_{r \in \{1,\dots,476\}} \left\lvert E_{\text{stream}}^{(r)} - E_{\text{batch}}^{(r)} \right\rvert = \mathrm{C}_{\mathrm{notional}} \qquad \max_{c \in \{\text{Y6},\,\text{Z1},\,\text{Z3}\}} \left\lvert E_{\text{resume}}^{(c)} - E_{\text{uninterrupted}}^{(c)} \right\rvert = \mathrm{C}_{\mathrm{notional}} \tag{1}
-$$
+```math
+\max_{r \in \{1,\dots,476\}} \left\lvert E_{\text{stream}}^{(r)} - E_{\text{batch}}^{(r)} \right\rvert = \mathrm{C}_{\mathrm{notional}}, \qquad \max_{c \in \{\text{Y6},\,\text{Z1},\,\text{Z3}\}} \left\lvert E_{\text{resume}}^{(c)} - E_{\text{uninterrupted}}^{(c)} \right\rvert = \mathrm{C}_{\mathrm{notional}} \tag{1}
+```
 
 ### 3.2 Law I L2 Hysteresis Kill-Switch (`K_enter = 3, K_recover = 5`)
 
-$$
+```math
 S_t = \begin{cases} \text{PAUSED} & \text{if } \sum_{j=0}^{2} \mathbf{1}(\text{Spread}_{t-j} > \tau_s \lor \text{Depth}_{t-j} < \tau_d) = 3 \\ \text{ACTIVE} & \text{if } \sum_{j=0}^{4} \mathbf{1}(\text{Spread}_{t-j} \le \tau_s \land \text{Depth}_{t-j} \ge \tau_d) = 5 \\ S_{t-1} & \text{otherwise (never bridging WS gaps)} \end{cases} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $E_{\text{stream}}^{(r)},\, E_{\text{batch}}^{(r)}$ | Pure-`Decimal` terminal equity from event-driven `shadow_paper_r10` vs offline `core_r10` batch replay |
-| $S_t,\, \tau_s,\, \tau_d$ | Law I kill-switch state (`PAUSED`/`ACTIVE`) and empirical Kraken spread/depth collapse thresholds |
-| $K_{\text{enter}},\, K_{\text{recover}}$ | Asymmetric debounce counters (`3` consecutive bad ticks to pause, `5` consecutive healthy ticks to recover) |
+| $`E_{\text{stream}}^{(r)},\, E_{\text{batch}}^{(r)}`$ | Pure-`Decimal` terminal equity from event-driven `shadow_paper_r10` vs offline `core_r10` batch replay |
+| $`S_t,\, \tau_s,\, \tau_d`$ | Law I kill-switch state (`PAUSED`/`ACTIVE`) and empirical Kraken spread/depth collapse thresholds |
+| $`K_{\text{enter}},\, K_{\text{recover}}`$ | Asymmetric debounce counters (`3` consecutive bad ticks to pause, `5` consecutive healthy ticks to recover) |
 
 ## 5. Governance & Research Firewall
 

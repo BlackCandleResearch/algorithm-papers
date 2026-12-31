@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round7-w-dynamic-cartea-jaimungal-maker.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-w-dynamic-cartea-jaimungal-maker/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Palinurus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round7-w-dynamic-cartea-jaimungal-maker/)
 
 # BCR-WP-127 · Palinurus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round7-w-dynamic-cartea-jaimungal-maker.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-w-dynamic-cartea-jaimungal-maker/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Palinurus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round7-w-dynamic-cartea-jaimungal-maker/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,56 +24,56 @@
 
 Round 6 Family O (**Tiphys**) verified significant starter-tier post-only execution alpha (`O_P1`: `standardized notional`, `p = 0.0001` vs `80 bp` taker; `O_S2`: `standardized notional` on BTC P150) using coarse static signal categories (`60m` scheduled / `15m` breakout) and fixed offsets. Yet `O_P1` remained blind to real-time `1m` order-flow imbalance (`OFI`), intrabar range volatility, and adverse short-horizon drift (`standardized notional` fallback chase drag) and routed large `> standardized notional` net orders as undivided single blocks.
 
-**Round 7 Family W (Palinurus)** upgrades the pure-`Decimal` hybrid ledger (`core_r7/`, `exact-zero` pre-2019 taker parity vs `core_r6/`) with strictly causal trailing `30m` signed-volume `OFI`, Parkinson `1m` range volatility, dynamic Cartea–Jaimungal skewed limit offsets $\Delta_{\text{off},t} \in [1, 40]\text{ bp}$, adaptive urgency horizons $T_{\text{hor},t} \in \{5, 15, 30, 60\}\text{m}$, and optional `2`-tranche `50%/50%` staggered splitting (`W_S1`) on net orders `> standardized notional`.
+**Round 7 Family W (Palinurus)** upgrades the pure-`Decimal` hybrid ledger (`core_r7/`, `exact-zero` pre-2019 taker parity vs `core_r6/`) with strictly causal trailing `30m` signed-volume `OFI`, Parkinson `1m` range volatility, dynamic Cartea–Jaimungal skewed limit offsets $`\Delta_{\text{off},t} \in [1, 40]\text{ bp}`$, adaptive urgency horizons $`T_{\text{hor},t} \in \{5, 15, 30, 60\}\text{m}`$, and optional `2`-tranche `50%/50%` staggered splitting (`W_S1`) on net orders `> standardized notional`.
 
 > *Does adapting post-only limit offsets, passive urgency horizons, and 2-tranche child splitting to real-time causal `30m` `OFI` and Parkinson volatility outperform both `80 bp` netted taker AND Round 6's static urgency router `O_P1` without breaking zero-optimism pass-through physics?*
 
 ## 2. Algorithm Specification
 
-- **Strictly Causal `30m` Microstructure State (`FamilyWFrozenConfig`, `close_ts <= t_place`):** Computed over completed `1m` bars (`micro_lookback_minutes = 30`, `min_micro_obs = 10`, zero placement-bar lookahead): signed-volume bar imbalance $\operatorname{OFI}_{30\text{m}}$, `50/50` blend of Parkinson (1980) `1m` range volatility and `60m` adjacent close-to-close volatility, and signed adverse drift combining normalized `30m` momentum and `OFI`.
-- **Dynamic Adaptive Horizon $T_{\text{hor},t} \in \{0, 5, 15, 30, 60\}\text{m}$:**
+- **Strictly Causal `30m` Microstructure State (`FamilyWFrozenConfig`, `close_ts <= t_place`):** Computed over completed `1m` bars (`micro_lookback_minutes = 30`, `min_micro_obs = 10`, zero placement-bar lookahead): signed-volume bar imbalance $`\operatorname{OFI}_{30\text{m}}`$, `50/50` blend of Parkinson (1980) `1m` range volatility and `60m` adjacent close-to-close volatility, and signed adverse drift combining normalized `30m` momentum and `OFI`.
+- **Dynamic Adaptive Horizon $`T_{\text{hor},t} \in \{0, 5, 15, 30, 60\}\text{m}`$:**
 - `ORDER_URGENCY_PROTECTIVE_STOP`: **ALWAYS immediate `100%` taker (`T_hor = 0m`, zero splitting).**
-- `ORDER_URGENCY_BREAKOUT`: `5m` when $\text{adverse\_drift}_t \ge 1.25$; `15m` on $(-0.50, 1.25)$; relaxes to `30m` when $\le -0.50$.
-- `ORDER_URGENCY_SCHEDULED`: `15m` when $\text{adverse\_drift}_t \ge 1.75$; `30m` on $[0.75, 1.75)$; relaxes to `60m` when $< 0.75$.
-- **Dynamic Cartea–Jaimungal Post-Only Offset:** $\kappa_{\text{CJ}} = 0.25$, $\phi_{\text{drift}} = 2.5\text{ bp}$, clipped to `[1.0, 40.0] bp` (`25 bp` Kraken starter maker / `16 bp` Pro40 / `40 bp` stress / `80 bp` taker fallback).
+- `ORDER_URGENCY_BREAKOUT`: `5m` when $`\text{adverse\_drift}_t \ge 1.25`$; `15m` on $`(-0.50, 1.25)`$; relaxes to `30m` when $`\le -0.50`$.
+- `ORDER_URGENCY_SCHEDULED`: `15m` when $`\text{adverse\_drift}_t \ge 1.75`$; `30m` on $`[0.75, 1.75)`$; relaxes to `60m` when $`\lt 0.75`$.
+- **Dynamic Cartea–Jaimungal Post-Only Offset:** $`\kappa_{\text{CJ}} = 0.25`$, $`\phi_{\text{drift}} = 2.5\text{ bp}`$, clipped to `[1.0, 40.0] bp` (`25 bp` Kraken starter maker / `16 bp` Pro40 / `40 bp` stress / `80 bp` taker fallback).
 - **Two-Tranche Split (`W_S1_TWO_TRANCHE_SPLIT_4SLEEVE`):** Splits non-protective external net orders `> standardized notional` into `2 × 50%` passive child tranches at `t_0` and `t_0 + 15m` (`900s`), each with independent causal `30m` microstructure state, strict pass-through, and fallback accounting.
-- **Zero-Optimism Pass-Through Physics & Stress:** Never fills on $t_{\text{place}}$; requires strict `low_1m < P_lim(1 - eps_queue)` (`BUY`) or `high_1m > P_lim(1 + eps_queue)` (`SELL`) across `eps_queue in {0, 5, 15, 30} bp`, maker fee `{0, 16, 25, 40} bp`, and `50%` MC passive fill-miss haircut (`seed = 20261225`).
+- **Zero-Optimism Pass-Through Physics & Stress:** Never fills on $`t_{\text{place}}`$; requires strict `low_1m < P_lim(1 - eps_queue)` (`BUY`) or `high_1m > P_lim(1 + eps_queue)` (`SELL`) across `eps_queue in {0, 5, 15, 30} bp`, maker fee `{0, 16, 25, 40} bp`, and `50%` MC passive fill-miss haircut (`seed = 20261225`).
 - **Matrix Coverage (`307` pre-registered cells: `R7-W-0001..0307`):** `293` verified + `9` excluded + `5` blocked (`3` Kraken historical L2 LOB + `2` Hyperliquid; `0` failed, `0` skipped).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Causal `30m` Order-Flow Imbalance, Parkinson Range Vol & Signed Adverse Drift
 
-$$
+```math
 \operatorname{OFI}_{30\text{m}}(t_{\text{place}}) = \frac{\sum_{j \in \mathcal{W}_{30\text{m}}} \operatorname{sign}(C_j - O_j)\,V_j}{\max\!\left(\sum_{j \in \mathcal{W}_{30\text{m}}} V_j,\; 10^{-12}\right)}, \qquad \hat{\sigma}_{P,1\text{m}} = \sqrt{\frac{1}{4\ln(2)\,m}\sum_{j \in \mathcal{W}_{30\text{m}}}\left(\ln\frac{H_j}{L_j}\right)^2} \tag{1}
-$$
+```
 
-$$
+```math
 \hat{\sigma}_{\text{eff},1\text{m}} = \max\!\left(0.50\,\hat{\sigma}_{P,1\text{m}} + 0.50\,\hat{\sigma}_{CC,1\text{m},60},\; 10^{-6}\right), \qquad z_{\text{mom},30\text{m}} = \operatorname{clip}\!\left(\frac{\ln(C_{\text{last}}/O_{\text{first}})}{\max(\hat{\sigma}_{\text{eff},1\text{m}}\sqrt{m}, 10^{-8})},\; -4,\; 4\right) \tag{2}
-$$
+```
 
-$$
+```math
 \text{adverse\_drift}_t = s_{\text{side}}\cdot\operatorname{clip}\!\left(0.50\,z_{\text{mom},30\text{m}} + 0.50\,(2.0\,\operatorname{OFI}_{30\text{m}}),\; -3.0,\; 3.0\right) \tag{3}
-$$
+```
 
 ### 3.2 Dynamic Cartea–Jaimungal Offset & `exact-zero`-Residual 4-Stage Execution Attribution
 
-$$
+```math
 \Delta_{\text{base},t} = 10^4\,\kappa_{\text{CJ}}\,\hat{\sigma}_{\text{eff},1\text{m}}\sqrt{T_{\text{hor},t}}, \qquad \Delta_{\text{off},t} = \operatorname{clip}\!\left(\Delta_{\text{base},t} - \phi_{\text{drift}}\cdot\text{adverse\_drift}_t,\; 1.0\text{ bp},\; 40.0\text{ bp}\right) \tag{4}
-$$
+```
 
-$$
+```math
 \Delta\text{USD}_{\text{exec}} \equiv \text{MakerFeeSaved} + \text{PriceImprovement} - \text{AdverseSelectionDrag} \qquad (\text{max residual} = \mathrm{C}_{\mathrm{notional}}\times 10^{-13}) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\operatorname{OFI}_{30\text{m}}, \hat{\sigma}_{P,1\text{m}}, \hat{\sigma}_{\text{eff},1\text{m}}$ | Strictly causal `30m` signed-volume bar imbalance, Parkinson `1m` range vol, and blended `1m` vol |
-| $s_{\text{side}}, \text{adverse\_drift}_t$ | Order direction (`+1` BUY / `-1` SELL) and signed hostile order-flow/momentum pressure score |
-| $T_{\text{hor},t}, \Delta_{\text{off},t}$ | Dynamic passive timeout horizon (`{5, 15, 30, 60}m`; `0m` for stops) and skewed post-only offset (`[1, 40] bp`) |
-| $\varepsilon_{\text{queue}}$ | Queue-penetration pass-through margin (`5 bp` primary; swept over `{0, 5, 15, 30} bp`) |
+| $`\operatorname{OFI}_{30\text{m}}, \hat{\sigma}_{P,1\text{m}}, \hat{\sigma}_{\text{eff},1\text{m}}`$ | Strictly causal `30m` signed-volume bar imbalance, Parkinson `1m` range vol, and blended `1m` vol |
+| $`s_{\text{side}}, \text{adverse\_drift}_t`$ | Order direction (`+1` BUY / `-1` SELL) and signed hostile order-flow/momentum pressure score |
+| $`T_{\text{hor},t}, \Delta_{\text{off},t}`$ | Dynamic passive timeout horizon (`{5, 15, 30, 60}m`; `0m` for stops) and skewed post-only offset (`[1, 40] bp`) |
+| $`\varepsilon_{\text{queue}}`$ | Queue-penetration pass-through margin (`5 bp` primary; swept over `{0, 5, 15, 30} bp`) |
 
 ## 5. Governance & Research Firewall
 

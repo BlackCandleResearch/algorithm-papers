@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/forward-gaussian-hmm-2d-v1.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/forward-gaussian-hmm-2d-v1/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Hades.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/forward-gaussian-hmm-2d-v1/)
 
 # BCR-WP-061 · Hades
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 7 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/forward-gaussian-hmm-2d-v1.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/forward-gaussian-hmm-2d-v1/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Hades.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/forward-gaussian-hmm-2d-v1/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`ForwardGaussianHMM2D` implements a strictly causal **3-state forward-filtered 2D Gaussian Hidden Markov Model** over volatility-standardized medium-horizon return drift and log high–low range (`[z_drift, z_range]`). Unlike offline HMM implementations, it performs **zero backward Baum–Welch or Viterbi smoothing** during inference, updates EWMA volatility normalizers strictly *after* emission evaluation (prequential causality), propagates $\alpha_{t-1} A$ honestly across non-contiguous gaps without fabricating observations, and partitions acute negative-drift tail mass into the 4th `CRASH` state.
+`ForwardGaussianHMM2D` implements a strictly causal **3-state forward-filtered 2D Gaussian Hidden Markov Model** over volatility-standardized medium-horizon return drift and log high–low range (`[z_drift, z_range]`). Unlike offline HMM implementations, it performs **zero backward Baum–Welch or Viterbi smoothing** during inference, updates EWMA volatility normalizers strictly *after* emission evaluation (prequential causality), propagates $`\alpha_{t-1} A`$ honestly across non-contiguous gaps without fabricating observations, and partitions acute negative-drift tail mass into the 4th `CRASH` state.
 
 ## 2. Algorithm Specification
 
@@ -33,63 +33,63 @@
 
 ### 2.2 State Variables & Config Defaults (`ForwardHMM2DConfig`)
 
-- Filtered state vector $\alpha_t = (\alpha_t^{(0)}, \alpha_t^{(1)}, \alpha_t^{(2)})$ initialized to `(0.25, 0.35, 0.40)` for `(BEAR, RANGE, BULL)`.
+- Filtered state vector $`\alpha_t = (\alpha_t^{(0)}, \alpha_t^{(1)}, \alpha_t^{(2)})`$ initialized to `(0.25, 0.35, 0.40)` for `(BEAR, RANGE, BULL)`.
 - Causal EWMA normalizers: `_ewma_drift` (halflife `20.0`), `_ewma_ret_var`, `_ewma_range_mean`, `_ewma_range_var` (halflife `30.0`).
-- **Transition matrix $A$**:
+- **Transition matrix $`A`$**:
 
-$$
+```math
 A = \begin{pmatrix}0.96 & 0.03 & 0.01\\ 0.025 & 0.95 & 0.025\\ 0.01 & 0.03 & 0.96\end{pmatrix}. \tag{1}
-$$
+```
 
 - **Defaults**: `warmup_bars = 12`, `crash_tail_z = -2.50`, `ret_vol_mults = (1.15, 0.75, 1.15)`, `range_vol_mults = (1.25, 0.85, 1.25)`.
-- On `contiguous_prev = False`: propagates prior $\alpha_t = \alpha_{t-1} A$, resets `_ewma_drift = 0.0`, and emits `UNKNOWN` with `gap_prior_propagated = True`.
+- On `contiguous_prev = False`: propagates prior $`\alpha_t = \alpha_{t-1} A`$, resets `_ewma_drift = 0.0`, and emits `UNKNOWN` with `gap_prior_propagated = True`.
 
 ### 2.3 Regime Outputs & Protective-Exit Priority
 
-- Maps 3-state filtered posterior $(\alpha_{\text{BEAR}}, \alpha_{\text{RANGE}}, \alpha_{\text{BULL}})$ into the 4-simplex by splitting `BEAR` into `CRASH` and `BEAR` via a logistic tail-intensity share $s_{\text{crash}} \in [0.02, 0.80]$.
+- Maps 3-state filtered posterior $`(\alpha_{\text{BEAR}}, \alpha_{\text{RANGE}}, \alpha_{\text{BULL}})`$ into the 4-simplex by splitting `BEAR` into `CRASH` and `BEAR` via a logistic tail-intensity share $`s_{\text{crash}} \in [0.02, 0.80]`$.
 - Dominant state chosen via `m121c_argmax` (`CRASH > BEAR > RANGE > BULL`).
 - **Protective-exit priority**: Non-blocking latent state sensor; flags `hmm_transition_shift` when standardized notional - \alpha_t(j_{t-1}^*) > 0.40$ and `hmm_crash_tail` on dominant `CRASH`.
 
 ## 3. Mathematical Formulation
 
-Let $r_t = \ln(c_t / c_{t-1})$ and $g_t = \ln(\max(H_t / L_t, 1))$. Using strictly prior EWMA scales $(\hat{\sigma}_{r,t-1}, \hat{\mu}_{g,t-1}, \hat{\sigma}_{g,t-1})$ and drift EWMA ($\alpha_d = 1 - 2^{-1/20}$):
+Let $`r_t = \ln(c_t / c_{t-1})`$ and $`g_t = \ln(\max(H_t / L_t, 1))`$. Using strictly prior EWMA scales $`(\hat{\sigma}_{r,t-1}, \hat{\mu}_{g,t-1}, \hat{\sigma}_{g,t-1})`$ and drift EWMA ($`\alpha_d = 1 - 2^{-1/20}`$):
 
-$$
+```math
 \bar{d}_t = (1 - \alpha_d)\bar{d}_{t-1} + \alpha_d r_t, \qquad \sigma_{d,t} = \hat{\sigma}_{r,t-1}\sqrt{\frac{\alpha_d}{2 - \alpha_d}}, \tag{2}
-$$
+```
 
-$$
+```math
 z_{d,t} = \text{clip}\!\left(\frac{\bar{d}_t}{\sigma_{d,t}}, -6, 6\right), \qquad z_{g,t} = \text{clip}\!\left(\frac{g_t - \hat{\mu}_{g,t-1}}{\hat{\sigma}_{g,t-1}}, -4, 6\right). \tag{3}
-$$
+```
 
-Forward predict-update step for $j \in \{0=\text{BEAR}, 1=\text{RANGE}, 2=\text{BULL}\}$ with symmetric trend range centers $\mu_{z,g} = (+0.30, -0.35, +0.30)$ and drift centers $\mu_{z,d} = (-0.95, 0.00, +0.95)$:
+Forward predict-update step for $`j \in \{0=\text{BEAR}, 1=\text{RANGE}, 2=\text{BULL}\}`$ with symmetric trend range centers $`\mu_{z,g} = (+0.30, -0.35, +0.30)`$ and drift centers $`\mu_{z,d} = (-0.95, 0.00, +0.95)`$:
 
-$$
+```math
 \pi_t(j) = \sum_{i=0}^{2} \alpha_{t-1}(i)\,A_{ij}, \qquad \ell_t(j) = \ln\mathcal{N}(z_{d,t}; \mu_{z,d,j}, \sigma_{z,d,j}) + 0.35\,\ln\mathcal{N}(z_{g,t}; \mu_{z,g,j}, \sigma_{z,g,j}), \tag{4}
-$$
+```
 
-$$
+```math
 \alpha_t(j) = \frac{\pi_t(j)\exp(\ell_t(j))}{\sum_{m=0}^{2} \pi_t(m)\exp(\ell_t(m))}. \tag{5}
-$$
+```
 
-Acute crash-tail split when $z_{d,t} < -1.10 \land \big(r_t / \hat{\sigma}_{r,t-1} < -2.50 \lor (z_{d,t} < -2.20 \land z_{g,t} > 1.0)\big)$:
+Acute crash-tail split when $`z_{d,t} \lt -1.10 \land \big(r_t / \hat{\sigma}_{r,t-1} \lt -2.50 \lor (z_{d,t} \lt -2.20 \land z_{g,t} \gt 1.0)\big)`$:
 
-$$
+```math
 s_{\text{crash},t} = \text{clip}\!\left(\sigma\!\big(-2.50 - \min(z_{r,t}, z_{d,t}) + 0.35\max(0, z_{g,t} - 1.25)\big),\; 0.02,\; 0.80\right), \tag{6}
-$$
+```
 
-$$
+```math
 p_{\text{CRASH},t} = \alpha_t(0)\,s_{\text{crash},t}, \qquad p_{\text{BEAR},t} = \alpha_t(0)\,(1 - s_{\text{crash},t}), \qquad \text{conf}_t = \max(0.05, 1 - H_{\text{norm}}(\alpha_t)). \tag{7}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $\alpha_t(j)$ | `self._alpha[j]` | Causal forward-filtered probability of latent state $j$ |
-| $A_{ij}$ | `cfg.transition_matrix` | Row-stochastic $3\times 3$ Markov transition matrix |
-| $z_{d,t}, z_{g,t}$ | `z_drift`, `z_range` | Volatility-standardized EWMA drift and log-range observations |
-| $s_{\text{crash},t}$ | `crash_share` | Acute downside range-expansion share partitioned from `BEAR` |
+| $`\alpha_t(j)`$ | `self._alpha[j]` | Causal forward-filtered probability of latent state $`j`$ |
+| $`A_{ij}`$ | `cfg.transition_matrix` | Row-stochastic $`3\times 3`$ Markov transition matrix |
+| $`z_{d,t}, z_{g,t}`$ | `z_drift`, `z_range` | Volatility-standardized EWMA drift and log-range observations |
+| $`s_{\text{crash},t}`$ | `crash_share` | Acute downside range-expansion share partitioned from `BEAR` |
 
 ## 5. Governance & Research Firewall
 

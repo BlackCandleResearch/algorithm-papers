@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round15-v2-z1-v2-local-hurst-core-satellite.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v2-z1-v2-local-hurst-core-satellite/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Phineus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v2-z1-v2-local-hurst-core-satellite/)
 
 # BCR-WP-170 · Phineus
 
@@ -16,45 +16,45 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round15-v2-z1-v2-local-hurst-core-satellite.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v2-z1-v2-local-hurst-core-satellite/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Phineus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v2-z1-v2-local-hurst-core-satellite/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Round 9 established that ring-fenced `80/20` Core-Satellite allocation (`Menelaus`, `Peleus`) cures equal-weight altcoin dilution, yet altcoins still suffer severe whipsaw drag in anti-persistent sideways markets. **Round 15 Family V2 (Phineus)** pairs a zero-mean Nested Clustered Optimization (`solve_nco_zero_mu`) BTC/ETH Core (`82%` budget) with the **M3 Strictly Causal Rolling Variance-Ratio Local Hurst Gate** (`compute_local_hurst_v2`, `window = 64`, `k = 4`), unlocking up to four 12-coin alt satellites (`18%` budget) strictly when both the candidate altcoin exhibits persistent trend memory ($H_{a,t} > 0.54$ with `trend_score > 0.15`) and BTC is non-choppy ($H_{\text{BTC},t} \ge 0.48$).
+Round 9 established that ring-fenced `80/20` Core-Satellite allocation (`Menelaus`, `Peleus`) cures equal-weight altcoin dilution, yet altcoins still suffer severe whipsaw drag in anti-persistent sideways markets. **Round 15 Family V2 (Phineus)** pairs a zero-mean Nested Clustered Optimization (`solve_nco_zero_mu`) BTC/ETH Core (`82%` budget) with the **M3 Strictly Causal Rolling Variance-Ratio Local Hurst Gate** (`compute_local_hurst_v2`, `window = 64`, `k = 4`), unlocking up to four 12-coin alt satellites (`18%` budget) strictly when both the candidate altcoin exhibits persistent trend memory ($`H_{a,t} \gt 0.54`$ with `trend_score > 0.15`) and BTC is non-choppy ($`H_{\text{BTC},t} \ge 0.48`$).
 
 > *Can a strictly causal Variance-Ratio Local Hurst gate filter out choppy altcoin whipsaw regimes while preserving multi-coin trend capture, and how strongly does M3 contribute when combined with stop-loss and drawdown controls?*
 
 ## 2. Algorithm Specification
 
 - **Zero-Mean NCO Core (`82%` Budget):** Computes causal 60-bar log-return covariance over eligible core assets (`BTC/USD`, `ETH/USD`), solves `solve_nco_zero_mu`, and scales by `ChopDampedVolSPRTGuard` whenever `H2 v2` `trend_score > 0.02`.
-- **M3 Variance-Ratio Local Hurst Satellite Gate (`18%` Budget):** Evaluates $H_{a,t} \in [0.25, 0.85]$ on the trailing `64` completed 4h bars (`k = 4`). Alt satellites qualify ONLY when $H_{a,t} > 0.54$, `trend_score > 0.15`, and $H_{\text{BTC},t} \ge 0.48$, ranked by `trend_score * H_t` (top 4 equal-weighted). Blocked `270 / 313` choppy weeks (`86.3%`) pre-2025 and `87 / 91` (`95.6%`) in quarantined 2025–2026.
+- **M3 Variance-Ratio Local Hurst Satellite Gate (`18%` Budget):** Evaluates $`H_{a,t} \in [0.25, 0.85]`$ on the trailing `64` completed 4h bars (`k = 4`). Alt satellites qualify ONLY when $`H_{a,t} \gt 0.54`$, `trend_score > 0.15`, and $`H_{\text{BTC},t} \ge 0.48`$, ranked by `trend_score * H_t` (top 4 equal-weighted). Blocked `270 / 313` choppy weeks (`86.3%`) pre-2025 and `87 / 91` (`95.6%`) in quarantined 2025–2026.
 - **Diagnostic Insight:** Standalone V2 carries no H3 ATR stops or L7 Bull-Only HWM, explaining its `56.09%` MaxDD (`CER_5 = -0.77%`), whereas inside V7 (`TITAN-HYDRA`) removing M3 Hurst produces the single largest LOO utility drop of any module (`-3.03 pp CER_5`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 M3 Strictly Causal Rolling Variance-Ratio Local Hurst Estimator
 
-$$
+```math
 r_{1,j} = \ln C_j - \ln C_{j-1}, \qquad r_{k,j} = \ln C_j - \ln C_{j-k} \quad (k = 4,\; W = 64) \tag{1}
-$$
+```
 
-$$
+```math
 \hat{H}_t = \operatorname{clip}\!\left(\frac{\ln\!\left(\max\!\left(\frac{\widehat{\operatorname{Var}}(r_k)}{\widehat{\operatorname{Var}}(r_1)}, 10^{-6}\right)\right)}{2 \ln k},\; 0.25,\; 0.85\right) \tag{2}
-$$
+```
 
-$$
+```math
 \mathcal{S}_t^{\text{sat}} = \operatorname{Top}_4\!\left\{a \in \mathcal{U}_{12} \setminus \{\text{BTC},\text{ETH}\} : \hat{H}_{a,t} > 0.54 \;\land\; s_{a,t}^{\text{H2}} > 0.15 \;\land\; \hat{H}_{\text{BTC},t} \ge 0.48\right\} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\hat{H}_t$ | Causal rolling Variance-Ratio Local Hurst exponent (`> 0.54` persistent trend, `< 0.46` anti-persistent chop) |
-| $W = 64,\; k = 4$ | Trailing 64 completed 4h bars (`10.7` days) and 4-bar (`16h`) variance-ratio aggregation lag |
-| $\mathcal{S}_t^{\text{sat}}$ | Top-4 Hurst-qualified altcoin satellites ranked by $s_{a,t}^{\text{H2}} \cdot \hat{H}_{a,t}$ sharing `18% * m_SPRT` budget |
+| $`\hat{H}_t`$ | Causal rolling Variance-Ratio Local Hurst exponent (`> 0.54` persistent trend, `< 0.46` anti-persistent chop) |
+| $`W = 64,\; k = 4`$ | Trailing 64 completed 4h bars (`10.7` days) and 4-bar (`16h`) variance-ratio aggregation lag |
+| $`\mathcal{S}_t^{\text{sat}}`$ | Top-4 Hurst-qualified altcoin satellites ranked by $`s_{a,t}^{\text{H2}} \cdot \hat{H}_{a,t}`$ sharing `18% * m_SPRT` budget |
 
 ## 5. Governance & Research Firewall
 

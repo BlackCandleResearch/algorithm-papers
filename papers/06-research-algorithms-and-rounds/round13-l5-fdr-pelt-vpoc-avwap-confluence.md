@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l5-fdr-pelt-vpoc-avwap-confluence.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l5-fdr-pelt-vpoc-avwap-confluence/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Phorcys.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l5-fdr-pelt-vpoc-avwap-confluence/)
 
 # BCR-WP-165 · Phorcys
 
@@ -16,20 +16,20 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l5-fdr-pelt-vpoc-avwap-confluence.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l5-fdr-pelt-vpoc-avwap-confluence/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Phorcys.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l5-fdr-pelt-vpoc-avwap-confluence/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Discretionary chartists rely heavily on support/resistance shelves, Volume Point of Control (`VPOC`), `70%` Value Areas (`VAH/VAL`), and Anchored `VWAP` — yet unscreened technical levels suffer massive multiple-testing false discovery. **Round 13 Family L5 (Phorcys)** formalizes structural reference levels strictly causally by running Killick `PELT` changepoint detection on completed bars `closes[:t]`, screening every candidate shelf with Benjamini–Hochberg `FDR` ($q = 0.10$), and testing whether verified `VPOC/AVWAP` confluence sharpens `1h` breakouts and Hyperliquid `ALO` limit placement.
+Discretionary chartists rely heavily on support/resistance shelves, Volume Point of Control (`VPOC`), `70%` Value Areas (`VAH/VAL`), and Anchored `VWAP` — yet unscreened technical levels suffer massive multiple-testing false discovery. **Round 13 Family L5 (Phorcys)** formalizes structural reference levels strictly causally by running Killick `PELT` changepoint detection on completed bars `closes[:t]`, screening every candidate shelf with Benjamini–Hochberg `FDR` ($`q = 0.10`$), and testing whether verified `VPOC/AVWAP` confluence sharpens `1h` breakouts and Hyperliquid `ALO` limit placement.
 
 > *Does BH-`FDR` multiplicity screening eliminate spurious `PELT` reference shelves, and does verified `PELT + VPOC/VA70 + AVWAP` confluence improve `1h` breakout timing or `ALO` passive fill quality?*
 
 ## 2. Algorithm Specification
 
 - **Frozen New Parameters (`3 <= 3`):** `fdr_q = 0.10`, `pelt_penalty_scale = 6.0`, `shelf_front_run_bps = 1.5`.
-- **Causal `PELT` + BH-`FDR` Pipeline:** Minimizes $\sum \mathcal{C}(x_{(t_{m-1}+1):t_m}) + \beta_{\text{pen}} K$ strictly on `closes[:t]`, computes historical reaction $z$-stats / two-sided $p$-values per candidate level, and retains only levels clearing BH step-up $p_{(k)} \le (k/m) q$.
+- **Causal `PELT` + BH-`FDR` Pipeline:** Minimizes $`\sum \mathcal{C}(x_{(t_{m-1}+1):t_m}) + \beta_{\text{pen}} K`$ strictly on `closes[:t]`, computes historical reaction $`z`$-stats / two-sided $`p`$-values per candidate level, and retains only levels clearing BH step-up $`p_{(k)} \le (k/m) q`$.
 - **`ALO` Shelf Front-Running:** Places passive Hyperliquid `ALO` quotes `1.5 bp` ahead of FDR-confirmed liquidity shelves (`mean_alo_offset = 1.8978 bp`).
 - **Unpruned Matrix Coverage (`84` cells):** `82 VERIFIED` (`77` pre-2025 + `5` retro) + `2 BLOCKED` (`0` failed, `holdout_rows_parsed == 0`).
 
@@ -37,21 +37,21 @@ Discretionary chartists rely heavily on support/resistance shelves, Volume Point
 
 ### 3.1 Causal `PELT` Changepoint Objective, BH-`FDR` Step-Up & Anchored `VWAP`
 
-$$
+```math
 \min_{0 = t_0 < t_1 < \dots < t_K < t} \left\{ \sum_{m=1}^{K+1} \mathcal{C}_{L_2}\!\left(x_{(t_{m-1}+1):t_m}\right) + \beta_{\text{pen}} K \right\}, \qquad k^\star = \max\!\left\{k : p_{(k)} \le \frac{k}{m} q\right\} \tag{1}
-$$
+```
 
-$$
+```math
 \text{AVWAP}_{t^\star}(t) = \frac{\sum_{u=t^\star}^{t} P_u^{\text{typ}} V_u}{\sum_{u=t^\star}^{t} V_u} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathcal{C}_{L_2}, \beta_{\text{pen}}$ | Causal `PELT` quadratic segment cost and penalty scale (`6.0`) |
-| $q, k^\star$ | Benjamini–Hochberg `FDR` control level (`0.10`) and number of confirmed shelves (`81/1,013` raw = `93.28%` rejection) |
-| $\text{AVWAP}_{t^\star}(t)$ | Volume-weighted average price anchored strictly at the most recent FDR-confirmed `PELT` changepoint $t^\star$ |
+| $`\mathcal{C}_{L_2}, \beta_{\text{pen}}`$ | Causal `PELT` quadratic segment cost and penalty scale (`6.0`) |
+| $`q, k^\star`$ | Benjamini–Hochberg `FDR` control level (`0.10`) and number of confirmed shelves (`81/1,013` raw = `93.28%` rejection) |
+| $`\text{AVWAP}_{t^\star}(t)`$ | Volume-weighted average price anchored strictly at the most recent FDR-confirmed `PELT` changepoint $`t^\star`$ |
 
 ## 5. Governance & Research Firewall
 

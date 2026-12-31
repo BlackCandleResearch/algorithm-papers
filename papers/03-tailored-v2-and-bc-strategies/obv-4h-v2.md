@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/obv-4h-v2.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/obv-4h-v2/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Oceanus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/obv-4h-v2/)
 
 # BCR-WP-037 · Oceanus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/obv-4h-v2.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/obv-4h-v2/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Oceanus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/obv-4h-v2/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,49 +26,49 @@ OBV V2 is a 4-hour BTC/USD On-Balance Volume moving-average crossover strategy (
 
 ## 2. Algorithm Specification
 
-- **Entry Rule:** While flat (and after `C2c` `off_then_on` OBV spread reset), enter long via `HarTiltM3Sizer` + `MicrostructureExecutionRouter` when $\text{SMA}_5(B)_t > \text{SMA}_{150}(B)_t$ over a 150-bar window with valid `v2.3` nonnegative volumes ($V_i \ge 0$).
-- **Ordinary Exit Rule (`obv_sma5_at_or_below_sma150_v23_nonneg_volume`):** 100% ordinary exit (`obv_sma5_at_or_below_sma150_v23_nonneg_volume`) when $\text{SMA}_5(B)_t \le \text{SMA}_{150}(B)_t$ on a completed 4h bar close.
-- **Protective Stop (`wide_max_3p5_atr14_4h_or_8pct_capped_12pct_1m_and_bid`):** Immutable per-lot wide catastrophe stop $P_{\text{stop}} = \text{round\_tick}_{\downarrow}\bigl(\operatorname{clip}(P_{\text{fill}} - 3.5\cdot\text{ATR}_{14,4\text{h}},\; 0.88\,P_{\text{fill}},\; 0.92\,P_{\text{fill}})\bigr)$ (`8%–12%` room, `stop_mode = wide_catastrophe_atr`), monitored on `1m` lows and fresh live bid.
+- **Entry Rule:** While flat (and after `C2c` `off_then_on` OBV spread reset), enter long via `HarTiltM3Sizer` + `MicrostructureExecutionRouter` when $`\text{SMA}_5(B)_t \gt \text{SMA}_{150}(B)_t`$ over a 150-bar window with valid `v2.3` nonnegative volumes ($`V_i \ge 0`$).
+- **Ordinary Exit Rule (`obv_sma5_at_or_below_sma150_v23_nonneg_volume`):** 100% ordinary exit (`obv_sma5_at_or_below_sma150_v23_nonneg_volume`) when $`\text{SMA}_5(B)_t \le \text{SMA}_{150}(B)_t`$ on a completed 4h bar close.
+- **Protective Stop (`wide_max_3p5_atr14_4h_or_8pct_capped_12pct_1m_and_bid`):** Immutable per-lot wide catastrophe stop $`P_{\text{stop}} = \text{round\_tick}_{\downarrow}\bigl(\operatorname{clip}(P_{\text{fill}} - 3.5\cdot\text{ATR}_{14,4\text{h}},\; 0.88\,P_{\text{fill}},\; 0.92\,P_{\text{fill}})\bigr)`$ (`8%–12%` room, `stop_mode = wide_catastrophe_atr`), monitored on `1m` lows and fresh live bid.
 - **Post-Sale `C2c` Re-Entry Reset:** `c2c_off_then_on_obv_spread_reset` (protective exits remain independent and never blocked by entry gates).
 - **`M100` Dust Sweep & Lot Accounting:** `per_lot_independent_stops = True`, `prefer_1m_stops = True`, `can_emit_full_exit = True`, `uses_microstructure_router = True`. Sub-minimum residuals are swept cleanly via `M100` dust sweep.
 - **Explicitly Banned / Falsified Exits:** `2atr_4h_tight_stop`, `2atr_4h_trail`
 
 ## 3. Mathematical Formulation
 
-Over the trailing $N = 150$ completed `4h` bars ($k = 0, \dots, 149$) with closes $C_k$ and nonnegative volumes $V_k \ge 0$ (`v2.3`):
+Over the trailing $`N = 150`$ completed `4h` bars ($`k = 0, \dots, 149`$) with closes $`C_k`$ and nonnegative volumes $`V_k \ge 0`$ (`v2.3`):
 
-**On-Balance Volume Path (translation-invariant seed $B_0 = 0$):**
+**On-Balance Volume Path (translation-invariant seed $`B_0 = 0`$):**
 
-$$
+```math
 B_0 = 0, \qquad B_k = B_{k-1} + V_k \cdot \operatorname{sign}(C_k - C_{k-1}), \quad k = 1, \dots, 149 \tag{1}
-$$
+```
 
-(where $\operatorname{sign}(0) = 0$ and $V_k = 0$ adds exact-zero$ without freezing the window).
+(where $`\operatorname{sign}(0) = 0`$ and $`V_k = 0`$ adds exact-zero$ without freezing the window).
 
 **Fast/Slow OBV Crossover Condition:**
 
-$$
+```math
 \text{Bull}_t = \mathbf{1}\!\left\{\frac{1}{5}\sum_{j=145}^{149} B_j > \frac{1}{150}\sum_{j=0}^{149} B_j\right\} \iff \mathbf{1}\!\left\{30 \sum_{j=145}^{149} B_j > \sum_{j=0}^{149} B_j\right\} \tag{2}
-$$
+```
 
 **Entry, Ordinary Exit & Clamped Wide Stop:**
 
-$$
+```math
 \text{Enter}_t = \mathbf{1}\{\text{flat}_t \land \text{reset}_t \land \text{Bull}_t\}, \qquad \text{Exit}_t = \mathbf{1}\{\text{held}_t \land \neg\text{Bull}_t\} \tag{3}
-$$
+```
 
-$$
+```math
 P_{\text{stop},j} = \text{round\_tick}_{\downarrow}\Bigl(\operatorname{clip}\bigl(P_{\text{fill},j} - 3.5\,\text{ATR}_{14,4\text{h}}, \; 0.88\,P_{\text{fill},j}, \; 0.92\,P_{\text{fill},j}\bigr)\Bigr) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $B_k$ | Cumulative On-Balance Volume over the trailing 150-bar window (seeded at $B_0 = 0$) |
-| $V_k$ | Completed `4h` bar base volume ($V_k \ge 0$ under Timing Contract `v2.3`) |
-| $\text{ATR}_{14,4\text{h}}$ | 14-bar Wilder Average True Range on completed `4h` bars |
-| $P_{\text{stop},j}$ | Lot $j$ immutable catastrophe stop clamped to `[8%, 12%]` below fill |
+| $`B_k`$ | Cumulative On-Balance Volume over the trailing 150-bar window (seeded at $`B_0 = 0`$) |
+| $`V_k`$ | Completed `4h` bar base volume ($`V_k \ge 0`$ under Timing Contract `v2.3`) |
+| $`\text{ATR}_{14,4\text{h}}`$ | 14-bar Wilder Average True Range on completed `4h` bars |
+| $`P_{\text{stop},j}`$ | Lot $`j`$ immutable catastrophe stop clamped to `[8%, 12%]` below fill |
 
 ## 5. Governance & Research Firewall
 

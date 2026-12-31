@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round15-v6-hl4-bear-perp-hedge-l1-chop-m4-vol-skew.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v6-hl4-bear-perp-hedge-l1-chop-m4-vol-skew/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Bellona.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v6-hl4-bear-perp-hedge-l1-chop-m4-vol-skew/)
 
 # BCR-WP-174 · Bellona
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round15-v6-hl4-bear-perp-hedge-l1-chop-m4-vol-skew.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v6-hl4-bear-perp-hedge-l1-chop-m4-vol-skew/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Bellona.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v6-hl4-bear-perp-hedge-l1-chop-m4-vol-skew/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,29 +28,29 @@ Round 12 `HL4` (`Neoptolemus`) demonstrated strong bear-market protection but bl
 
 ## 2. Algorithm Specification
 
-- **M4 Causal Vol-Skew Risk Dial (`[0.40, 1.0]`):** Compares short (`36`-bar = `6d`) vs long (`180`-bar = `30d`) 4h realized vol and downside-to-upside semi-variance ratio $\rho_{\text{skew}} = \sqrt{\overline{r_-^2} / \overline{r_+^2}}$, scaling long weights by $d_t = \operatorname{clip}(1 - 0.55(\sigma_s - 0.72)_+ - 0.25(\sigma_s/\sigma_l - 1.35)_+ - 0.22(\rho_{\text{skew}} - 1.25)_+, 0.40, 1.0)$.
-- **L1/M3 Chop-Gated Bear Perp Short (`<= 0.28x`):** Activates a strictly causal lagged BTC perpetual short weight $w_t^{\text{short}} = \min(0.28, 0.50(p_{\text{bear}} - 0.50))$ ONLY when $p_{\text{bear}} > 0.68$ AND $H_{\text{BTC},t} \ge 0.48$ (and forces spot longs to `0.0` whenever the hedge is active). Blocked `7` choppy whipsaw weeks pre-2025 (`10` active hedge weeks) and `2` choppy weeks in retro (`3` active).
-- **Verified Fee-Charged Overlay:** Charges exact one-way perpetual fee drag $|w_t^{\text{short}} - w_{t-1}^{\text{short}}| \cdot \max(1.5, \text{fee\_bps})/10^4$ on every short change strictly from `t-1` completed decisions.
+- **M4 Causal Vol-Skew Risk Dial (`[0.40, 1.0]`):** Compares short (`36`-bar = `6d`) vs long (`180`-bar = `30d`) 4h realized vol and downside-to-upside semi-variance ratio $`\rho_{\text{skew}} = \sqrt{\overline{r_-^2} / \overline{r_+^2}}`$, scaling long weights by $`d_t = \operatorname{clip}(1 - 0.55(\sigma_s - 0.72)_+ - 0.25(\sigma_s/\sigma_l - 1.35)_+ - 0.22(\rho_{\text{skew}} - 1.25)_+, 0.40, 1.0)`$.
+- **L1/M3 Chop-Gated Bear Perp Short (`<= 0.28x`):** Activates a strictly causal lagged BTC perpetual short weight $`w_t^{\text{short}} = \min(0.28, 0.50(p_{\text{bear}} - 0.50))`$ ONLY when $`p_{\text{bear}} \gt 0.68`$ AND $`H_{\text{BTC},t} \ge 0.48`$ (and forces spot longs to `0.0` whenever the hedge is active). Blocked `7` choppy whipsaw weeks pre-2025 (`10` active hedge weeks) and `2` choppy weeks in retro (`3` active).
+- **Verified Fee-Charged Overlay:** Charges exact one-way perpetual fee drag $`\vert w_t^{\text{short}} - w_{t-1}^{\text{short}}\vert \cdot \max(1.5, \text{fee\_bps})/10^4`$ on every short change strictly from `t-1` completed decisions.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 M4 Causal Vol-Skew Crash-Precursor Dial & Chop-Gated Bear Perp Overlay
 
-$$
+```math
 \rho_{\text{skew},t} = \sqrt{\frac{\operatorname{mean}(r_s^2 \mid r_s < 0)}{\max(\operatorname{mean}(r_s^2 \mid r_s > 0), 10^{-10})}}, \qquad d_t^{\text{M4}} = \operatorname{clip}\!\left(1 - 0.55(\sigma_s - 0.72)_+ - 0.25\left(\frac{\sigma_s}{\sigma_l} - 1.35\right)_+ - 0.22(\rho_{\text{skew},t} - 1.25)_+,\; 0.40,\; 1.0\right) \tag{1}
-$$
+```
 
-$$
+```math
 w_t^{\text{short}} = \mathbf{1}\{p_{\text{bear},t} > 0.68 \;\land\; \hat{H}_{\text{BTC},t} \ge 0.48\} \cdot \min\!\left(0.28,\; 0.50(p_{\text{bear},t} - 0.50)\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\rho_{\text{skew},t}$ | Causal 6-day (`36`-bar 4h) downside-to-upside root semi-variance asymmetry ratio |
-| $d_t^{\text{M4}} \in [0.40, 1.0]$ | M4 Vol-Skew risk dial (`CALM >= 0.88`, `ELEVATED_SKEW >= 0.68`, `CRASH_PRECURSOR < 0.68`) |
-| $w_t^{\text{short}} \le 0.28$ | Liquidation-immune unlevered BTC bear-perp hedge gated OFF whenever $\hat{H}_{\text{BTC},t} < 0.48$ |
+| $`\rho_{\text{skew},t}`$ | Causal 6-day (`36`-bar 4h) downside-to-upside root semi-variance asymmetry ratio |
+| $`d_t^{\text{M4}} \in [0.40, 1.0]`$ | M4 Vol-Skew risk dial (`CALM >= 0.88`, `ELEVATED_SKEW >= 0.68`, `CRASH_PRECURSOR < 0.68`) |
+| $`w_t^{\text{short}} \le 0.28`$ | Liquidation-immune unlevered BTC bear-perp hedge gated OFF whenever $`\hat{H}_{\text{BTC},t} \lt 0.48`$ |
 
 ## 5. Governance & Research Firewall
 

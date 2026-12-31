@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c3-proven-oscillators-mama-svapo-sqzmom-frontier-v3.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c3-proven-oscillators-mama-svapo-sqzmom-frontier-v3/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Thalia.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c3-proven-oscillators-mama-svapo-sqzmom-frontier-v3/)
 
 # BCR-WP-187 · Thalia
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c3-proven-oscillators-mama-svapo-sqzmom-frontier-v3.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c3-proven-oscillators-mama-svapo-sqzmom-frontier-v3/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Thalia.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c3-proven-oscillators-mama-svapo-sqzmom-frontier-v3/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,25 +36,25 @@ Stage A of Phase 17 benchmarked all 12 proven Personal Bot strategies standalone
 
 ### 3.1 Four-Oscillator Adaptive Signal Consensus & Frontier V3 Allocation
 
-$$
+```math
 V_{i,t} = 0.30\,\operatorname{sgn}(\text{MAMA}_{i,t} - \text{FAMA}_{i,t}) + 0.35\,R^{(8\text{-MA})}_{i,t} + 0.20\,\tanh(\text{SVAPO}_{i,t}) + 0.15\,\tanh(\text{SqzMom}_{i,t}) \tag{1}
-$$
+```
 
-$$
+```math
 R^{(8\text{-MA})}_{i,t} = \frac{0.55}{8}\sum_{m=1}^{8}\operatorname{sgn}(C_{i,t} - \text{EMA}_{s_m,t}) + \frac{0.45}{7}\sum_{m=1}^{7}\operatorname{sgn}(\text{EMA}_{s_m,t} - \text{EMA}_{s_{m+1},t}) \tag{2}
-$$
+```
 
-$$
+```math
 w^{\text{raw}}_{i,t} = \operatorname{clip}\!\left(\mathbf{1}_{V_{i,t} > 0.12}\cdot \operatorname{clip}\!\left(\frac{0.28}{\max(\hat{\sigma}^{\text{YZ-HAR}}_{i,t}, 0.20)}, 0.12, 0.52\right)\cdot \operatorname{clip}(0.80 + 0.45 V_{i,t}, 0.60, 1.20)\cdot m_H(\hat{H}_{i,t}),\; 0,\; 0.56\right) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{MAMA}_{i,t}, \text{FAMA}_{i,t}$ | Strictly causal Ehlers Hilbert-transform MESA Adaptive Moving Average (`fast = 0.50`, `slow = 0.05`) |
-| $R^{(8\text{-MA})}_{i,t}$ | Black Candle 8-EMA ribbon consensus across geometric span multipliers `(1, 2, 3, 5, 8, 12, 18, 26)` |
-| $\text{SVAPO}_{i,t}, \text{SqzMom}_{i,t}$ | Heikin-Ashi short-term price-momentum oscillator and LazyBear Bollinger-inside-Keltner Squeeze Momentum |
+| $`\text{MAMA}_{i,t}, \text{FAMA}_{i,t}`$ | Strictly causal Ehlers Hilbert-transform MESA Adaptive Moving Average (`fast = 0.50`, `slow = 0.05`) |
+| $`R^{(8\text{-MA})}_{i,t}`$ | Black Candle 8-EMA ribbon consensus across geometric span multipliers `(1, 2, 3, 5, 8, 12, 18, 26)` |
+| $`\text{SVAPO}_{i,t}, \text{SqzMom}_{i,t}`$ | Heikin-Ashi short-term price-momentum oscillator and LazyBear Bollinger-inside-Keltner Squeeze Momentum |
 
 ## 5. Governance & Research Firewall
 
@@ -71,7 +71,7 @@ $$
 3. **Takaishi, T. (2019).** *Rough Volatility and Trading Volume of Bitcoin.* Asia-Pacific Financial Markets / arXiv
 4. **Baillie, R. T., Calonaci, F., Cho, D., & Rho, S. (2019).** *Long Memory, Realized Volatility and Heterogeneous Autoregressive Models.* J. Time Ser. Anal.
 5. **Muhle-Karbe, J., Reppen, M., & Soner, H. M. (2017).** *A Primer on Portfolio Choice with Small Transaction Costs.* Annu. Rev. Financ. Econ. (DOI: `10.1146/annurev-financial-110716-032534`)
-6. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII
+6. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII
 7. **Leung, T., & Li, X. (2015).** *Optimal Mean Reversion Trading with Transaction Costs and Stop-Loss Exit.* Int. J. Theor. Appl. Finance
 8. **Romano, J. P., & Wolf, M. (2005).** *Stepwise Multiple Testing as Formalized Data Snooping.* (DOI: `10.1111/j.1468-0262.2005.00615.x`)
 9. **Politis, D. N., & White, H. (2004).** *Automatic Block-Length Selection for the Dependent Bootstrap.* (DOI: `10.1081/ETC-120028836`)

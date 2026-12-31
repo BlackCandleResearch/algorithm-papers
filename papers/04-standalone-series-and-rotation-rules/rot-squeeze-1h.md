@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/rot-squeeze-1h.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-squeeze-1h/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Boreas.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/rot-squeeze-1h/)
 
 # BCR-WP-046 · Boreas
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/rot-squeeze-1h.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-squeeze-1h/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Boreas.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/rot-squeeze-1h/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -27,38 +27,38 @@
 ## 2. Algorithm Specification
 
 - **Frozen Module Provenance:** `paper/` (initial SHA-256 `32de18bbae760135d6e345a5c6eb4a95d83481311d44261646096b4d0b925a02`, `LOOKBACK = 64` consecutive UTC candles).
-- **Entry Rule:** Require 3 preceding bars (`t-1`, `t-2`, `t-3`) strictly compressed (`|mid_BB - EMA20| + 2σ_BB < 1.5×ATR14`), then $C_t > \max_{j=1}^{20} H_{t-j} + 0.25\,\text{ATR}_{14}$ AND $V_t > \frac{1}{20}\sum_{j=1}^{20} V_{t-j}$. Room screen uses volatility scale $T_t = C_t + 3\,\text{ATR}_{14}$ (screening only, not a take-profit cap).
-- **Ordinary Exit Rule:** Ordinary exit when $C_t < \text{EMA}_{20,\text{prior}}$, or caller-enforced `MAX_BARS = 48` (`48h`).
-- **Protective Stop:** $P_{\text{stop}} = \min(C_t - 2.0\,\text{ATR}_{14},\; 0.9925\,C_t)$; rejected if $P_{\text{stop}} < 0.94\,C_t$.
+- **Entry Rule:** Require 3 preceding bars (`t-1`, `t-2`, `t-3`) strictly compressed (`|mid_BB - EMA20| + 2σ_BB < 1.5×ATR14`), then $`C_t \gt \max_{j=1}^{20} H_{t-j} + 0.25\,\text{ATR}_{14}`$ AND $`V_t \gt \frac{1}{20}\sum_{j=1}^{20} V_{t-j}`$. Room screen uses volatility scale $`T_t = C_t + 3\,\text{ATR}_{14}`$ (screening only, not a take-profit cap).
+- **Ordinary Exit Rule:** Ordinary exit when $`C_t \lt \text{EMA}_{20,\text{prior}}`$, or caller-enforced `MAX_BARS = 48` (`48h`).
+- **Protective Stop:** $`P_{\text{stop}} = \min(C_t - 2.0\,\text{ATR}_{14},\; 0.9925\,C_t)`$; rejected if $`P_{\text{stop}} \lt 0.94\,C_t`$.
 - **Shared Execution Boundaries:** Caller enforces fill timing, deduplication, `MAX_BARS`, and independent protective stop evaluation. Missing bars, gaps, duplicates, or zero-volume signal pairs fail closed.
 
 ## 3. Mathematical Formulation
 
-At bar $k$, define strict Bollinger-inside-Keltner envelope compression:
+At bar $`k`$, define strict Bollinger-inside-Keltner envelope compression:
 
-$$
+```math
 \text{Compressed}(k) = \mathbf{1}\!\left\{\bigl|\mu_{20,k} - \text{EMA}_{20,k}\bigr| + 2\sigma_{20,k} < 1.5\,\text{ATR}_{14,k}\right\} \tag{1}
-$$
+```
 
 **3-Bar Squeeze Release Breakout Entry:**
 
-$$
+```math
 \text{Trigger}_t = \mathbf{1}\!\left\{\bigwedge_{i=1}^{3}\text{Compressed}(t-i) \;\land\; C_t > \max_{j=1}^{20} H_{t-j} + 0.25\,\text{ATR}_{14,\text{prior}} \;\land\; V_t > \frac{1}{20}\sum_{j=1}^{20} V_{t-j}\right\} \tag{2}
-$$
+```
 
 **EMA Trend-Break Exit & 2-ATR Stop:**
 
-$$
+```math
 P_{\text{stop}} = \min\!\bigl(C_t - 2.0\,\text{ATR}_{14,\text{prior}},\; 0.9925\,C_t\bigr), \qquad \text{Exit}_t = \mathbf{1}\{C_t < \text{EMA}_{20,t-1}\} \quad (\text{or } h_t \ge 48) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{Compressed}(k)$ | Exact inclusion of Bollinger `[μ-2σ, μ+2σ]` strictly inside Keltner `[EMA20-1.5 ATR, EMA20+1.5 ATR]` |
-| $\text{ATR}_{14,\text{prior}}$ | 14-bar simple average true range prior to bar $t$ |
-| $T_t = C_t + 3\,\text{ATR}$ | Volatility scale used purely for the `>= 1.25%` room screen (never caps upside profits) |
+| $`\text{Compressed}(k)`$ | Exact inclusion of Bollinger `[μ-2σ, μ+2σ]` strictly inside Keltner `[EMA20-1.5 ATR, EMA20+1.5 ATR]` |
+| $`\text{ATR}_{14,\text{prior}}`$ | 14-bar simple average true range prior to bar $`t`$ |
+| $`T_t = C_t + 3\,\text{ATR}`$ | Volatility scale used purely for the `>= 1.25%` room screen (never caps upside profits) |
 
 ## 5. Governance & Research Firewall
 

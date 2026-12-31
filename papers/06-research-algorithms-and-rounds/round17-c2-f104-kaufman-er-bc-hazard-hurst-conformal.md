@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c2-f104-kaufman-er-bc-hazard-hurst-conformal.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c2-f104-kaufman-er-bc-hazard-hurst-conformal/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Phoebe.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c2-f104-kaufman-er-bc-hazard-hurst-conformal/)
 
 # BCR-WP-186 · Phoebe
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c2-f104-kaufman-er-bc-hazard-hurst-conformal.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c2-f104-kaufman-er-bc-hazard-hurst-conformal/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Phoebe.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c2-f104-kaufman-er-bc-hazard-hurst-conformal/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,33 +28,33 @@
 
 ## 2. Algorithm Specification
 
-- **`F104` Multi-Scale Efficiency & Asymmetric Semivolatility (`compute_f104_er_semivol_series`):** Computes geometric Kaufman efficiency $\text{ER}_{\text{geo}} = (\text{ER}_{12}\cdot\text{ER}_{36}\cdot\text{ER}_{72})^{1/3}$ and asymmetric log-semivolatility $\text{asym\_sv} = \frac{1}{2}\ln((v^+ + \varepsilon)/(v^- + \varepsilon))$ over `36` scaled bars, flagging clean directional bulls while blocking high-ER downside crash cascades.
-- **Purged Own-BTC Crash Hazard (`OwnBTCCrashHazard4h1h`) & `M60` Panic Damper:** Evaluates strictly own-BTC `[r_1h, r_4h, r_24h, rv_24h]` standardized on embargo-purged prior history (R-37 altcoin-free) to compute logistic hazard $p_{\text{drop}}$ vs causal rolling threshold $\tau_{99}$ (`0.35x` fire / `0.70x` warn / `1.0x` normal), plus a `0.45x` `M60` panic damper whenever `S=-1, M=+1` coincides with `asym_sv < -0.25`.
+- **`F104` Multi-Scale Efficiency & Asymmetric Semivolatility (`compute_f104_er_semivol_series`):** Computes geometric Kaufman efficiency $`\text{ER}_{\text{geo}} = (\text{ER}_{12}\cdot\text{ER}_{36}\cdot\text{ER}_{72})^{1/3}`$ and asymmetric log-semivolatility $`\text{asym\_sv} = \frac{1}{2}\ln((v^+ + \varepsilon)/(v^- + \varepsilon))`$ over `36` scaled bars, flagging clean directional bulls while blocking high-ER downside crash cascades.
+- **Purged Own-BTC Crash Hazard (`OwnBTCCrashHazard4h1h`) & `M60` Panic Damper:** Evaluates strictly own-BTC `[r_1h, r_4h, r_24h, rv_24h]` standardized on embargo-purged prior history (R-37 altcoin-free) to compute logistic hazard $`p_{\text{drop}}`$ vs causal rolling threshold $`\tau_{99}`$ (`0.35x` fire / `0.70x` warn / `1.0x` normal), plus a `0.45x` `M60` panic damper whenever `S=-1, M=+1` coincides with `asym_sv < -0.25`.
 - **Four-Clock Matrix Verdict (`15m/1h/4h/1d`):** `15m` (`+2.41% CER_5`, `74.88x` turnover) proves intraday micro-noise destroys edge even at 4 bp; `1h` (`+13.14%`) recovers half the edge; `4h` (`+31.78% CER_5`, `20.62%` DD, `+22.91%` WF OOS) is the unmatched risk-adjusted sweet spot; `1d` (`+34.37% CER_5`, `standardized notional`) posts higher raw wealth at nearly double the drawdown (`40.66%` DD, `+15.73%` WF OOS).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 `F104` Multi-Scale Kaufman ER, Purged Own-BTC Logistic Crash Hazard & Conformal-Hurst Sizing
 
-$$
+```math
 \text{ER}_{\text{geo},t} = \left(\text{ER}_{12,t}\cdot \text{ER}_{36,t}\cdot \text{ER}_{72,t}\right)^{1/3}, \qquad \text{asym\_sv}_{t} = \frac{1}{2}\ln\!\left(\frac{\bar{v}^+_{36,t} + \varepsilon}{\bar{v}^-_{36,t} + \varepsilon}\right) \tag{1}
-$$
+```
 
-$$
+```math
 p^{\text{BTC}}_{\text{drop},t} = \sigma\!\left(-3.20 - 0.95\,z^{(1h)}_{t} - 1.15\,z^{(4h)}_{t} - 0.65\,z^{(24h)}_{t} + 0.90\,z^{(\text{rv24})}_{t}\right), \qquad \tau_{99,t} = \operatorname{clip}(\mu_{\text{purged}} + 2.40\,\sigma_{\text{purged}},\, 0.12,\, 0.85) \tag{2}
-$$
+```
 
-$$
+```math
 w^{\text{raw}}_{i,t} = \operatorname{clip}\!\left(\mathbf{1}_{\text{bull}\land\neg\text{crash}}\cdot \operatorname{clip}\!\left(\frac{0.28}{\max(\hat{\sigma}^{\text{YZ-HAR}}_{i,t}, 0.20)}, 0.12, 0.52\right)\cdot m_H(\hat{H}_{i,t})\cdot d^{\text{conf}}_{i,t}\cdot m_{\text{ER},i,t}\cdot d^{\text{BTC}}_{\text{haz},t}\cdot d^{\text{M60}}_{i,t},\; 0,\; 0.56\right) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{ER}_{\text{geo},t}, \text{asym\_sv}_t$ | Geometric multi-scale Kaufman Efficiency Ratio (`12/36/72` bars) and upside-vs-downside log-semivolatility ratio |
-| $p^{\text{BTC}}_{\text{drop},t}, d^{\text{BTC}}_{\text{haz},t}$ | Embargo-purged own-BTC logistic crash probability and hazard dial (`0.35` on fire, `0.70` on warn, `1.0` normal) |
-| $m_H(\hat{H}_{i,t}), d^{\text{conf}}_{i,t}, d^{\text{M60}}_{i,t}$ | Multi-lag Local Hurst v3 multiplier (`[0.58, 1.24]`), adaptive conformal width dial (`floor = 0.58`), and `M60` panic damper (`0.45` on high-magnitude downside impulse) |
+| $`\text{ER}_{\text{geo},t}, \text{asym\_sv}_t`$ | Geometric multi-scale Kaufman Efficiency Ratio (`12/36/72` bars) and upside-vs-downside log-semivolatility ratio |
+| $`p^{\text{BTC}}_{\text{drop},t}, d^{\text{BTC}}_{\text{haz},t}`$ | Embargo-purged own-BTC logistic crash probability and hazard dial (`0.35` on fire, `0.70` on warn, `1.0` normal) |
+| $`m_H(\hat{H}_{i,t}), d^{\text{conf}}_{i,t}, d^{\text{M60}}_{i,t}`$ | Multi-lag Local Hurst v3 multiplier (`[0.58, 1.24]`), adaptive conformal width dial (`floor = 0.58`), and `M60` panic damper (`0.45` on high-magnitude downside impulse) |
 
 ## 5. Governance & Research Firewall
 

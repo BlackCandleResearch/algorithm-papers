@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round18-u4-exhaustive-cpcv-6221-and-romano-wolf-spa-5000.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u4-exhaustive-cpcv-6221-and-romano-wolf-spa-5000/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Astraea.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u4-exhaustive-cpcv-6221-and-romano-wolf-spa-5000/)
 
 # BCR-WP-196 · Astraea
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round18-u4-exhaustive-cpcv-6221-and-romano-wolf-spa-5000.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u4-exhaustive-cpcv-6221-and-romano-wolf-spa-5000/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Astraea.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u4-exhaustive-cpcv-6221-and-romano-wolf-spa-5000/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,33 +28,33 @@
 
 ## 2. Algorithm Specification
 
-- **Exhaustive Vectorized Purged CPCV (`run_parallel_cpcv`):** Partitions the aligned `(T, 16)` return matrix into $N \in \{16, 18, 20\}$ contiguous blocks, selects all $\binom{N}{k}$ test combinations ($k \in \{3, 4\}$), purges a symmetric `7`-day embargo around every test boundary (`[s - 7, e + 7)`), selects the in-sample `CER_5` leader $m^* = \arg\max_m \operatorname{CER}_5^{\text{IS}}(m)$, evaluates its OOS rank $\omega_c \in (0, 1)$, and accumulates $\text{PBO} = \Pr(\operatorname{logit}(\omega_c) < 0)$ and $\Pr(\operatorname{CER}_5^{\text{OOS}} < 0)$.
-- **Exact Quadratic-Utility Stationary Block Bootstrap (`run_parallel_bootstrap_romano_wolf`):** Transforms daily returns into per-day quadratic certainty-equivalent utility $u_{t,m} = r_{t,m} - 2.5(r_{t,m} - \bar{r}_m)^2$ (whose annualized mean equals exact `CER_5`), forms centered differentials $d_{t,m} - \bar{d}_m$ against `BTC B&H`, resamples circular geometric blocks (`p_stop = 1/10`), and enforces monotonic step-down Romano–Wolf adjusted $p$-values plus Hansen SPA $p_{\text{SPA}}$.
+- **Exhaustive Vectorized Purged CPCV (`run_parallel_cpcv`):** Partitions the aligned `(T, 16)` return matrix into $`N \in \{16, 18, 20\}`$ contiguous blocks, selects all $`\binom{N}{k}`$ test combinations ($`k \in \{3, 4\}`$), purges a symmetric `7`-day embargo around every test boundary (`[s - 7, e + 7)`), selects the in-sample `CER_5` leader $`m^* = \arg\max_m \operatorname{CER}_5^{\text{IS}}(m)`$, evaluates its OOS rank $`\omega_c \in (0, 1)`$, and accumulates $`\text{PBO} = \Pr(\operatorname{logit}(\omega_c) \lt 0)`$ and $`\Pr(\operatorname{CER}_5^{\text{OOS}} \lt 0)`$.
+- **Exact Quadratic-Utility Stationary Block Bootstrap (`run_parallel_bootstrap_romano_wolf`):** Transforms daily returns into per-day quadratic certainty-equivalent utility $`u_{t,m} = r_{t,m} - 2.5(r_{t,m} - \bar{r}_m)^2`$ (whose annualized mean equals exact `CER_5`), forms centered differentials $`d_{t,m} - \bar{d}_m`$ against `BTC B&H`, resamples circular geometric blocks (`p_stop = 1/10`), and enforces monotonic step-down Romano–Wolf adjusted $`p`$-values plus Hansen SPA $`p_{\text{SPA}}`$.
 - **Honest Scientific Finding:** While `4 / 16` arms clear strict FWER `< 0.05` and Hansen SPA clears at `p = 0.03059`, `PBO` sits honestly at `27.94%–33.04%` (with `P05` OOS `CER_5` `-12.90%..-18.27%` in adverse regime splits), proving meaningful selection variance remains across 16 correlated arms.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Purged CPCV Logit & Quadratic-Utility Romano–Wolf / Hansen SPA
 
-$$
+```math
 \lambda_c = \ln\!\left(\frac{\omega_c}{1 - \omega_c}\right), \qquad \operatorname{PBO} = \frac{1}{|\mathcal{C}|}\sum_{c \in \mathcal{C}} \mathbf{1}(\lambda_c < 0), \qquad |\mathcal{C}| \in \{560,\, 816,\, 4845\} \tag{1}
-$$
+```
 
-$$
+```math
 u_{t,m} = r_{t,m} - \frac{\gamma}{2}(r_{t,m} - \bar{r}_m)^2 \;\;(\gamma = 5), \qquad d_{t,m} = u_{t,m} - u_{t,\text{BTC}}, \qquad t_m = \frac{\bar{d}_m}{\hat{s}_{d,m}/\sqrt{T}} \tag{2}
-$$
+```
 
-$$
+```math
 p_m^{\text{RW}} = \max_{j \le \text{rank}(m)} \frac{1 + \sum_{b=1}^{5000} \mathbf{1}\!\left(\max_{k \in \mathcal{R}_j} t_{k}^{*(b)} \ge t_{(j)}\right)}{5001}, \qquad p_{\text{SPA}} = \frac{1 + \sum_{b=1}^{5000} \mathbf{1}\!\left(\max_k t_k^{*(b)} \ge \max_k t_k\right)}{5001} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\omega_c, \lambda_c$ | Relative OOS `CER_5` rank of the IS-winning arm on purged split $c$ and its log-odds $\lambda_c$ |
-| $u_{t,m}$ | Per-day quadratic utility whose annualized mean $365.25\,\bar{u}_m \times 100\%$ equals exact `CER_5` |
-| $p_m^{\text{RW}}, p_{\text{SPA}}$ | Monotonicity-enforced Romano–Wolf StepM FWER $p$-value and Hansen SPA global null $p$-value |
+| $`\omega_c, \lambda_c`$ | Relative OOS `CER_5` rank of the IS-winning arm on purged split $`c`$ and its log-odds $`\lambda_c`$ |
+| $`u_{t,m}`$ | Per-day quadratic utility whose annualized mean $`365.25\,\bar{u}_m \times 100\%`$ equals exact `CER_5` |
+| $`p_m^{\text{RW}}, p_{\text{SPA}}`$ | Monotonicity-enforced Romano–Wolf StepM FWER $`p`$-value and Hansen SPA global null $`p`$-value |
 
 ## 5. Governance & Research Firewall
 

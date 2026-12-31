@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/c2c-reentry-state-machine.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/c2c-reentry-state-machine/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Phoenix.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/c2c-reentry-state-machine/)
 
 # BCR-WP-004 · Phoenix
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/c2c-reentry-state-machine.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/c2c-reentry-state-machine/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Phoenix.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/c2c-reentry-state-machine/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -43,8 +43,8 @@
 2. **Whole Post-Sale Bar & Gap Check:** Reject if `bar_open_times[-1] < sold_epoch` (bar opened before the sale) or if `bar_open_times[-1] + bar_width_seconds != decision_ts` (outage gap at the decision boundary).
 3. **Mode 1 — `"decline_then_rise"` (Fractional / Daily Target Roles):**
 4. Require contiguous last two bars both opened at or after `sold_epoch`.
-5. Require **at least one strict contiguous close decline** ($C_k < C_{k-1}$ with $t_{\text{open},k-1} \ge t_{\text{sold}}$) strictly prior to the decision bar, **and** a **live strict close rise** ($C_n > C_{n-1}$) *at* `decision_ts`.
-6. Note: requires $\ge 3$ whole post-sale bars in total (1 reference bar + 1 decline bar + 1 live rise bar).
+5. Require **at least one strict contiguous close decline** ($`C_k \lt C_{k-1}`$ with $`t_{\text{open},k-1} \ge t_{\text{sold}}`$) strictly prior to the decision bar, **and** a **live strict close rise** ($`C_n \gt C_{n-1}`$) *at* `decision_ts`.
+6. Note: requires $`\ge 3`$ whole post-sale bars in total (1 reference bar + 1 decline bar + 1 live rise bar).
 7. **Mode 2 — `"off_then_on"` (Binary / Channel Breakout Roles):**
 8. Require two contiguous post-sale bars (`bar_open_times[-2] >= sold_epoch` and `bar_open_times[-1] - bar_open_times[-2] == bar_width_seconds`).
 9. Require `bar_raw_signals[-2] == False` **and** `bar_raw_signals[-1] == True` *at* `decision_ts` (explicitly rejecting stale `True -> True` continuations even if an earlier post-sale `False` occurred).
@@ -57,37 +57,37 @@
 
 ## 3. Mathematical Formulation
 
-Let $\Delta = \text{bar\_width\_seconds}$, $t_{\text{sold}} = \text{sold\_epoch}$, and let completed bars $1, \dots, n$ have open times $o_k$, closes $C_k$, and raw signals $s_k \in \{0, 1\}$. Define boundary validity:
+Let $`\Delta = \text{bar\_width\_seconds}`$, $`t_{\text{sold}} = \text{sold\_epoch}`$, and let completed bars $`1, \dots, n`$ have open times $`o_k`$, closes $`C_k`$, and raw signals $`s_k \in \{0, 1\}`$. Define boundary validity:
 
-$$
+```math
 \mathcal{V}(t_d) \;\equiv\; \bigl(o_n \ge t_{\text{sold}}\bigr) \;\wedge\; \bigl(o_n + \Delta = t_d\bigr) \;\wedge\; \bigl(o_{n-1} \ge t_{\text{sold}}\bigr) \;\wedge\; \bigl(o_n - o_{n-1} = \Delta\bigr) \tag{1}
-$$
+```
 
 **Mode `"decline_then_rise"`:**
 
-$$
+```math
 \text{eligible}_{\text{dtr}}(t_d) = \mathcal{V}(t_d) \;\wedge\; \Bigl(\exists\, k \in \{2, \dots, n-1\}:\; o_{k-1} \ge t_{\text{sold}} \wedge o_k - o_{k-1} = \Delta \wedge C_k < C_{k-1}\Bigr) \;\wedge\; \bigl(C_n > C_{n-1}\bigr) \tag{2}
-$$
+```
 
 **Mode `"off_then_on"`:**
 
-$$
+```math
 \text{eligible}_{\text{oto}}(t_d) = \mathcal{V}(t_d) \;\wedge\; \bigl(s_{n-1} = 0\bigr) \;\wedge\; \bigl(s_n = 1\bigr) \tag{3}
-$$
+```
 
 **Combined Flat Entry Gate:**
 
-$$
+```math
 \text{entry}_t = \text{flat}_t \;\wedge\; \bigl(t_{\text{sold}} = \varnothing \;\vee\; \text{eligible}(t_d)\bigr) \;\wedge\; \text{fresh\_signal}_t \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $t_{\text{sold}}$ | Epoch timestamp of last full exit or full stop |
-| $t_d, \Delta$ | Decision bar close timestamp and bar width (seconds) |
-| $o_k, C_k, s_k$ | Bar $k$ open timestamp, close price, raw boolean signal |
+| $`t_{\text{sold}}`$ | Epoch timestamp of last full exit or full stop |
+| $`t_d, \Delta`$ | Decision bar close timestamp and bar width (seconds) |
+| $`o_k, C_k, s_k`$ | Bar $`k`$ open timestamp, close price, raw boolean signal |
 
 ## 5. Governance & Research Firewall
 

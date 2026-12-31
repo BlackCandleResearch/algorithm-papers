@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/preset-p150-har-tilt-asymmetric.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-p150-har-tilt-asymmetric/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Achilles.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-p150-har-tilt-asymmetric/)
 
 # BCR-WP-019 · Achilles
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/preset-p150-har-tilt-asymmetric.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-p150-har-tilt-asymmetric/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Achilles.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-p150-har-tilt-asymmetric/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -38,7 +38,7 @@
 2. **Causal Regime Sync:** Advance `CausalRegimeModulator` on strictly completed bars to obtain `(size_mult, deadband_mult, stop_width_mult, passive_ttl_mult)`.
 3. **Completed-Bar Exit Evaluation:** Evaluate `AsymmetricTrimExitPolicy.on_completed_decision_bar` (`ordinary_full_exit` < 75-bar low, stale time-stop, Chandelier 50% trim, BTC shock trim) before any new entry.
 4. **C2c & Partial-Stop Cooldown Gate:** Check `exit_policy.can_increase_exposure(...)` (`off_then_on` after full liquidation; `T+1` rising close after partial stop).
-5. **Staged Entry & Sizer Scaling:** Compute `HarTiltM3Sizer` weight $w_{\text{sizer}}$, apply Law V `size_mult`, multiply by `StagedConvexityBuyer` tranche fraction ($\alpha \in \{1.0, 0.65, 0.35\}$), quantize to venue `ordermin`/`costmin`, and route through `MicrostructureExecutionRouter`.
+5. **Staged Entry & Sizer Scaling:** Compute `HarTiltM3Sizer` weight $`w_{\text{sizer}}`$, apply Law V `size_mult`, multiply by `StagedConvexityBuyer` tranche fraction ($`\alpha \in \{1.0, 0.65, 0.35\}`$), quantize to venue `ordermin`/`costmin`, and route through `MicrostructureExecutionRouter`.
 
 ### Invariants
 
@@ -48,30 +48,30 @@
 
 Combining the component equations from Section `01-core-math-engines`:
 
-$$
+```math
 w_{\text{target},t} = m_{\text{size}}(t) \cdot w_{\text{HarTiltM3}}(t), \qquad \Delta w_{\text{tranche},t} = \alpha_t \cdot w_{\text{target},t} \tag{1}
-$$
+```
 
-where $\alpha_t \in \{1.0,\; 0.65,\; 0.35\}$ is determined by `StagedConvexityBuyer`:
+where $`\alpha_t \in \{1.0,\; 0.65,\; 0.35\}`$ is determined by `StagedConvexityBuyer`:
 
-$$
+```math
 \alpha_t = \begin{cases} 1.0, & f_{\text{eff}} > 25\text{ bps} \;\vee\; \bigl(g_{\min}(t_0) \ge 0.75 + 0.5\frac{\kappa_{\text{rt}}}{\sqrt{36}\,s_{\text{pre}}} \wedge \text{ER}_{36} \ge 0.25 \wedge \text{ER}_{72} \ge 0.18 \wedge A_{36} \ge 0.10\bigr) \\ 0.65, & \text{uncertified breakout at } t_0 \text{ with } f_{\text{eff}} \le 25\text{ bps} \\ 0.35, & \text{F2 shallow reclaim or delayed M125 confirmation on } t \in [t_0+1, t_0+6] \end{cases} \tag{2}
-$$
+```
 
-Per-lot initial stop distance is scaled continuously by $m_{\text{stop}}(t) \in [1.0, 1.3]$:
+Per-lot initial stop distance is scaled continuously by $`m_{\text{stop}}(t) \in [1.0, 1.3]`$:
 
-$$
+```math
 S_j(t_0) = \left\lfloor \frac{P_j - \operatorname{clip}\bigl(3.25\,m_{\text{stop}}(t_0)\,u_j,\; 0.025 P_j,\; 0.14 P_j\bigr)}{\Delta_{\text{tick}}} \right\rfloor \Delta_{\text{tick}} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $w_{\text{HarTiltM3}}(t)$ | Causal sizer weight (vol + M3 + Kelly + loss + capacity) |
-| $m_{\text{size}}(t), m_{\text{stop}}(t)$ | Law V stress-modulated size & stop-width multipliers |
-| $\alpha_t$ | Tranche fraction emitted by `StagedConvexityBuyer` |
-| $f_{\text{eff}}$ | Effective entry fee (maker if L2 passive eligible, else taker) |
+| $`w_{\text{HarTiltM3}}(t)`$ | Causal sizer weight (vol + M3 + Kelly + loss + capacity) |
+| $`m_{\text{size}}(t), m_{\text{stop}}(t)`$ | Law V stress-modulated size & stop-width multipliers |
+| $`\alpha_t`$ | Tranche fraction emitted by `StagedConvexityBuyer` |
+| $`f_{\text{eff}}`$ | Effective entry fee (maker if L2 passive eligible, else taker) |
 
 ## 5. Governance & Research Firewall
 

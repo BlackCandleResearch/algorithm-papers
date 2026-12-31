@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round16-p7-apex-titan-v3-grand-synthesis-loo-cube.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p7-apex-titan-v3-grand-synthesis-loo-cube/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Saturn.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round16-p7-apex-titan-v3-grand-synthesis-loo-cube/)
 
 # BCR-WP-183 · Saturn
 
@@ -16,19 +16,19 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round16-p7-apex-titan-v3-grand-synthesis-loo-cube.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p7-apex-titan-v3-grand-synthesis-loo-cube/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Saturn.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round16-p7-apex-titan-v3-grand-synthesis-loo-cube/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-**Round 16 Family P7 (`APEX-TITAN V3`, Saturn)** fuses all five directional Frontier V3 modules — `P1` Multi-Lag Local Hurst v3, `P2` Lagged Idle-Cash Charon Carry Sweep (`60.85%` mean sweep weight, `+34.74%` cumulative carry overlay), `P3` Yang–Zhang OHLC + HAR-RV vol targeting + shock damper, `P4` Adaptive Conformal Prediction sizing, and `P6` Order-2 Path-Signature Lévy Area Crash Shield — inside a single strictly causal engine (`ApexTitanV3Config`). To prevent untested kitchen-sink overfitting, `P7` is subjected to a **5-variant controlled Leave-One-Out (LOO) ablation matrix** (pre-2025 + quarantined retro) and a **25-cell `5×5` Parameter Perturbation Cube** (`target_vol` $\in [0.20, 0.32]$ $\times$ `conformal_floor` $\in [0.40, 0.70]$).
+**Round 16 Family P7 (`APEX-TITAN V3`, Saturn)** fuses all five directional Frontier V3 modules — `P1` Multi-Lag Local Hurst v3, `P2` Lagged Idle-Cash Charon Carry Sweep (`60.85%` mean sweep weight, `+34.74%` cumulative carry overlay), `P3` Yang–Zhang OHLC + HAR-RV vol targeting + shock damper, `P4` Adaptive Conformal Prediction sizing, and `P6` Order-2 Path-Signature Lévy Area Crash Shield — inside a single strictly causal engine (`ApexTitanV3Config`). To prevent untested kitchen-sink overfitting, `P7` is subjected to a **5-variant controlled Leave-One-Out (LOO) ablation matrix** (pre-2025 + quarantined retro) and a **25-cell `5×5` Parameter Perturbation Cube** (`target_vol` $`\in [0.20, 0.32]`$ $`\times`$ `conformal_floor` $`\in [0.40, 0.70]`$).
 
 > *Does synthesizing `P1+P2+P3+P4+P6` inside `APEX-TITAN V3` dominate Round 15's `V7 TITAN-HYDRA` on `CER_5`, Sharpe, drawdown, `DSR_T1`, and `-61%` crash defense while staying strictly positive across all 25 cells of a `5×5` parameter perturbation cube?*
 
 ## 2. Algorithm Specification
 
-- **Unified Multiplicative V3 Architecture (`_run_frontier_v3_engine`):** Targets spot weight $w_{i,t}^{\text{raw}} = \min(0.58, \operatorname{clip}(0.26 / \max(\hat{\sigma}_{\text{HAR-YZ}}, 0.20), 0.12, 0.56) \cdot m_{\text{SPRT}} \cdot m_{\text{trend}} \cdot m_H \cdot m_{\text{shock}} \cdot d_{\text{conf}} \cdot (0.45 + 0.55\,d_{\text{shield}}))$, filters churn via `M1` cubic Skorokhod (`63` blocks at `4bp`), attaches `H3 v2` ATR stops, and sweeps `t-1` idle cash (`60.85%` mean weight) into positive-APR `BTC/ETH/SOL` Charon carry.
+- **Unified Multiplicative V3 Architecture (`_run_frontier_v3_engine`):** Targets spot weight $`w_{i,t}^{\text{raw}} = \min(0.58, \operatorname{clip}(0.26 / \max(\hat{\sigma}_{\text{HAR-YZ}}, 0.20), 0.12, 0.56) \cdot m_{\text{SPRT}} \cdot m_{\text{trend}} \cdot m_H \cdot m_{\text{shock}} \cdot d_{\text{conf}} \cdot (0.45 + 0.55\,d_{\text{shield}}))`$, filters churn via `M1` cubic Skorokhod (`63` blocks at `4bp`), attaches `H3 v2` ATR stops, and sweeps `t-1` idle cash (`60.85%` mean weight) into positive-APR `BTC/ETH/SOL` Charon carry.
 - **Honest 5-Variant Controlled LOO Ablation (`hl_spot_4bp` Mon):** Removing `P2` Carry Sweep drops `CER_5` **`-4.97 pp`** (`+10.83% -> +5.86%`), removing `P3` YZ+HAR-RV drops **`-1.27 pp`** (`+9.55%`), and removing `P4` Conformal drops **`-0.33 pp`** (`+10.50%`, retro DD jumps `+3.99 pp` to `16.42%`). Conversely, on Mon-only pre-2025 `P1` (`+0.71 pp` if dropped) and `P6` (`+0.06 pp` if dropped) slightly trimmed Mon `CER_5` while still lowering quarantined 2025–2026 retro MaxDD (`14.24% / 12.65% -> 12.43%`).
 - **25-Cell `5×5` Parameter Perturbation Cube (`Mon hl_spot_4bp`):** Smooth, non-spiky plateau with **`25/25` strictly positive cells** (`min CER_5 = +8.07%` at `TV=0.32/CF=0.40`, `median = +10.83%` at default `TV=0.26/CF=0.55`, `max = +12.75%` at `TV=0.20/CF=0.70`, `17.69%–27.34%` MaxDD; `0.0%` of Mon-only single-schedule cells beat 7-sched `CTRL_R15_V1` `+17.50%`).
 
@@ -36,21 +36,21 @@
 
 ### 3.1 `APEX-TITAN V3` Multiplicative Weight Law & Lagged Carry Synthesis
 
-$$
+```math
 w_{i,t}^{\text{raw}} = \min\!\left(0.58,\; \operatorname{clip}\!\left(\frac{\sigma^*}{\max(\hat{\sigma}_{\text{HAR-YZ},i}, 0.20)}, 0.12, 0.56\right) m_{\text{SPRT}} \cdot m_{\text{trend},i} \cdot m_H(\hat{H}_{i,t}) \cdot m_{\text{shock},i} \cdot d_{\text{conf},i} \cdot (0.45 + 0.55\,d_{\text{shield}})\right) \tag{1}
-$$
+```
 
-$$
+```math
 r_t^{\text{P7}} = r_t^{\text{spot-4h/1m}}(\mathbf{w}^{\text{Skorokhod}}, \text{ATR}_{H3}) + r_t^{\text{P2-sweep}}(E_{t-1}^{\text{spot}}) + r_t^{\text{P6-shield}} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\sigma^* = 0.26, d_{\min} = 0.55$ | Default `APEX-TITAN V3` volatility target and conformal floor (center of the `25`-cell `5×5` perturbation cube) |
-| $r_t^{\text{P2-sweep}}(E_{t-1}^{\text{spot}})$ | Lagged idle-cash Charon carry overlay (`60.85%` mean sweep weight, `+34.74%` cumulative pre-2025 carry return) |
-| $r_t^{\text{P6-shield}}$ | Surgical Order-2 Path-Signature bear-perp crash shield (`4` pre-2025 trigger weeks, exact perp fees deducted) |
+| $`\sigma^* = 0.26, d_{\min} = 0.55`$ | Default `APEX-TITAN V3` volatility target and conformal floor (center of the `25`-cell `5×5` perturbation cube) |
+| $`r_t^{\text{P2-sweep}}(E_{t-1}^{\text{spot}})`$ | Lagged idle-cash Charon carry overlay (`60.85%` mean sweep weight, `+34.74%` cumulative pre-2025 carry return) |
+| $`r_t^{\text{P6-shield}}`$ | Surgical Order-2 Path-Signature bear-perp crash shield (`4` pre-2025 trigger weeks, exact perp fees deducted) |
 
 ## 5. Governance & Research Firewall
 

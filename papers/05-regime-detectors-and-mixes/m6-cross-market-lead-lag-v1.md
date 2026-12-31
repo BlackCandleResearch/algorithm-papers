@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/m6-cross-market-lead-lag-v1.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/m6-cross-market-lead-lag-v1/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Castor.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/m6-cross-market-lead-lag-v1/)
 
 # BCR-WP-071 · Castor
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/m6-cross-market-lead-lag-v1.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/m6-cross-market-lead-lag-v1/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Castor.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/m6-cross-market-lead-lag-v1/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -29,7 +29,7 @@
 ### 2.1 Inputs
 
 - Completed target `RegimeBar` (`bar`) PLUS `leader_close` (or `leader_bar`).
-- Strictly returns `TriBool.UNKNOWN` (`reason = "leader_close_absent"`) whenever `leader_close` is missing, non-finite, or $\le 0$.
+- Strictly returns `TriBool.UNKNOWN` (`reason = "leader_close_absent"`) whenever `leader_close` is missing, non-finite, or $`\le 0`$.
 
 ### 2.2 State Variables & Config Defaults (`M6LeadLagConfig`)
 
@@ -46,31 +46,31 @@
 
 ## 3. Mathematical Formulation
 
-Given $n = 36$ aligned leader returns $x$ and target returns $y$, center and unit-normalize both vectors:
+Given $`n = 36`$ aligned leader returns $`x`$ and target returns $`y`$, center and unit-normalize both vectors:
 
-$$
+```math
 \tilde{x}_i = \frac{x_i - \bar{x}}{\|x - \bar{x}\|_2}, \qquad \tilde{y}_i = \frac{y_i - \bar{y}}{\|y - \bar{y}\|_2}, \qquad c_s = \sum_{i=0}^{n-1} \tilde{x}_i\,\tilde{y}_{(i+s)\bmod n} \quad (s = 0,\dots,n-1). \tag{1}
-$$
+```
 
-Evaluate the odd-kernel antisymmetric lead-lag statistic at every circular shift $s$ and normalize by the orbit RMS:
+Evaluate the odd-kernel antisymmetric lead-lag statistic at every circular shift $`s`$ and normalize by the orbit RMS:
 
-$$
+```math
 A_s = \frac{4(c_{s+1} - c_{s-1}) + 2(c_{s+2} - c_{s-2}) + (c_{s+3} - c_{s-3})}{7} \quad (\text{indices mod } n), \tag{2}
-$$
+```
 
-$$
+```math
 Z_{\text{lead}}(0) = \frac{A_0}{\sqrt{\frac{1}{n}\sum_{s=0}^{n-1} A_s^2 + \epsilon}}. \tag{3}
-$$
+```
 
-Computed on both signed returns ($Z_{\text{dir}}$) and absolute return magnitudes ($Z_{\text{mag}}$), paired with 6-bar leader drift $D_{\text{lead},6} = \sum_{j=0}^{5} x_{n-1-j}$.
+Computed on both signed returns ($`Z_{\text{dir}}`$) and absolute return magnitudes ($`Z_{\text{mag}}`$), paired with 6-bar leader drift $`D_{\text{lead},6} = \sum_{j=0}^{5} x_{n-1-j}`$.
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $c_s$ | `c_corr[s]` | Circular cross-correlation at shift $s$ |
-| $A_s$ | `a_vals[s]` | Odd-kernel `(4, 2, 1)/7` lead-minus-lag contrast at shift $s$ |
-| $Z_{\text{dir}}, Z_{\text{mag}}$ | `z_dir`, `z_mag` | Orbit-RMS-normalized directional and magnitude lead-lag scores |
+| $`c_s`$ | `c_corr[s]` | Circular cross-correlation at shift $`s`$ |
+| $`A_s`$ | `a_vals[s]` | Odd-kernel `(4, 2, 1)/7` lead-minus-lag contrast at shift $`s`$ |
+| $`Z_{\text{dir}}, Z_{\text{mag}}`$ | `z_dir`, `z_mag` | Orbit-RMS-normalized directional and magnitude lead-lag scores |
 
 ## 5. Governance & Research Firewall
 

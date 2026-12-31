@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/mix-04-capital-recycling.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-04-capital-recycling/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Ouroboros.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-04-capital-recycling/)
 
 # BCR-WP-076 · Ouroboros
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/mix-04-capital-recycling.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-04-capital-recycling/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Ouroboros.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-04-capital-recycling/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`MIX-04` transforms idle cash freed by `SMA100` defensive trimming during `BEAR` or `RANGE` regimes into productive **delta-neutral spot-long / perp-short funding carry** (`BellmanCarryController`), strictly gated by both a crash circuit breaker ($p_{\text{CRASH}} < 0.35$) and a Bellman round-trip switching-cost hurdle ($f_t > \max(0.00015, \kappa_{\text{rt}}/4)$). When funding does not clear switching costs or a crash hits, freed capital stays safely in `cash_reserve`.
+`MIX-04` transforms idle cash freed by `SMA100` defensive trimming during `BEAR` or `RANGE` regimes into productive **delta-neutral spot-long / perp-short funding carry** (`BellmanCarryController`), strictly gated by both a crash circuit breaker ($`p_{\text{CRASH}} \lt 0.35`$) and a Bellman round-trip switching-cost hurdle ($`f_t \gt \max(0.00015, \kappa_{\text{rt}}/4)`$). When funding does not clear switching costs or a crash hits, freed capital stays safely in `cash_reserve`.
 
 ## 2. Algorithm Specification
 
@@ -32,7 +32,7 @@
 
 ### 2.2 Capital Recycling Rules
 
-- **Crash Circuit Breaker**: If `dominant_regime == CRASH` or $p_{\text{CRASH}} \ge 0.35$, sets `w_dir = 0.0`, `w_carry = 0.0`, `DELTA_NEUTRAL_CARRY = SKIP`, `cash_reserve = 1.0`.
+- **Crash Circuit Breaker**: If `dominant_regime == CRASH` or $`p_{\text{CRASH}} \ge 0.35`$, sets `w_dir = 0.0`, `w_carry = 0.0`, `DELTA_NEUTRAL_CARRY = SKIP`, `cash_reserve = 1.0`.
 - **Non-Crash Allocation**:
 - `w_dir = 0.50 * m96_scale` if `sma100_defensive_trim == TRUE` or `dominant_regime in {BEAR, RANGE}`, else `0.90 * m96_scale`.
 - `carry_clears = observed_funding_rate > max(0.00015, kappa_rt * 0.25)`.
@@ -43,27 +43,27 @@
 
 ## 3. Mathematical Formulation
 
-With round-trip log fee+impact cost $\kappa_{\text{rt}}$ and observed perp funding rate $f_t$:
+With round-trip log fee+impact cost $`\kappa_{\text{rt}}`$ and observed perp funding rate $`f_t`$:
 
-$$
+```math
 w_{\text{dir},t} = \begin{cases} 0 & \text{if } r_t = \text{CRASH} \lor p_{\text{CRASH},t} \ge 0.35,\\ 0.50\,s_{M96,t} & \text{if } D_{\text{SMA100},t} = 1 \lor r_t \in \{\text{BEAR}, \text{RANGE}\},\\ 0.90\,s_{M96,t} & \text{otherwise (BULL),}\end{cases} \tag{1}
-$$
+```
 
-$$
+```math
 w_{\text{carry},t} = \begin{cases} \max(0, 1 - w_{\text{dir},t}) & \text{if } r_t \neq \text{CRASH} \land p_{\text{CRASH},t} < 0.35 \land f_t > \max\!\big(1.5\times 10^{-4},\; \tfrac{1}{4}\kappa_{\text{rt}}\big),\\ 0 & \text{otherwise,}\end{cases} \tag{2}
-$$
+```
 
-$$
+```math
 w_{\text{cash},t} = \max(0,\; 1 - w_{\text{dir},t} - w_{\text{carry},t}). \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $D_{\text{SMA100},t}$ | `sma_def` | `SMA100HysteresisRegime` defensive trim flag |
-| $\kappa_{\text{rt}}$ | `self.ensemble._kappa_rt` | Round-trip log switching cost (fees + impact) |
-| $f_t$ | `funding` | Observed perpetual funding rate per settlement interval |
+| $`D_{\text{SMA100},t}`$ | `sma_def` | `SMA100HysteresisRegime` defensive trim flag |
+| $`\kappa_{\text{rt}}`$ | `self.ensemble._kappa_rt` | Round-trip log switching cost (fees + impact) |
+| $`f_t`$ | `funding` | Observed perpetual funding rate per settlement interval |
 
 ## 5. Governance & Research Firewall
 

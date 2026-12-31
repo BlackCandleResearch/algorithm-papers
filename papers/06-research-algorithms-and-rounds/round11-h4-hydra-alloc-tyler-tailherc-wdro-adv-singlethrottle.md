@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round11-h4-hydra-alloc-tyler-tailherc-wdro-adv-singlethrottle.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h4-hydra-alloc-tyler-tailherc-wdro-adv-singlethrottle/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Machaon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h4-hydra-alloc-tyler-tailherc-wdro-adv-singlethrottle/)
 
 # BCR-WP-152 · Machaon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round11-h4-hydra-alloc-tyler-tailherc-wdro-adv-singlethrottle.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h4-hydra-alloc-tyler-tailherc-wdro-adv-singlethrottle/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Machaon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h4-hydra-alloc-tyler-tailherc-wdro-adv-singlethrottle/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -30,30 +30,30 @@ Sample Pearson and Ledoit–Wolf covariances break down under heavy-tailed crypt
 
 - **Frozen New Parameters (`<= 3`):** `dd_max = 0.18`, `hwm_half_life_days = 75.0`, `gamma_schur = 0.50`.
 - **Shrinkage-Tyler -> Schur/Tail-HERC -> `l2`-WDRO SOCP:** Heavy-tail-robust Tyler fixed-point covariance shrunk toward `F_BTC` factor prior, feeding Schur-complement Tail-HERC (`CDaR`) unified with `l2`-WDRO SOCP, `#41` zero-null guard, and ex-ante `w_i * AUM <= 0.01 * ADV_20,i`.
-- **Single-Throttle Conservation Law:** Replaces multiplicative double-throttling with $m_{\text{tot}}(t) = \min(m_{\text{vol}}(t), m_{\text{GZ}}(t)) \cdot (1 - \kappa P_{\text{crisis}}(t))$.
+- **Single-Throttle Conservation Law:** Replaces multiplicative double-throttling with $`m_{\text{tot}}(t) = \min(m_{\text{vol}}(t), m_{\text{GZ}}(t)) \cdot (1 - \kappa P_{\text{crisis}}(t))`$.
 - **Unpruned Matrix (`143` cells, `R11-H4-0001..0143`):** Largest R11 matrix including full `20,000`-path Clayton copula suite (`0` failed).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Regularized Shrinkage-Tyler M-Estimator & Single-Throttle Conservation Law
 
-$$
+```math
 \hat{\Sigma}^{(k+1)} = (1 - \alpha_{\text{sh}})\,\frac{d}{W}\sum_{\tau=1}^{W}\frac{r_\tau r_\tau^\top}{r_\tau^\top (\hat{\Sigma}^{(k)})^{-1} r_\tau} + \alpha_{\text{sh}}\,F_{\text{BTC}}, \qquad m_{\text{tot}}(t) = \min\!\left(m_{\text{vol}}(t),\; m_{\text{GZ}}(t)\right)\cdot\left(1 - \kappa\,P_{\text{crisis}}(t)\right) \tag{1}
-$$
+```
 
 ### 3.2 Exponential HWM Ratchet (Falsified in Bear Markets) & Ex-Ante Liquidity Cap
 
-$$
+```math
 H_t = \max\!\left(E_t,\; E_t + (H_{t-1} - E_t)\,2^{-1/75}\right), \qquad w_{i,t} \le \min\!\left(w_{\max},\; \frac{0.01\,\text{ADV}_{20,i,t}}{\text{AUM}_t}\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\hat{\Sigma}^{(k)},\, F_{\text{BTC}}$ | Chen–Wiesel–Hero Shrinkage-Tyler iterate and BTC-anchored target covariance prior |
-| $m_{\text{vol}},\, m_{\text{GZ}},\, P_{\text{crisis}}$ | Volatility-target scalar, Grossman–Zhou cushion scalar, and `H1` crisis probability in Single-Throttle Law |
-| $H_t,\, \text{ADV}_{20,i,t}$ | `75d` half-life decaying HWM (vs static HWM in `H4_S3`) and `20d` average daily USD volume cap (`<= 1%`) |
+| $`\hat{\Sigma}^{(k)},\, F_{\text{BTC}}`$ | Chen–Wiesel–Hero Shrinkage-Tyler iterate and BTC-anchored target covariance prior |
+| $`m_{\text{vol}},\, m_{\text{GZ}},\, P_{\text{crisis}}`$ | Volatility-target scalar, Grossman–Zhou cushion scalar, and `H1` crisis probability in Single-Throttle Law |
+| $`H_t,\, \text{ADV}_{20,i,t}`$ | `75d` half-life decaying HWM (vs static HWM in `H4_S3`) and `20d` average daily USD volume cap (`<= 1%`) |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round8-y1-apex-nco-l2wdro-skorokhod-maker-sprt.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y1-apex-nco-l2wdro-skorokhod-maker-sprt/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Telamon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y1-apex-nco-l2wdro-skorokhod-maker-sprt/)
 
 # BCR-WP-129 · Telamon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round8-y1-apex-nco-l2wdro-skorokhod-maker-sprt.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y1-apex-nco-l2wdro-skorokhod-maker-sprt/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Telamon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y1-apex-nco-l2wdro-skorokhod-maker-sprt/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -43,38 +43,38 @@ Round 7 produced five independently verified breakthroughs (`R7_DISC_1..5`) in s
 
 ## 3. Mathematical Formulation
 
-### 3.1 Zero-Mean Semicorrelation NCO (`Y1_P1`) & Euclidean $\ell_2$-Wasserstein DRO `CVaR_0.95` SOCP (`Y1_S2`)
+### 3.1 Zero-Mean Semicorrelation NCO (`Y1_P1`) & Euclidean $`\ell_2`$-Wasserstein DRO `CVaR_0.95` SOCP (`Y1_S2`)
 
-Over trailing $W = 126$ demeaned daily `20:00 UTC` sleeve net returns $\tilde{X}_\tau = X_\tau - \bar{X}$ ($\hat{\mu} \equiv \mathbf{0}$):
+Over trailing $`W = 126`$ demeaned daily `20:00 UTC` sleeve net returns $`\tilde{X}_\tau = X_\tau - \bar{X}`$ ($`\hat{\mu} \equiv \mathbf{0}`$):
 
-$$
+```math
 \Sigma_{\text{semi}} = \tfrac{1}{2}\Sigma_{\text{LW}}(\tilde{X}) + \tfrac{1}{2}\Sigma_{\text{down}}(\tilde{X}), \qquad D_{ij} = \sqrt{\tfrac{1}{2}\left(1 - C_{ij}^{\text{semi}}\right)} \tag{1}
-$$
+```
 
-$$
+```math
 \min_{w \in [0.10, 0.55]^4, \, \mathbf{1}^\top w = 1, \, \zeta, \, u \ge 0} \; \zeta + \frac{1}{(1 - \alpha) W} \sum_{\tau=1}^{W} u_\tau + \frac{\varepsilon_W}{1 - \alpha}\|w\|_2 + \frac{c_{\text{one\_way}}}{13}\|w - w_{\text{prev}}\|_1 \qquad \text{s.t.} \quad -\tilde{X}_\tau^\top w - \zeta - u_\tau \le 0 \tag{2}
-$$
+```
 
-with $\alpha = 0.95$ and $\varepsilon_W = 0.00075$ (`Y1_S2`) or $\varepsilon_W = 0$ (`Y1_S1`).
+with $`\alpha = 0.95`$ and $`\varepsilon_W = 0.00075`$ (`Y1_S2`) or $`\varepsilon_W = 0`$ (`Y1_S1`).
 
 ### 3.2 Vol-Matched `5m`-Bipower Asymmetric-Velocity Skorokhod & Non-Capping `V_M1` Tail Sizer
 
-$$
+```math
 w_{i,t}^* = \operatorname{clip}\!\left(\frac{\sigma_{\text{target}}}{\sigma_{\text{BV},60\text{d},i,t}} \max\!\left(0, \tanh(\bar{s}_{i,t})\right),\, 0,\, 1\right), \qquad \delta_{\text{buy/sell},t} = \operatorname{clip}\!\left(\kappa \left(\frac{3 c}{2 \gamma \sigma_{\text{BV},60\text{d},t}^2 (1 + \alpha_v v_t)}\right)^{1/3},\, 0.005,\, 0.25\right) \tag{3}
-$$
+```
 
-$$
+```math
 w_{\text{exec},t} = m_{\text{ChopSPRT},t} \cdot m_{\text{tail},t} \cdot \Pi_{\text{Skorokhod},5\text{pp}}(w_{\text{base},t}), \qquad m_{\text{tail},t} = \operatorname{clip}\!\left(\frac{0.35}{w_{\text{raw},t}\,\hat{\sigma}_{V_{M1},t}},\, 0.25,\, 1.00\right) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\tilde{X}_\tau, \Sigma_{\text{semi}}, D_{ij}$ | Demeaned `126d` sleeve returns, 50/50 Ledoit–Wolf + downside semicovariance, and correlation-distance clustering matrix |
-| $\varepsilon_W, \alpha, \zeta, u_\tau$ | 1-Wasserstein ambiguity ball radius (`0.00075`), tail confidence (`0.95`), VaR auxiliary variable, and excess-loss epigraph slacks |
-| $\sigma_{\text{BV},60\text{d}}, \bar{s}_{i,t}, \delta_{\text{buy/sell},t}$ | `60d` `5m`-Bipower continuous volatility, 5-horizon trend score, and asymmetric velocity-scaled cubic-root Skorokhod half-widths |
-| $m_{\text{ChopSPRT},t}, m_{\text{tail},t}$ | Zero-decay Chop-Damped Vol-SPRT multiplier and non-capping `[0.25, 1.00]` `V_M1` HAR-CJ + Student-$t$ GAS tail multiplier (`Y1_S3`) |
+| $`\tilde{X}_\tau, \Sigma_{\text{semi}}, D_{ij}`$ | Demeaned `126d` sleeve returns, 50/50 Ledoit–Wolf + downside semicovariance, and correlation-distance clustering matrix |
+| $`\varepsilon_W, \alpha, \zeta, u_\tau`$ | 1-Wasserstein ambiguity ball radius (`0.00075`), tail confidence (`0.95`), VaR auxiliary variable, and excess-loss epigraph slacks |
+| $`\sigma_{\text{BV},60\text{d}}, \bar{s}_{i,t}, \delta_{\text{buy/sell},t}`$ | `60d` `5m`-Bipower continuous volatility, 5-horizon trend score, and asymmetric velocity-scaled cubic-root Skorokhod half-widths |
+| $`m_{\text{ChopSPRT},t}, m_{\text{tail},t}`$ | Zero-decay Chop-Damped Vol-SPRT multiplier and non-capping `[0.25, 1.00]` `V_M1` HAR-CJ + Student-$`t`$ GAS tail multiplier (`Y1_S3`) |
 
 ## 5. Governance & Research Firewall
 

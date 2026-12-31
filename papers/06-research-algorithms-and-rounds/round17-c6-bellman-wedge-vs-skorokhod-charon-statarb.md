@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c6-bellman-wedge-vs-skorokhod-charon-statarb.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c6-bellman-wedge-vs-skorokhod-charon-statarb/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Concordia.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c6-bellman-wedge-vs-skorokhod-charon-statarb/)
 
 # BCR-WP-190 · Concordia
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c6-bellman-wedge-vs-skorokhod-charon-statarb.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c6-bellman-wedge-vs-skorokhod-charon-statarb/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Concordia.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c6-bellman-wedge-vs-skorokhod-charon-statarb/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-**Round 17 Family C6 (Concordia)** performs an exact apples-to-apples head-to-head showdown between Black Candle Personal Bot's **`BellmanWedgeAllocator`** (derived from the exact discrete Bellman contraction $\tilde{D} = \operatorname{clip}(m + \beta P \tilde{D}, 0, \kappa_{\text{rt}})$) and Round 15/16's **`M1` Cubic Skorokhod** reflection band across both **`1h` and `4h` clocks**, embedded inside a balanced three-sleeve low-drawdown book: **`55%` band-gated directional+carry core + `30%` `P5` Per-Asset Asymmetric Charon v3 funding carry + `15%` Kalman Moving-Band Pair Stat-Arb (`ETH/BTC`, `SOL/ETH`)**. Headline `C6` (`Bellman 4h`) achieved **Round 17's `#1` headline Sharpe (`2.0385`)**, **lowest pre-2025 MaxDD (`8.37%`)**, **lowest quarantined 2025–2026 MaxDD (`8.98%`)**, **`#1` quarantined retro crash wealth (`standardized notional`)**, and **best `80 bp` fee resilience (`-5.53%` vs `-27.78%..-55.01%` for directional peers)**!
+**Round 17 Family C6 (Concordia)** performs an exact apples-to-apples head-to-head showdown between Black Candle Personal Bot's **`BellmanWedgeAllocator`** (derived from the exact discrete Bellman contraction $`\tilde{D} = \operatorname{clip}(m + \beta P \tilde{D}, 0, \kappa_{\text{rt}})`$) and Round 15/16's **`M1` Cubic Skorokhod** reflection band across both **`1h` and `4h` clocks**, embedded inside a balanced three-sleeve low-drawdown book: **`55%` band-gated directional+carry core + `30%` `P5` Per-Asset Asymmetric Charon v3 funding carry + `15%` Kalman Moving-Band Pair Stat-Arb (`ETH/BTC`, `SOL/ETH`)**. Headline `C6` (`Bellman 4h`) achieved **Round 17's `#1` headline Sharpe (`2.0385`)**, **lowest pre-2025 MaxDD (`8.37%`)**, **lowest quarantined 2025–2026 MaxDD (`8.98%`)**, **`#1` quarantined retro crash wealth (`standardized notional`)**, and **best `80 bp` fee resilience (`-5.53%` vs `-27.78%..-55.01%` for directional peers)**!
 
 > *How does Black Candle's discrete `BellmanWedgeAllocator` compare head-to-head against `M1` Cubic Skorokhod across `1h` and `4h` clocks when combined with zero-beta `P5` Charon v3 carry and Kalman stat-arb?*
 
@@ -36,25 +36,25 @@
 
 ### 3.1 Bellman Optimal No-Trade Wedge vs Cubic Skorokhod & Three-Sleeve Return Composition
 
-$$
+```math
 \Delta^{\text{Bellman}}_{i,t} = \operatorname{clip}\!\left(\frac{0.45\,\left(\frac{2 c_{\text{fee}}\,\sigma_{i,t}^2}{1 - \beta}\right)^{1/3}}{1 + 0.35\,|\text{trend}_{i,t}|},\; 0.015,\; 0.22\right), \qquad \beta = 0.992 \tag{1}
-$$
+```
 
-$$
+```math
 \Delta^{\text{Skorokhod}}_{i,t} = \operatorname{clip}\!\left(\frac{0.52\,(c_{\text{fee}}\,\sigma_{i,t}^2)^{1/3}}{1 + 0.45\,|v_{i,t}|},\; 0.012,\; 0.18\right) \tag{2}
-$$
+```
 
-$$
+```math
 r^{\text{C6}}_t = 0.55\,r^{\text{dir+carry}}_t + 0.30\,r^{\text{Charon-v3}}_t + 0.15\,r^{\text{Kalman-StatArb}}_t \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\Delta^{\text{Bellman}}_{i,t}$ | Continuous-state projection of `BellmanWedgeAllocator`'s clipped contraction no-trade half-width (`beta = 0.992`, wider & lower-churn than `M1`) |
-| $\Delta^{\text{Skorokhod}}_{i,t}$ | Round 15/16 `M1` cubic Skorokhod half-width (tighter & more responsive, higher wealth at `+51%` higher turnover) |
-| $r^{\text{Charon-v3}}_t, r^{\text{Kalman-StatArb}}_t$ | Per-asset positive-APR delta-neutral funding carry and Kalman moving-band pair stat-arb (`ETH/BTC`, `SOL/ETH`) daily returns |
+| $`\Delta^{\text{Bellman}}_{i,t}`$ | Continuous-state projection of `BellmanWedgeAllocator`'s clipped contraction no-trade half-width (`beta = 0.992`, wider & lower-churn than `M1`) |
+| $`\Delta^{\text{Skorokhod}}_{i,t}`$ | Round 15/16 `M1` cubic Skorokhod half-width (tighter & more responsive, higher wealth at `+51%` higher turnover) |
+| $`r^{\text{Charon-v3}}_t, r^{\text{Kalman-StatArb}}_t`$ | Per-asset positive-APR delta-neutral funding carry and Kalman moving-band pair stat-arb (`ETH/BTC`, `SOL/ETH`) daily returns |
 
 ## 5. Governance & Research Firewall
 
@@ -67,7 +67,7 @@ $$
 ## 6. Academic References
 
 1. **Muhle-Karbe, J., Reppen, M., & Soner, H. M. (2017).** *A Primer on Portfolio Choice with Small Transaction Costs.* Annu. Rev. Financ. Econ. (DOI: `10.1146/annurev-financial-110716-032534`)
-2. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII
+2. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII
 3. **Ackerer, D., Hugonnier, J., & Jermann, U. (2024).** *Perpetual Futures Pricing.* arXiv / Working Paper
 4. **He, S., Manela, A., Ross, O., & von Wachter, V. (2022).** *Fundamentals of Perpetual Futures.* arXiv:2212.06888
 5. **Leung, T., & Li, X. (2016).** *Dynamic Moving-Band Baskets and Optimal Switching.* Black Candle Archive

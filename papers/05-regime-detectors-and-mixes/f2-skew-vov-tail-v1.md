@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/f2-skew-vov-tail-v1.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/f2-skew-vov-tail-v1/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Scylla.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/f2-skew-vov-tail-v1/)
 
 # BCR-WP-056 · Scylla
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/f2-skew-vov-tail-v1.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/f2-skew-vov-tail-v1/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Scylla.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/f2-skew-vov-tail-v1/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`F2SkewTailRegime` (Discovery v2 Family 2, arms `F2-01/02`) quantifies left-tail convexity fragility by jointly tracking 36-bar return skewness ($\text{skew}_{36}$) and the coefficient of variation of downside semivolatility — **downside vol-of-vol** ($\text{VoV}^-$). Calm, positively or mildly skewed regimes with contained $\text{VoV}^- < Q_{0.80}^{\text{prior}}$ signal convex admission (`BULL`), whereas accelerating $\text{VoV}^-$ paired with deep negative skew ($\text{skew}_{36} < -0.60$) escalates to `BEAR` or `CRASH`.
+`F2SkewTailRegime` (Discovery v2 Family 2, arms `F2-01/02`) quantifies left-tail convexity fragility by jointly tracking 36-bar return skewness ($`\text{skew}_{36}`$) and the coefficient of variation of downside semivolatility — **downside vol-of-vol** ($`\text{VoV}^-`$). Calm, positively or mildly skewed regimes with contained $`\text{VoV}^- \lt Q_{0.80}^{\text{prior}}`$ signal convex admission (`BULL`), whereas accelerating $`\text{VoV}^-`$ paired with deep negative skew ($`\text{skew}_{36} \lt -0.60`$) escalates to `BEAR` or `CRASH`.
 
 ## 2. Algorithm Specification
 
@@ -38,40 +38,40 @@
 
 ### 2.3 Regime Outputs & Protective-Exit Priority
 
-- **`CRASH` (Acute Tail Fragility)**: $\text{VoV}^- > 1.25\,Q_{0.80}^{\text{prior}} \land \text{skew}_{36} < -0.60$ $\Rightarrow$ `p = (0.04, 0.30, 0.08, 0.58)`, `score = -1.0`.
-- **`BEAR` (Tail Fragile)**: $\text{VoV}^- > 1.25\,Q_{0.80}^{\text{prior}} \lor \text{skew}_{36} < -0.60$ $\Rightarrow$ `p = (0.08, 0.58, 0.18, 0.16)`, `score = -0.65`.
-- **`BULL` (Calm Convex Admission)**: $\text{skew}_{36} > -0.15 \land \text{VoV}^- < Q_{0.80}^{\text{prior}}$ $\Rightarrow$ `p = (0.64, 0.08, 0.26, 0.02)`.
-- **`RANGE`**: Otherwise $\Rightarrow$ `p = (0.26, 0.20, 0.49, 0.05)`.
+- **`CRASH` (Acute Tail Fragility)**: $`\text{VoV}^- \gt 1.25\,Q_{0.80}^{\text{prior}} \land \text{skew}_{36} \lt -0.60`$ $`\Rightarrow`$ `p = (0.04, 0.30, 0.08, 0.58)`, `score = -1.0`.
+- **`BEAR` (Tail Fragile)**: $`\text{VoV}^- \gt 1.25\,Q_{0.80}^{\text{prior}} \lor \text{skew}_{36} \lt -0.60`$ $`\Rightarrow`$ `p = (0.08, 0.58, 0.18, 0.16)`, `score = -0.65`.
+- **`BULL` (Calm Convex Admission)**: $`\text{skew}_{36} \gt -0.15 \land \text{VoV}^- \lt Q_{0.80}^{\text{prior}}`$ $`\Rightarrow`$ `p = (0.64, 0.08, 0.26, 0.02)`.
+- **`RANGE`**: Otherwise $`\Rightarrow`$ `p = (0.26, 0.20, 0.49, 0.05)`.
 - **Protective-exit priority**: Flags `left_tail_fragile_exit` without ever impeding protective stops.
 
 ## 3. Mathematical Formulation
 
-Over the 36-bar return buffer $r_{t-35}, \dots, r_t$:
+Over the 36-bar return buffer $`r_{t-35}, \dots, r_t`$:
 
-$$
+```math
 \mu_t = \frac{1}{36}\sum_{j=0}^{35} r_{t-j}, \qquad m_{2,t} = \frac{1}{36}\sum_{j=0}^{35} (r_{t-j} - \mu_t)^2, \qquad m_{3,t} = \frac{1}{36}\sum_{j=0}^{35} (r_{t-j} - \mu_t)^3, \tag{1}
-$$
+```
 
-$$
+```math
 \text{skew}_{36,t} = \frac{m_{3,t}}{(m_{2,t} + \epsilon)^{3/2}}, \qquad \sigma_{t}^- = \sqrt{\frac{1}{36} \sum_{j=0}^{35} \min(r_{t-j}, 0)^2}. \tag{2}
-$$
+```
 
-Over the rolling 24-bar buffer of $\sigma^-$:
+Over the rolling 24-bar buffer of $`\sigma^-`$:
 
-$$
+```math
 \bar{\sigma}_t^- = \frac{1}{24}\sum_{j=0}^{23} \sigma_{t-j}^-, \qquad \text{sd}_{24}(\sigma_t^-) = \sqrt{\frac{1}{24}\sum_{j=0}^{23} (\sigma_{t-j}^- - \bar{\sigma}_t^-)^2}, \qquad \text{VoV}_t^- = \frac{\text{sd}_{24}(\sigma_t^-)}{\bar{\sigma}_t^- + \epsilon}. \tag{3}
-$$
+```
 
-Compared strictly against prior quantile $Q_{0.80,t}^{\text{prior}} = Q_{0.80}^{\text{Type-7}}(\text{VoV}_{t-180:t-1}^-)$. Confidence is $\text{clip}(|\tanh(\text{skew}_{36,t})|, 0.15, 1.0)$.
+Compared strictly against prior quantile $`Q_{0.80,t}^{\text{prior}} = Q_{0.80}^{\text{Type-7}}(\text{VoV}_{t-180:t-1}^-)`$. Confidence is $`\text{clip}(\vert \tanh(\text{skew}_{36,t})\vert , 0.15, 1.0)`$.
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $\text{skew}_{36,t}$ | `skew_36` | 36-bar standardized return skewness |
-| $\sigma_t^-$ | `sigma_down` | 36-bar downside semivolatility |
-| $\text{VoV}_t^-$ | `vov_minus` | 24-bar coefficient of variation of $\sigma_t^-$ |
-| $Q_{0.80,t}^{\text{prior}}$ | `q80_vov` | Strictly prior 80th percentile of $\text{VoV}^-$ |
+| $`\text{skew}_{36,t}`$ | `skew_36` | 36-bar standardized return skewness |
+| $`\sigma_t^-`$ | `sigma_down` | 36-bar downside semivolatility |
+| $`\text{VoV}_t^-`$ | `vov_minus` | 24-bar coefficient of variation of $`\sigma_t^-`$ |
+| $`Q_{0.80,t}^{\text{prior}}`$ | `q80_vov` | Strictly prior 80th percentile of $`\text{VoV}^-`$ |
 
 ## 5. Governance & Research Firewall
 

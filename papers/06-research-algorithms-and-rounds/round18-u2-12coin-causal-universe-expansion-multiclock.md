@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round18-u2-12coin-causal-universe-expansion-multiclock.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u2-12coin-causal-universe-expansion-multiclock/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Dodekatheon.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u2-12coin-causal-universe-expansion-multiclock/)
 
 # BCR-WP-194 · Dodekatheon
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round18-u2-12coin-causal-universe-expansion-multiclock.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u2-12coin-causal-universe-expansion-multiclock/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Dodekatheon.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u2-12coin-causal-universe-expansion-multiclock/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@
 
 ### 3.1 Quadratic Certainty-Equivalent Utility Penalty Under Universe Expansion
 
-$$
+```math
 \operatorname{CER}_5(\mathcal{U}, \Delta_T) = \left(365.25\,\hat{\mu}_{\mathcal{U},\Delta_T} - \frac{5}{2}\,365.25\,\hat{\sigma}^2_{\mathcal{U},\Delta_T}\right) \times 100\% \tag{1}
-$$
+```
 
-$$
+```math
 \mathcal{A}_{t,j} = \mathbf{1}\!\left(t \ge t_j^{\text{first\_valid}}\right), \qquad \mathbf{w}_t \in \Delta_{|\mathcal{U}|} : w_{t,j} = 0 \;\forall\, j \notin \{k : \mathcal{A}_{t,k}=1\} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathcal{U} \in \{\text{CORE}_3, \text{TOP}_6, \text{ALL}_{12}\}$ | Nested pre-2025 Kraken liquid spot universes (3, 6, and 12 coins) |
-| $\mathcal{A}_{t,j}$ | Strictly causal active-listing mask preventing pre-inception lookahead for younger altcoins |
-| $\operatorname{CER}_5$ | Risk-aversion $\gamma = 5$ continuous certainty-equivalent annualized return penalizing altcoin variance expansion |
+| $`\mathcal{U} \in \{\text{CORE}_3, \text{TOP}_6, \text{ALL}_{12}\}`$ | Nested pre-2025 Kraken liquid spot universes (3, 6, and 12 coins) |
+| $`\mathcal{A}_{t,j}`$ | Strictly causal active-listing mask preventing pre-inception lookahead for younger altcoins |
+| $`\operatorname{CER}_5`$ | Risk-aversion $`\gamma = 5`$ continuous certainty-equivalent annualized return penalizing altcoin variance expansion |
 
 ## 5. Governance & Research Firewall
 

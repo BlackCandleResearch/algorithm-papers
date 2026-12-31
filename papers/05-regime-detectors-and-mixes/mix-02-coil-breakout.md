@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/mix-02-coil-breakout.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-02-coil-breakout/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Steropes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-02-coil-breakout/)
 
 # BCR-WP-074 · Steropes
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/mix-02-coil-breakout.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-02-coil-breakout/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Steropes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-02-coil-breakout/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -32,23 +32,23 @@
 
 ## 3. Mathematical Formulation
 
-Given `F3` compression arming $\text{coil\_armed}_t = \bigvee_{k=1}^{8}\mathbf{1}(\text{ATR}_{14}/\text{ATR}_{60} < 0.80 \land \text{BBW}_{20} < Q_{0.40}^{\text{prior}})$ and `F4` composite stress $\text{stress}_t = \mathbf{1}(\text{ATR}_{14}/\text{ATR}_{60} > 1.35 \lor \text{skew}_{36} < -0.50 \lor \sigma_{36}^- > Q_{0.80}^{\text{prior}})$:
+Given `F3` compression arming $`\text{coil\_armed}_t = \bigvee_{k=1}^{8}\mathbf{1}(\text{ATR}_{14}/\text{ATR}_{60} \lt 0.80 \land \text{BBW}_{20} \lt Q_{0.40}^{\text{prior}})`$ and `F4` composite stress $`\text{stress}_t = \mathbf{1}(\text{ATR}_{14}/\text{ATR}_{60} \gt 1.35 \lor \text{skew}_{36} \lt -0.50 \lor \sigma_{36}^- \gt Q_{0.80}^{\text{prior}})`$:
 
-$$
+```math
 w_{\text{brk},t} = \begin{cases} \min(1.0,\; m_{\text{size},t}\,s_{M96,t}) & \text{if } r_t \neq \text{CRASH} \land \text{coil\_armed}_t \land \text{perm}_{\text{brk}}^{\text{base}} = \text{ALLOW},\\ w_{\text{brk},t}^{\text{base}} & \text{otherwise,}\end{cases} \tag{1}
-$$
+```
 
-$$
+```math
 m_{\text{trail},t} = 1.75\,\text{stress}_t + 4.25\,(1 - \text{stress}_t), \qquad m_{\text{init-stop},t} = 1.15. \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $\text{coil\_armed}_t$ | `coil_armed` | `F3` quiet volatility compression armed in prior 8 bars |
-| $\text{stress}_t$ | `stressed` | `F4` composite ATR/skew/semivolatility stress trigger |
-| $m_{\text{trail},t}$ | `profit_lock_trail_atr_mult` | Dual-speed Chandelier stop distance (`4.25` calm / `1.75` stress) |
+| $`\text{coil\_armed}_t`$ | `coil_armed` | `F3` quiet volatility compression armed in prior 8 bars |
+| $`\text{stress}_t`$ | `stressed` | `F4` composite ATR/skew/semivolatility stress trigger |
+| $`m_{\text{trail},t}`$ | `profit_lock_trail_atr_mult` | Dual-speed Chandelier stop distance (`4.25` calm / `1.75` stress) |
 
 ## 5. Governance & Research Firewall
 

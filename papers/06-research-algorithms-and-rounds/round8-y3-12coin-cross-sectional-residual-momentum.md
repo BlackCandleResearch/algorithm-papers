@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round8-y3-12coin-cross-sectional-residual-momentum.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y3-12coin-cross-sectional-residual-momentum/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Antilochus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round8-y3-12coin-cross-sectional-residual-momentum/)
 
 # BCR-WP-131 · Antilochus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round8-y3-12coin-cross-sectional-residual-momentum.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y3-12coin-cross-sectional-residual-momentum/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Antilochus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round8-y3-12coin-cross-sectional-residual-momentum/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,47 +24,47 @@
 
 Round 5 Family K (`Terpsichore`, `standardized notional`, `REJECT`) failed because `2`-coin raw total-return rotation loaded heavily on time-varying market beta and whipped at reversals. In equities, Blitz, Huij & Martens (2011) showed that stripping market-factor beta via rolling OLS residuals eliminates beta-driven momentum crashes, while Grobys (2025) documented extreme crash risk in raw crypto cross-sectional momentum.
 
-**Round 8 Family Y3 (Antilochus)** tests whether Blitz–Huij–Martens `90d` causal OLS residual momentum across `12` causal Kraken USD coins — paired with an adaptive Top-$K$ spot selector, inverse `5m`-Bipower volatility weights, a causal SMA50 cross-coin breadth gate (scaling smoothly to `100%` USD cash in crypto winters), `5 pp` Skorokhod `13`-simplex reflection, and `1m` Offset-Only Adaptive CJ Maker execution — beats raw cross-sectional momentum (`Y3_S2`) and all 6 Berger IUT controls.
+**Round 8 Family Y3 (Antilochus)** tests whether Blitz–Huij–Martens `90d` causal OLS residual momentum across `12` causal Kraken USD coins — paired with an adaptive Top-$`K`$ spot selector, inverse `5m`-Bipower volatility weights, a causal SMA50 cross-coin breadth gate (scaling smoothly to `100%` USD cash in crypto winters), `5 pp` Skorokhod `13`-simplex reflection, and `1m` Offset-Only Adaptive CJ Maker execution — beats raw cross-sectional momentum (`Y3_S2`) and all 6 Berger IUT controls.
 
 > *Does stripping causal `90d` OLS market-factor beta across 12 Kraken USD coins (`Y3_P1`) outperform raw cross-sectional momentum (`Y3_S2`) and clear Objective 1 (`Holm M_R8 = 6`) or Objective 2 (`5/5` drawdown specialist)?*
 
 ## 2. Algorithm Specification
 
-- **Causal 12-Coin Eligibility:** Coin $i \in \{1,\dots,12\}$ enters active set $\mathcal{A}_t$ strictly after `warmup_days = 180` calendar days and $\ge 90$ observed daily returns on its own Kraken bars (zero backfill, zero survivorship bias).
-- **Rolling `90d` OLS Residual Momentum (`L = 90d`, `J = 60d`):** Fits causal OLS $r_{i,\tau} = \hat{\alpha}_{i,t} + \hat{\beta}_{i,t} r_{M,\tau} + \hat{\varepsilon}_{i,\tau}$ over $\tau \in [t-89, t]$ against the prior-day equal-active market factor $r_{M,\tau}$ (also tested against `BTC`-beta in `Y3_S3` and `BTC+ETH` 2-factor in `Y3_S5`), then scores standardized `J = 60d` residual drift $S_{i,t}^{\text{res}}$ (`J < L` avoids the OLS intercept zero-sum identity).
-- **Breadth-Gated Top-$K$ Sizing & `5 pp` Skorokhod `13`-Simplex Corridor:** Selects $K_t = \min(4, \lceil |\mathcal{A}_t|/3 \rceil)$ coins with $S_{i,t}^{\text{res}} > 0$, weights by inverse `5m`-Bipower volatility ($\sigma_{\text{target}} = 0.35$, $w_i \le 0.35$), multiplies by causal cross-sectional SMA50 breadth $B_t \in [0, 1]$, reflects inside a `5 pp` $L_1$ Skorokhod deadband on $(w_1,\dots,w_{12}, w_{\text{USD}})$, and routes via `1m` Offset-Only Adaptive CJ Maker (`16/25 bp` maker + `5 bp` adverse queue).
+- **Causal 12-Coin Eligibility:** Coin $`i \in \{1,\dots,12\}`$ enters active set $`\mathcal{A}_t`$ strictly after `warmup_days = 180` calendar days and $`\ge 90`$ observed daily returns on its own Kraken bars (zero backfill, zero survivorship bias).
+- **Rolling `90d` OLS Residual Momentum (`L = 90d`, `J = 60d`):** Fits causal OLS $`r_{i,\tau} = \hat{\alpha}_{i,t} + \hat{\beta}_{i,t} r_{M,\tau} + \hat{\varepsilon}_{i,\tau}`$ over $`\tau \in [t-89, t]`$ against the prior-day equal-active market factor $`r_{M,\tau}`$ (also tested against `BTC`-beta in `Y3_S3` and `BTC+ETH` 2-factor in `Y3_S5`), then scores standardized `J = 60d` residual drift $`S_{i,t}^{\text{res}}`$ (`J < L` avoids the OLS intercept zero-sum identity).
+- **Breadth-Gated Top-$`K`$ Sizing & `5 pp` Skorokhod `13`-Simplex Corridor:** Selects $`K_t = \min(4, \lceil \vert \mathcal{A}_t\vert /3 \rceil)`$ coins with $`S_{i,t}^{\text{res}} \gt 0`$, weights by inverse `5m`-Bipower volatility ($`\sigma_{\text{target}} = 0.35`$, $`w_i \le 0.35`$), multiplies by causal cross-sectional SMA50 breadth $`B_t \in [0, 1]`$, reflects inside a `5 pp` $`L_1`$ Skorokhod deadband on $`(w_1,\dots,w_{12}, w_{\text{USD}})`$, and routes via `1m` Offset-Only Adaptive CJ Maker (`16/25 bp` maker + `5 bp` adverse queue).
 - **Matrix Coverage (`245` pre-registered cells: `R8-Y3-0001..0245`):** `230 VERIFIED` + `15 EXCLUDED` (`R8-Y3-0130..0180`, insufficient full prior calendar year pre-2016) (`0` failed, `0` skipped, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Blitz–Huij–Martens (2011) Causal `90d` OLS Residual Score (`J = 60d`)
 
-$$
+```math
 r_{M,\tau} = \frac{1}{|\mathcal{A}_{\tau-1}|} \sum_{j \in \mathcal{A}_{\tau-1}} r_{j,\tau}, \qquad r_{i,\tau} = \hat{\alpha}_{i,t} + \hat{\beta}_{i,t}\,r_{M,\tau} + \hat{\varepsilon}_{i,\tau} \quad (\tau \in [t-89, t]) \tag{1}
-$$
+```
 
-$$
+```math
 S^{\text{res}}_{i,t} = \frac{\sum_{\tau=t-J+1}^{t} \hat{\varepsilon}_{i,\tau}}{\sqrt{J}\,\max\!\left(\operatorname{std}_{90\text{d}}(\hat{\varepsilon}_i),\, 10^{-8}\right)} \tag{2}
-$$
+```
 
 ### 3.2 Causal SMA50 Breadth Gate & `5 pp` Skorokhod `13`-Simplex Reflection
 
-$$
+```math
 B_t = \frac{1}{|\mathcal{A}_t|} \sum_{j \in \mathcal{A}_t} \mathbf{1}\!\left(P_{j,t} > \text{SMA}_{50\text{d},j,t}\right) \in [0, 1], \qquad \tilde{w}_{i,t} = B_t \cdot \min\!\left(0.35,\; \frac{\sigma_{\text{target}} / K_t}{\sigma_{\text{BV},60\text{d},i,t}}\right)\,\mathbf{1}\!\left(i \in \text{Top}_{K_t}^+(S^{\text{res}})\right) \tag{3}
-$$
+```
 
-$$
+```math
 w_{\text{exec},t} = \Pi_{\text{Skorokhod}, 5\text{pp}}\!\left(\tilde{w}_t;\; w_{\text{exec}, t-1}\right), \qquad w_{\text{USD},t} = 1 - \sum_{i=1}^{12} w_{\text{exec},i,t} \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathcal{A}_t, r_{M,\tau}$ | Causal active eligible coin subset at time $t$ and equal-active cross-coin market factor return |
-| $\hat{\alpha}_{i,t}, \hat{\beta}_{i,t}, \hat{\varepsilon}_{i,\tau}$ | Rolling `90d` causal OLS intercept, market-factor beta, and idiosyncratic residual for coin $i$ |
-| $S_{i,t}^{\text{res}}, K_t$ | Standardized `J = 60d` residual momentum score and adaptive Top-$K$ slot count $\min(4, \lceil \lvert \mathcal{A}_t \rvert / 3 \rceil)$ |
-| $B_t, \sigma_{\text{BV},60\text{d},i,t}$ | Causal 12-coin SMA50 trend breadth gate (`0` = 100% USD cash) and `60d` `5m`-Bipower volatility |
+| $`\mathcal{A}_t, r_{M,\tau}`$ | Causal active eligible coin subset at time $`t`$ and equal-active cross-coin market factor return |
+| $`\hat{\alpha}_{i,t}, \hat{\beta}_{i,t}, \hat{\varepsilon}_{i,\tau}`$ | Rolling `90d` causal OLS intercept, market-factor beta, and idiosyncratic residual for coin $`i`$ |
+| $`S_{i,t}^{\text{res}}, K_t`$ | Standardized `J = 60d` residual momentum score and adaptive Top-$`K`$ slot count $`\min(4, \lceil \lvert \mathcal{A}_t \rvert / 3 \rceil)`$ |
+| $`B_t, \sigma_{\text{BV},60\text{d},i,t}`$ | Causal 12-coin SMA50 trend breadth gate (`0` = 100% USD cash) and `60d` `5m`-Bipower volatility |
 
 ## 5. Governance & Research Firewall
 

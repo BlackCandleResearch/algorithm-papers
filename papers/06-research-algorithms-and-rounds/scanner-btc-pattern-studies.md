@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/scanner-btc-pattern-studies.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/scanner-btc-pattern-studies/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Arachne.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/scanner-btc-pattern-studies/)
 
 # BCR-WP-141 · Arachne
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 7 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/scanner-btc-pattern-studies.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/scanner-btc-pattern-studies/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Arachne.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/scanner-btc-pattern-studies/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -34,81 +34,81 @@ This folder archives two complementary Black Candle pattern-recognition and clas
 ### 2.1 Scanner-BTC Primary Arms (`A–F`) & Pattern Use Cases
 
 - **Anchor Bot & Controls:**
-- `A`: `20/10` 4h breakout ($C_t > \max_{1\le i\le 20} H_{t-i}$, exit $C_t < \min_{1\le i\le 10} L_{t-i}$) with fixed `2 × ATR14` protective stop;
+- `A`: `20/10` 4h breakout ($`C_t \gt \max_{1\le i\le 20} H_{t-i}`$, exit $`C_t \lt \min_{1\le i\le 10} L_{t-i}`$) with fixed `2 × ATR14` protective stop;
 - `B`: `A` gated by prior **forming cup-and-handle**;
-- `C`: `A` gated by completed daily `EMA200` ($C_{\text{daily}} > \text{EMA}_{200}$);
+- `C`: `A` gated by completed daily `EMA200` ($`C_{\text{daily}} \gt \text{EMA}_{200}`$);
 - `D`: `C` gated by prior **forming cup-and-handle**;
 - `E`: Standalone **first confirmed cup rim** breakout;
 - `F`: Simple buffered `120`-bar high `+ 0.25%` control (same native exit & stop).
-- **Additional Tested Overlays:** Lost-breakout-level early exit (close below frozen $R_j$ within 6 bars), cup structural floor exit, mechanical & scanner swing-level retests, bearish/failed-breakout vetoes, Wyckoff (phase B onward), double bottoms, bull flags (`1` annual trade), pennants (`3` trades), inverse H&S (`22` trades), MACD, and incremental 24h Ridge forecast blocks (`simple`, `geometry`, `volume`, `momentum`, `scanner`, `all`).
-- **ATR14 Convention Audit:** Documented three distinct `ATR14` formulas across the ecosystem: (i) bot Wilder average seeded by 14 bars, (ii) research ledger arithmetic 14-bar mean TR (`ROUND_HALF_UP` to `exact-zero.10`), and (iii) scanner recursive EMA with weight $1/14$ ($A_t$).
+- **Additional Tested Overlays:** Lost-breakout-level early exit (close below frozen $`R_j`$ within 6 bars), cup structural floor exit, mechanical & scanner swing-level retests, bearish/failed-breakout vetoes, Wyckoff (phase B onward), double bottoms, bull flags (`1` annual trade), pennants (`3` trades), inverse H&S (`22` trades), MACD, and incremental 24h Ridge forecast blocks (`simple`, `geometry`, `volume`, `momentum`, `scanner`, `all`).
+- **ATR14 Convention Audit:** Documented three distinct `ATR14` formulas across the ecosystem: (i) bot Wilder average seeded by 14 bars, (ii) research ledger arithmetic 14-bar mean TR (`ROUND_HALF_UP` to `exact-zero.10`), and (iii) scanner recursive EMA with weight $`1/14`$ ($`A_t`$).
 
 ### 2.2 16-Hour BTC Causal Fibonacci Matrix (`48` Fib vs `48` Matched Generic Controls)
 
 - **Factorial Grid (`2 × 3 × 2 × 2 × 2 = 48` Fibonacci policies):**
 - *Decision clock:* `4h` or `1d` (`2`);
 - *Causal anchor:* `k = 3` right-confirmed swing pivots (available strictly on 3rd right-hand bar close, 30d setup expiry), trailing `365`-day daily range, or trailing `1,460`-day daily range (`3`);
-- *Retracement depth $r$:* `0.382` or `0.618` vs matched generic `0.40` or `0.60` (`2`);
-- *Extension target $e$:* `1.0` or `1.618` vs matched generic `1.0` or `1.60` (`2`);
+- *Retracement depth $`r`$:* `0.382` or `0.618` vs matched generic `0.40` or `0.60` (`2`);
+- *Extension target $`e`$:* `1.0` or `1.618` vs matched generic `1.0` or `1.60` (`2`);
 - *Daily EMA200 gate:* `off` or `on` (`2`).
-- **Causal Trading Semantics:** Enter long strictly after a close $\le R$ followed by a reclaim close $> R$ on the same immutable `(L, H)` anchor ID (one attempt per anchor; close $< L$ invalidates); interval-matched `2 × ATR14` stop; completed-close exit at target $T$ or 90-day holding-time trigger.
+- **Causal Trading Semantics:** Enter long strictly after a close $`\le R`$ followed by a reclaim close $`\gt R`$ on the same immutable `(L, H)` anchor ID (one attempt per anchor; close $`\lt L`$ invalidates); interval-matched `2 × ATR14` stop; completed-close exit at target $`T`$ or 90-day holding-time trigger.
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Scanner-BTC Breakout Geometry, Ridge Forecast & Follow-Up Scores (`F1–F3`)
 
-Using completed 4h bars $(O_t, H_t, L_t, C_t, V_t)$, channel bounds $R_t = \max_{1\le i\le 20} H_{t-i}$, $S_t = \min_{1\le i\le 10} L_{t-i}$, and scanner exponential ATR14 $A_t$:
+Using completed 4h bars $`(O_t, H_t, L_t, C_t, V_t)`$, channel bounds $`R_t = \max_{1\le i\le 20} H_{t-i}`$, $`S_t = \min_{1\le i\le 10} L_{t-i}`$, and scanner exponential ATR14 $`A_t`$:
 
-$$
+```math
 \text{Strength}_t = \frac{C_t - R_t}{A_t}, \qquad \text{SupportDist}_t = \frac{C_t - S_t}{A_t}, \qquad \text{CloseLoc}_t = \frac{C_t - L_t}{H_t - L_t}. \tag{1}
-$$
+```
 
-**Incremental 24h Ridge Forecast Test (`Y_{t,6} = C_{t+6}/C_t - 1`, penalty $\lambda = 10$):**
+**Incremental 24h Ridge Forecast Test (`Y_{t,6} = C_{t+6}/C_t - 1`, penalty $`\lambda = 10`$):**
 
-$$
+```math
 \min_{\alpha, \beta} \sum_{i \in \text{train}} \left(Y_{i,6} - \alpha - Z_i^\top \beta\right)^2 + 10\|\beta\|_2^2, \qquad \text{RelMSEGain} = 1 - \frac{\text{MSE}_{\text{aug}}}{\text{MSE}_{\text{simple}}}. \tag{2}
-$$
+```
 
 **Registered Follow-Up Mathematical Proposals (`F1–F3`, `docs/math.md`):**
 
-1. **`F1` (Cup Rounded-Recovery Curvature vs V-Shape):** For confirmed bullish cup with left rim $l$, bottom $b$, right rim $r$, $P = \max(H_l, H_r)$, $D = P - L_b > 0$, $u_i = (i-l)/(r-l)$, $y_i = (C_i - P)/D$, and quadratic vs piecewise-linear RMS residuals $(e_Q, e_V)$:
+1. **`F1` (Cup Rounded-Recovery Curvature vs V-Shape):** For confirmed bullish cup with left rim $`l`$, bottom $`b`$, right rim $`r`$, $`P = \max(H_l, H_r)`$, $`D = P - L_b \gt 0`$, $`u_i = (i-l)/(r-l)`$, $`y_i = (C_i - P)/D`$, and quadratic vs piecewise-linear RMS residuals $`(e_Q, e_V)`$:
 
-$$
+```math
 s = 1 - |2u_b - 1|, \qquad h = \frac{P - \min_{r < i \le t} L_i}{D}, \qquad F_1 = s\,(1 - h)\,\frac{e_V - e_Q}{e_V + e_Q}. \tag{3}
-$$
+```
 
-1. **`F2` (Shallow Fast Reclaim Decay):** On first bar $t$ within $k = t - j \le 6$ bars of breakout $j$ with $L_t \le R_j + 0.25 a_j$, $C_t \ge R_j$, and no intervening close $< R_j - 0.5 a_j$ ($a_j = A_{j-1}$):
+1. **`F2` (Shallow Fast Reclaim Decay):** On first bar $`t`$ within $`k = t - j \le 6`$ bars of breakout $`j`$ with $`L_t \le R_j + 0.25 a_j`$, $`C_t \ge R_j`$, and no intervening close $`\lt R_j - 0.5 a_j`$ ($`a_j = A_{j-1}`$):
 
-$$
+```math
 F_2 = \exp\!\left(-\frac{k}{3}\right)\left[\frac{C_t - R_j}{a_j} - \frac{\max\!\big(0,\; R_j - \min_{j < i \le t} L_i\big)}{a_j}\right]. \tag{4}
-$$
+```
 
-1. **`F3` (High-Volume Breakout-Failure Exit Score):** On first post-fill close $C_t < R_j$ within 6 bars with relative volume $q_t = V_t / \overline{V}_{t-24:t-1}$ and upper-wick share $w_t = (H_t - C_t)/(H_t - L_t)$:
+1. **`F3` (High-Volume Breakout-Failure Exit Score):** On first post-fill close $`C_t \lt R_j`$ within 6 bars with relative volume $`q_t = V_t / \overline{V}_{t-24:t-1}`$ and upper-wick share $`w_t = (H_t - C_t)/(H_t - L_t)`$:
 
-$$
+```math
 F_3 = \max(0,\, \ln q_t)\cdot w_t \cdot \frac{R_j - C_t}{a_j}. \tag{5}
-$$
+```
 
 ### 3.2 Causal Fibonacci Retracement & Extension Levels (`BTC-16H-RESEARCH-`)
 
-For a confirmed causal upward impulse from anchor low $L$ to later anchor high $H > L$:
+For a confirmed causal upward impulse from anchor low $`L`$ to later anchor high $`H \gt L`$:
 
-$$
+```math
 R_{\text{Fib}} = H - r\,(H - L) \quad (r \in \{0.382, 0.618\} \text{ vs } \{0.40, 0.60\}), \tag{6}
-$$
+```
 
-$$
+```math
 T_{\text{Fib}} = L + e\,(H - L) \quad (e \in \{1.0, 1.618\} \text{ vs } \{1.0, 1.60\}). \tag{7}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol |
 | --- |
-| $R_t, S_t, A_t$ |
-| $e_Q, e_V, s, h$ |
-| $F_1, F_2, F_3$ |
-| $L, H, R_{\text{Fib}}, T_{\text{Fib}}$ |
+| $`R_t, S_t, A_t`$ |
+| $`e_Q, e_V, s, h`$ |
+| $`F_1, F_2, F_3`$ |
+| $`L, H, R_{\text{Fib}}, T_{\text{Fib}}`$ |
 
 ## 5. Governance & Research Firewall
 

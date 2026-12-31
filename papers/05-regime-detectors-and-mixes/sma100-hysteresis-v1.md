@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/sma100-hysteresis-v1.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/sma100-hysteresis-v1/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Janus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/sma100-hysteresis-v1/)
 
 # BCR-WP-083 · Janus
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/sma100-hysteresis-v1.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/sma100-hysteresis-v1/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Janus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/sma100-hysteresis-v1/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`SMA100HysteresisRegime` implements the proven `simple_trend__trim` defensive macro-trend latch. It monitors the ratio of close price to the 100-bar simple moving average inside a $\pm 2\%$ deadband hysteresis channel. Breaking below `0.98 * SMA100` latches `defensive_active = True` and caps directional exposure at `50%` (`exposure_cap = 0.50`); clearing back to `100%` exposure (`exposure_cap = 1.00`) requires an explicit upside breakout above `1.02 * SMA100`. This eliminates whipsaw churn around the SMA boundary while retaining 50% core upside participation during choppy bottoms.
+`SMA100HysteresisRegime` implements the proven `simple_trend__trim` defensive macro-trend latch. It monitors the ratio of close price to the 100-bar simple moving average inside a $`\pm 2\%`$ deadband hysteresis channel. Breaking below `0.98 * SMA100` latches `defensive_active = True` and caps directional exposure at `50%` (`exposure_cap = 0.50`); clearing back to `100%` exposure (`exposure_cap = 1.00`) requires an explicit upside breakout above `1.02 * SMA100`. This eliminates whipsaw churn around the SMA boundary while retaining 50% core upside participation during choppy bottoms.
 
 ## 2. Algorithm Specification
 
@@ -32,7 +32,7 @@
 
 ### 2.2 State Variables & Config Defaults (`SMA100HysteresisConfig`)
 
-- `_anchor_close`: First bar close for scale-invariant relative price $c_t = C_t / C_0$.
+- `_anchor_close`: First bar close for scale-invariant relative price $`c_t = C_t / C_0`$.
 - `_window`: `dequefloat` of contiguous relative closes.
 - `_defensive_active`: Persistent boolean latch (initialized `False`).
 - **Config defaults**: `sma_window = 100`, `hysteresis_band = 0.02`, `defensive_exposure_cap = 0.50`, `normal_exposure_cap = 1.00`.
@@ -46,35 +46,35 @@
 
 ## 3. Mathematical Formulation
 
-With scale-normalized close $c_t = C_t / C_0$ and contiguous 100-bar rolling mean
+With scale-normalized close $`c_t = C_t / C_0`$ and contiguous 100-bar rolling mean
 
-$$
+```math
 \text{SMA}_{100,t} = \frac{1}{100} \sum_{j=0}^{99} c_{t-j}, \qquad \rho_t = \frac{c_t}{\max(\text{SMA}_{100,t}, \epsilon)}, \qquad \delta_t = \rho_t - 1, \tag{1}
-$$
+```
 
-the persistent defensive latch $D_t \in \{0, 1\}$ updates via `M121c` quantized inequalities with band $b = 0.02$:
+the persistent defensive latch $`D_t \in \{0, 1\}`$ updates via `M121c` quantized inequalities with band $`b = 0.02`$:
 
-$$
+```math
 D_t = \begin{cases} 1 & \text{if } D_{t-1} = 0 \;\land\; \rho_t < 1 - b, \\ 0 & \text{if } D_{t-1} = 1 \;\land\; \rho_t > 1 + b, \\ D_{t-1} & \text{otherwise (including gap/warmup bars).}\end{cases} \tag{2}
-$$
+```
 
 The exposure cap and confidence score are:
 
-$$
+```math
 \text{cap}_t = 0.50\, D_t + 1.00\,(1 - D_t), \qquad \text{conf}_t = \text{clip}\!\left(\frac{|\delta_t|}{3b},\; 0.15,\; 1.0\right), \tag{3}
-$$
+```
 
-with deadband indicator $\text{in\_deadband}_t = \mathbf{1}(1 - b \le \rho_t \le 1 + b)$.
+with deadband indicator $`\text{in\_deadband}_t = \mathbf{1}(1 - b \le \rho_t \le 1 + b)`$.
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $c_t$ | `c_rel` | Anchor-normalized close $C_t / C_0$ |
-| $\text{SMA}_{100,t}$ | `sma_rel` | 100-bar contiguous simple moving average |
-| $\rho_t, \delta_t$ | `ratio`, `dist` | Close-to-SMA ratio and percentage distance $\rho_t - 1$ |
-| $b$ | `config.hysteresis_band` | Deadband half-width (`0.02` = $\pm 2\%$) |
-| $D_t$ | `self._defensive_active` | Persistent defensive trim latch |
+| $`c_t`$ | `c_rel` | Anchor-normalized close $`C_t / C_0`$ |
+| $`\text{SMA}_{100,t}`$ | `sma_rel` | 100-bar contiguous simple moving average |
+| $`\rho_t, \delta_t`$ | `ratio`, `dist` | Close-to-SMA ratio and percentage distance $`\rho_t - 1`$ |
+| $`b`$ | `config.hysteresis_band` | Deadband half-width (`0.02` = $`\pm 2\%`$) |
+| $`D_t`$ | `self._defensive_active` | Persistent defensive trim latch |
 
 ## 5. Governance & Research Firewall
 

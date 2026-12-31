@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round18-u1-multiphase-clock-resampler-12h-8h-hydra-ultra-meta.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u1-multiphase-clock-resampler-12h-8h-hydra-ultra-meta/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Horae.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u1-multiphase-clock-resampler-12h-8h-hydra-ultra-meta/)
 
 # BCR-WP-193 · Horae
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round18-u1-multiphase-clock-resampler-12h-8h-hydra-ultra-meta.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u1-multiphase-clock-resampler-12h-8h-hydra-ultra-meta/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Horae.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u1-multiphase-clock-resampler-12h-8h-hydra-ultra-meta/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,7 +28,7 @@
 
 ## 2. Algorithm Specification
 
-- **Strictly Causal Phase-Shifted Full-Bucket Resampling (`resample_bars_causal`):** Given source bars with interval $\Delta_s$ (`1h` or `4h`), target bar width $\Delta_T$ (`6h/8h/12h`), and UTC phase offset $\phi \in [0, \Delta_T)$ divisible by $\Delta_s$, each bucket aggregates strictly $n_{\text{per}} = \Delta_T / \Delta_s$ complete source bars whose `close_ts <= b_close <= HOLDOUT_CUTOFF_TS`. Partial buckets are dropped (`require_full_bucket = True`) and primary series raise `ReservedHoldoutError` if any timestamp reaches `HOLDOUT_CUTOFF_TS = 1735689600`.
+- **Strictly Causal Phase-Shifted Full-Bucket Resampling (`resample_bars_causal`):** Given source bars with interval $`\Delta_s`$ (`1h` or `4h`), target bar width $`\Delta_T`$ (`6h/8h/12h`), and UTC phase offset $`\phi \in [0, \Delta_T)`$ divisible by $`\Delta_s`$, each bucket aggregates strictly $`n_{\text{per}} = \Delta_T / \Delta_s`$ complete source bars whose `close_ts <= b_close <= HOLDOUT_CUTOFF_TS`. Partial buckets are dropped (`require_full_bucket = True`) and primary series raise `ReservedHoldoutError` if any timestamp reaches `HOLDOUT_CUTOFF_TS = 1735689600`.
 - **BTC-Anchored Multi-Asset Alignment (`build_aligned_custom_panel`):** Aligns all assets onto the anchor grid using `np.searchsorted`, applying causal forward-fill strictly *after* an asset's first valid bar (`volume = 0.0`) with zero lookahead.
 - **Independent `G4` Future-Poison Gate (`verify_g4_future_poison_r18`):** Poisons all `4h` bars after `2022-06-01T00:00:00Z` (`1654041600`) and asserts bit-exact `pre_max_delta == 0.0` and `post_max_delta > 0.0` across `8h_p0`, `12h_p0`, `12h_p4`, and `12h_p8` (`all_pass = True`).
 - **Phase-Invariant Ensembles & `HYDRA_ULTRA_12H_META`:** Averages daily returns across all 3 `12h` UTC phases (`C7_12H_3PHASE_ENSEMBLE`) and both `8h` UTC phases (`C7_8H_2PHASE_ENSEMBLE`), then constructs the multi-clock composite `HYDRA_ULTRA_12H_META = 0.45 * C7_12H_3PHASE_ENSEMBLE + 0.30 * C7_4h + 0.25 * CharonCarry_hl_spot_4bp`.
@@ -38,26 +38,26 @@
 
 ### 3.1 Causal Phase-Shifted Bucket Aggregation & Multi-Clock Ensembles
 
-$$
+```math
 b_i = \left\lfloor \frac{t_i^{\text{open}} - \phi}{\Delta_T} \right\rfloor, \qquad \mathcal{B}_k = \{i : b_i = k\}, \qquad |\mathcal{B}_k| = \frac{\Delta_T}{\Delta_s}, \qquad b_k^{\text{close}} = k\Delta_T + \phi + \Delta_T \le T_{\text{holdout}} \tag{1}
-$$
+```
 
-$$
+```math
 r_t^{\text{12h-3P}} = \frac{1}{3}\sum_{\phi \in \{0, 4, 8\}\text{h}} r_t^{(\text{12h},\phi)}, \qquad r_t^{\text{8h-2P}} = \frac{1}{2}\sum_{\phi \in \{0, 4\}\text{h}} r_t^{(\text{8h},\phi)} \tag{2}
-$$
+```
 
-$$
+```math
 r_t^{\text{ULTRA}} = 0.45\, r_t^{\text{12h-3P}} + 0.30\, r_t^{(4\text{h})} + 0.25\, r_t^{\text{carry}} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\Delta_s, \Delta_T, \phi$ | Source interval (`3600s` or `14400s`), target bar width (`21600s/28800s/43200s`), and UTC phase offset (`0h`, `4h`, or `8h`) |
-| $T_{\text{holdout}}$ | Hard pre-2025 cutoff `1735689600` (`2025-01-01T00:00:00Z`), strictly enforced with `holdout_rows_parsed == 0` |
-| $r_t^{\text{12h-3P}}, r_t^{\text{8h-2P}}$ | Phase-invariant equal-weighted daily return ensembles across all UTC phase shifts |
-| $r_t^{\text{ULTRA}}$ | `HYDRA_ULTRA_12H_META` multi-clock composite combining `12h` 3-phase (`45%`), `4h` core (`30%`), and sealed per-asset Charon carry (`25%`) |
+| $`\Delta_s, \Delta_T, \phi`$ | Source interval (`3600s` or `14400s`), target bar width (`21600s/28800s/43200s`), and UTC phase offset (`0h`, `4h`, or `8h`) |
+| $`T_{\text{holdout}}`$ | Hard pre-2025 cutoff `1735689600` (`2025-01-01T00:00:00Z`), strictly enforced with `holdout_rows_parsed == 0` |
+| $`r_t^{\text{12h-3P}}, r_t^{\text{8h-2P}}`$ | Phase-invariant equal-weighted daily return ensembles across all UTC phase shifts |
+| $`r_t^{\text{ULTRA}}`$ | `HYDRA_ULTRA_12H_META` multi-clock composite combining `12h` 3-phase (`45%`), `4h` core (`30%`), and sealed per-asset Charon carry (`25%`) |
 
 ## 5. Governance & Research Firewall
 

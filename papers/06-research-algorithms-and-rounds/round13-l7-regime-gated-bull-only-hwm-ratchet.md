@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l7-regime-gated-bull-only-hwm-ratchet.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l7-regime-gated-bull-only-hwm-ratchet/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Tethys.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l7-regime-gated-bull-only-hwm-ratchet/)
 
 # BCR-WP-167 · Tethys
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l7-regime-gated-bull-only-hwm-ratchet.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l7-regime-gated-bull-only-hwm-ratchet/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Tethys.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l7-regime-gated-bull-only-hwm-ratchet/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@ Across Phases 11 and 12, two opposing truths about Grossman–Zhou drawdown thro
 
 ### 3.1 Regime-Gated `Bull-Only` High-Water-Mark Ratchet
 
-$$
+```math
 g_{\text{bull},t} = \mathbf{1}\!\left(P_t(\text{Bull}) \ge 0.70 \;\land\; P_t(\theta=1) < 0.20 \;\land\; \text{Streak}_t \ge k_{\text{confirm}}\right) \tag{1}
-$$
+```
 
-$$
+```math
 \text{HWM}_t = \begin{cases} \max\!\left(E_t,\; 2^{-1/90}\,\text{HWM}_{t-1} + (1 - 2^{-1/90})\,E_t\right) & \text{if } g_{\text{bull},t} = 1 \\ \max(\text{HWM}_{t-1}, E_t) & \text{if } g_{\text{bull},t} = 0 \end{cases} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $P_t(\text{Bull}), P_t(\theta=1)$ | Causal `t-HSMM` Bull posterior (`>= 0.70` unlock) and `M106` structural-break probability (`< 0.20` block) |
-| $2^{-1/90}$ | Frozen `90`-day half-life bull-only HWM exponential relaxation factor |
-| $\text{HWM}_t, E_t$ | Active high-water mark and portfolio equity (`96.17%` static-locked during `2022` bear) |
+| $`P_t(\text{Bull}), P_t(\theta=1)`$ | Causal `t-HSMM` Bull posterior (`>= 0.70` unlock) and `M106` structural-break probability (`< 0.20` block) |
+| $`2^{-1/90}`$ | Frozen `90`-day half-life bull-only HWM exponential relaxation factor |
+| $`\text{HWM}_t, E_t`$ | Active high-water mark and portfolio equity (`96.17%` static-locked during `2022` bear) |
 
 ## 5. Governance & Research Firewall
 

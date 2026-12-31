@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round15-v3-x5-v2-dual-venue-l2-obi-smart-router.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v3-x5-v2-dual-venue-l2-obi-smart-router/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Pylades.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v3-x5-v2-dual-venue-l2-obi-smart-router/)
 
 # BCR-WP-171 · Pylades
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round15-v3-x5-v2-dual-venue-l2-obi-smart-router.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v3-x5-v2-dual-venue-l2-obi-smart-router/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Pylades.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v3-x5-v2-dual-venue-l2-obi-smart-router/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,7 +28,7 @@ Round 13's `4.0h` simultaneous Kraken + Hyperliquid live L2 soak revealed an asy
 
 ## 2. Algorithm Specification
 
-- **M2 Live & Historical Dual-Venue Router:** On live L2 snapshots, computes exact top-5 Order-Book Imbalance $\text{OBI}_5 = (Q_b - Q_a) / (Q_b + Q_a)$ and Stoikov micro-price $P_{\text{micro}} = (P_{b0} Q_{a0} + P_{a0} Q_{b0})/(Q_{b0} + Q_{a0})$. On pre-2025 historical 4h bars, computes strictly causal completed-bar Close-Location Value $\text{CLV} = (2C - H - L)/(H - L) \in [-1, 1]$ as the zero-lookahead OBI proxy.
+- **M2 Live & Historical Dual-Venue Router:** On live L2 snapshots, computes exact top-5 Order-Book Imbalance $`\text{OBI}_5 = (Q_b - Q_a) / (Q_b + Q_a)`$ and Stoikov micro-price $`P_{\text{micro}} = (P_{b0} Q_{a0} + P_{a0} Q_{b0})/(Q_{b0} + Q_{a0})`$. On pre-2025 historical 4h bars, computes strictly causal completed-bar Close-Location Value $`\text{CLV} = (2C - H - L)/(H - L) \in [-1, 1]`$ as the zero-lookahead OBI proxy.
 - **Empirical Venue Assignment:** Routes `BTC/USD` (`0.56 bp`) and `ETH/USD` (`1.24 bp`) to `KRAKEN_SPOT`, `SOL/USD` (`0.29 bp` vs `3.11 bp` Kraken = `10.7x` tighter) and alts (`0.65 bp` vs `3.11 bp`) to `HYPERLIQUID_SPOT`, crediting up to `35%` half-spread passive capture when `trade_sign * obi_proxy < 0.25`.
 - **High-Beta Wealth Engine:** Delivered `15.87x` starting capital (`standardized notional` 7-sched mean; `1,474.4` mean fills), demonstrating strong fee sensitivity (`standardized notional` at `80 bp` -> `standardized notional` at `1.5 bp`) and why M2 is best deployed inside V7's stop-protected risk envelope.
 
@@ -36,21 +36,21 @@ Round 13's `4.0h` simultaneous Kraken + Hyperliquid live L2 soak revealed an asy
 
 ### 3.1 M2 Top-5 L2 OBI, Stoikov Micro-Price & Causal Dual-Venue Spread Savings
 
-$$
+```math
 \text{OBI}_5 = \frac{\sum_{\ell=1}^{5} Q_{b,\ell} - \sum_{\ell=1}^{5} Q_{a,\ell}}{\sum_{\ell=1}^{5} (Q_{b,\ell} + Q_{a,\ell})}, \qquad P_{\text{micro}} = \frac{P_{b0} Q_{a0} + P_{a0} Q_{b0}}{Q_{b0} + Q_{a0}}, \qquad \Delta_{\text{micro}} = 10^4 \cdot \frac{P_{\text{micro}} - P_{\text{mid}}}{P_{\text{mid}}} \tag{1}
-$$
+```
 
-$$
+```math
 \widehat{\text{OBI}}_t^{\text{CLV}} = \operatorname{clip}\!\left(\frac{2 C_t - H_t - L_t}{\max(H_t - L_t, 10^{-12})}, -1, 1\right), \qquad s_{\text{eff}} = \max\!\left(0.05,\; \tfrac{1}{2} s_{\text{best}}(a) \cdot \left(1 - 0.35 \cdot \mathbf{1}\{q_t \cdot \widehat{\text{OBI}}_t < 0.25\}\right)\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{OBI}_5, P_{\text{micro}}$ | Top-5 L2 order-book imbalance (`[-1, 1]`) and Stoikov volume-weighted micro-price (exact parity with Phase 14 `arena_math`) |
-| $s_{\text{best}}(a)$ | Empirical venue spread: Kraken `BTC = 0.56 bp`, `ETH = 1.24 bp`; Hyperliquid `SOL = 0.29 bp`, Alts `0.65 bp` |
-| $\text{savings}_t$ | $\sum_a \lvert \Delta w_{a,t} \rvert \cdot \max(0, \tfrac{1}{2} s_{\text{Kraken}}(a) - s_{\text{eff}}(a)) / 10^4$ (`46.24 bp` total saved pre-2025) |
+| $`\text{OBI}_5, P_{\text{micro}}`$ | Top-5 L2 order-book imbalance (`[-1, 1]`) and Stoikov volume-weighted micro-price (exact parity with Phase 14 `arena_math`) |
+| $`s_{\text{best}}(a)`$ | Empirical venue spread: Kraken `BTC = 0.56 bp`, `ETH = 1.24 bp`; Hyperliquid `SOL = 0.29 bp`, Alts `0.65 bp` |
+| $`\text{savings}_t`$ | $`\sum_a \lvert \Delta w_{a,t} \rvert \cdot \max(0, \tfrac{1}{2} s_{\text{Kraken}}(a) - s_{\text{eff}}(a)) / 10^4`$ (`46.24 bp` total saved pre-2025) |
 
 ## 5. Governance & Research Firewall
 

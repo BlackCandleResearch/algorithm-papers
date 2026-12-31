@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round18-u6-9m-1m-intraday-stopgap-audit-and-hydra-ultra-12h-stdlib.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u6-9m-1m-intraday-stopgap-audit-and-hydra-ultra-12h-stdlib/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Vesta.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round18-u6-9m-1m-intraday-stopgap-audit-and-hydra-ultra-12h-stdlib/)
 
 # BCR-WP-198 · Vesta
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round18-u6-9m-1m-intraday-stopgap-audit-and-hydra-ultra-12h-stdlib.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u6-9m-1m-intraday-stopgap-audit-and-hydra-ultra-12h-stdlib/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Vesta.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round18-u6-9m-1m-intraday-stopgap-audit-and-hydra-ultra-12h-stdlib/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,25 +37,25 @@
 
 ### 3.1 Pure-Stdlib `HYDRA-ULTRA 12h` Weighting & Skorokhod Reflection
 
-$$
+```math
 \operatorname{ER}_{20} = \frac{|C_t - C_{t-20}|}{\sum_{k=1}^{20} |C_{t-k+1} - C_{t-k}|}, \qquad H_q = \operatorname{clip}\!\left(\frac{1}{2}\frac{\ln(V_q / V_1)}{\ln q},\, 0.15,\, 0.90\right), \quad q \in \{2, 4, 8\} \tag{1}
-$$
+```
 
-$$
+```math
 m_t = \max\!\left(0.58,\; 0.5(0.5 + \operatorname{ER}_{20}) + 0.5(0.5 + \max(0, \bar{H} - 0.35))\right), \qquad s_t = \max(0,\, (0.6\,r_{14} + 0.4\,r_{42}) \cdot \min(1.5, \tfrac{0.28}{\max(\hat{\sigma}_{\text{ann}}, 0.12)}) \cdot m_t) \tag{2}
-$$
+```
 
-$$
+```math
 w_t = \begin{cases} w_{t-1}, & |w_t^{\text{tgt}} - w_{t-1}| \le \kappa \\ w_t^{\text{tgt}} - \operatorname{sgn}(w_t^{\text{tgt}} - w_{t-1})\frac{\kappa}{2}, & |w_t^{\text{tgt}} - w_{t-1}| > \kappa \end{cases} \qquad (\kappa = 0.045) \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\operatorname{ER}_{20}, \bar{H}$ | 20-bar Kaufman Efficiency Ratio and mean multi-lag (`q=2,4,8`) log-return variance-ratio Hurst exponent |
-| $\hat{\sigma}_{\text{ann}}$ | Trailing 30-bar `12h` log-return volatility annualized by $\sqrt{730.5}$ |
-| $\kappa = 0.045$ | Pure-stdlib Skorokhod no-trade deadband half-width suppressing low-value churn |
+| $`\operatorname{ER}_{20}, \bar{H}`$ | 20-bar Kaufman Efficiency Ratio and mean multi-lag (`q=2,4,8`) log-return variance-ratio Hurst exponent |
+| $`\hat{\sigma}_{\text{ann}}`$ | Trailing 30-bar `12h` log-return volatility annualized by $`\sqrt{730.5}`$ |
+| $`\kappa = 0.045`$ | Pure-stdlib Skorokhod no-trade deadband half-width suppressing low-value churn |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round5-i-bivariate-hawkes-crash-throttle.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-i-bivariate-hawkes-crash-throttle/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Tisiphone.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-i-bivariate-hawkes-crash-throttle/)
 
 # BCR-WP-113 · Tisiphone
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round5-i-bivariate-hawkes-crash-throttle.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-i-bivariate-hawkes-crash-throttle/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Tisiphone.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-i-bivariate-hawkes-crash-throttle/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,21 +24,21 @@
 
 Continuous variance filters (`RV60`, `EWMA94`, `HAR-RS`) treat smooth diffusion identically to cascading liquidation crashes. In contrast, **Hawkes (1971) mutually exciting point processes** model discrete downside jumps as self-exciting and cross-asset-contagious earthquake aftershocks (Aït-Sahalia, Cacho-Diaz & Laeven, 2015; Bacry, Mastromatteo & Muzy, 2015).
 
-Round 5 Family I built an exact $O(K)$ bivariate exponential-kernel Hawkes MLE over 5-minute negative jump arrivals in BTC and ETH ($r_{5\text{m}} < -3.5\,\hat{\sigma}_{BV,5\text{m}}$), yielding a closed-form matrix-exponential forecast of next-24h crash aftershock counts $\boldsymbol{\Lambda}_{24\text{h}}(t_0)$:
+Round 5 Family I built an exact $`O(K)`$ bivariate exponential-kernel Hawkes MLE over 5-minute negative jump arrivals in BTC and ETH ($`r_{5\text{m}} \lt -3.5\,\hat{\sigma}_{BV,5\text{m}}`$), yielding a closed-form matrix-exponential forecast of next-24h crash aftershock counts $`\boldsymbol{\Lambda}_{24\text{h}}(t_0)`$:
 
 > *Do 5-minute negative jump arrivals across BTC and ETH exhibit exploitable self- and cross-excitation that predicts next-24h crash clustering better than plain 24h realized volatility (`AUROC >= 0.53`, positive Brier Skill Score) — and can throttling Native P150 entries during elevated Hawkes intensity (`I_P1`) or trimming open positions (`I_S1`) improve `CER_5` and compress 1m drawdown?*
 
 ## 2. Algorithm Specification
 
 - **Strictly Causal 5-Minute Negative Jump Arrival Detection (Zero Gap Fabrication):**
-- On each asset $a \in \{\text{BTC}, \text{ETH}\}$, compute causal rolling 24h (`288` adjacent 5m pairs) bipower volatility $\hat{\sigma}_{BV,5\text{m}}(u_m)$.
-- Flag a negative jump arrival whenever $r_{a,m} < -k\,\hat{\sigma}_{BV,5\text{m}}(u_m)$ with frozen threshold $k = 3.5$ (Lee & Mykland, 2008).
-- **Exact $O(K)$ Bivariate Exponential-Kernel Hawkes MLE:**
-- Fit $(\mu_d, \alpha_{d,\text{own}}, \alpha_{d,\text{cross}}, \beta_d)$ for $d \in \{1, 2\}$ via recursive Ogata/Ozaki $O(K)$ log-likelihood on strictly prior purged walk-forward folds with left-continuity ($t_i < \tau_k$) so simultaneous 5m jumps never self-excite instantaneously.
-- Enforce strict stationarity on the branching-ratio matrix spectral radius: $\rho(\mathbf{\Gamma}) \le 0.945 < 0.95$.
+- On each asset $`a \in \{\text{BTC}, \text{ETH}\}`$, compute causal rolling 24h (`288` adjacent 5m pairs) bipower volatility $`\hat{\sigma}_{BV,5\text{m}}(u_m)`$.
+- Flag a negative jump arrival whenever $`r_{a,m} \lt -k\,\hat{\sigma}_{BV,5\text{m}}(u_m)`$ with frozen threshold $`k = 3.5`$ (Lee & Mykland, 2008).
+- **Exact $`O(K)`$ Bivariate Exponential-Kernel Hawkes MLE:**
+- Fit $`(\mu_d, \alpha_{d,\text{own}}, \alpha_{d,\text{cross}}, \beta_d)`$ for $`d \in \{1, 2\}`$ via recursive Ogata/Ozaki $`O(K)`$ log-likelihood on strictly prior purged walk-forward folds with left-continuity ($`t_i \lt \tau_k`$) so simultaneous 5m jumps never self-excite instantaneously.
+- Enforce strict stationarity on the branching-ratio matrix spectral radius: $`\rho(\mathbf{\Gamma}) \le 0.945 \lt 0.95`$.
 - **Closed-Form Next-24h Aftershock Count & Throttle Mapping:**
-- Compute closed-form matrix-exponential expected next-24h negative jumps $\boldsymbol{\Lambda}_{24\text{h}}(t_0)$ at every 4-hour P150 decision bar.
-- `I_P1_HAWKES_P150_THROTTLE`: Smoothly scales down new P150 entry sizes when $\Lambda_{24\text{h}}(t_0)$ is elevated above its causal historical quantile.
+- Compute closed-form matrix-exponential expected next-24h negative jumps $`\boldsymbol{\Lambda}_{24\text{h}}(t_0)`$ at every 4-hour P150 decision bar.
+- `I_P1_HAWKES_P150_THROTTLE`: Smoothly scales down new P150 entry sizes when $`\Lambda_{24\text{h}}(t_0)`$ is elevated above its causal historical quantile.
 - `I_S1_HAWKES_THROTTLE_PLUS_TRIM`: Additionally trims open P150 positions during extreme Hawkes aftershock spikes.
 - **Stage-1 Gate (`GATE_I_CRASH_FORECAST`) & Comparators (`340` cells):**
 - Required `AUROC(Hawkes) > AUROC(Plain 24h RV)` AND `AUROC >= 0.53`, positive Brier Skill Score (BSS), and beating 24h-stale & positive-jump Hawkes placebos.
@@ -48,47 +48,47 @@ Round 5 Family I built an exact $O(K)$ bivariate exponential-kernel Hawkes MLE o
 
 ### 3.1 Causal 5-Minute Bipower Volatility & Negative Jump Arrivals
 
-Over strictly adjacent 5m return pairs $\mathcal{A}_{288}^-(m)$ prior to slot $u_m$:
+Over strictly adjacent 5m return pairs $`\mathcal{A}_{288}^-(m)`$ prior to slot $`u_m`$:
 
-$$
+```math
 \hat{\sigma}_{BV,5\text{m}}(u_m) = \sqrt{\max\!\left(\frac{\pi}{2}\cdot\frac{1}{|\mathcal{A}_{288}^-(m)|}\sum_{j \in \mathcal{A}_{288}^-(m)} |r_{a,j}|\,|r_{a,j-1}|,\; 10^{-10}\right)} \tag{1}
-$$
+```
 
-$$
+```math
 \text{JumpArrival}_a(u_m) \iff r_{a,m} < -3.5\,\hat{\sigma}_{BV,5\text{m}}(u_m) \tag{2}
-$$
+```
 
 ### 3.2 Bivariate Exponential-Kernel Hawkes Intensity & Stationarity
 
-For dimension $d \in \{\text{BTC}, \text{ETH}\}$ and cross dimension $c \ne d$:
+For dimension $`d \in \{\text{BTC}, \text{ETH}\}`$ and cross dimension $`c \ne d`$:
 
-$$
+```math
 \lambda_d(t) = \mu_d + \sum_{t_i^{(d)} < t} \alpha_{d,\text{own}}\,e^{-\beta_d(t - t_i^{(d)})} + \sum_{t_j^{(c)} < t} \alpha_{d,\text{cross}}\,e^{-\beta_d(t - t_j^{(c)})} \tag{3}
-$$
+```
 
-Branching-ratio matrix $\mathbf{\Gamma}$ and enforced stationarity constraint:
+Branching-ratio matrix $`\mathbf{\Gamma}`$ and enforced stationarity constraint:
 
-$$
+```math
 \mathbf{\Gamma} = \begin{pmatrix} \alpha_{1,\text{own}}/\beta_1 & \alpha_{1,\text{cross}}/\beta_1 \\ \alpha_{2,\text{cross}}/\beta_2 & \alpha_{2,\text{own}}/\beta_2 \end{pmatrix}, \qquad \rho(\mathbf{\Gamma}) \le 0.945 < 0.95 \tag{4}
-$$
+```
 
 ### 3.3 Closed-Form Matrix-Exponential 24-Hour Expected Jump Count
 
-Let $\mathbf{B} = \operatorname{diag}(\beta_1, \beta_2)$, $\mathbf{A} = \mathbf{B}\mathbf{\Gamma}$, $\mathbf{M} = \mathbf{B} - \mathbf{A}$, and stationary intensity vector $\boldsymbol{\lambda}_\infty = (\mathbf{I} - \mathbf{\Gamma})^{-1}\boldsymbol{\mu}$. Over horizon $H = 1.0\text{ day}$:
+Let $`\mathbf{B} = \operatorname{diag}(\beta_1, \beta_2)`$, $`\mathbf{A} = \mathbf{B}\mathbf{\Gamma}`$, $`\mathbf{M} = \mathbf{B} - \mathbf{A}`$, and stationary intensity vector $`\boldsymbol{\lambda}_\infty = (\mathbf{I} - \mathbf{\Gamma})^{-1}\boldsymbol{\mu}`$. Over horizon $`H = 1.0\text{ day}`$:
 
-$$
+```math
 \boldsymbol{\Lambda}_{24\text{h}}(t_0) = \mathbb{E}\!\left[\mathbf{N}(t_0 + 24\text{h}) - \mathbf{N}(t_0) \mid \mathcal{F}_{t_0}\right] = H\,\boldsymbol{\lambda}_\infty + \mathbf{M}^{-1}\left(\mathbf{I} - e^{-\mathbf{M} H}\right)\left(\boldsymbol{\lambda}(t_0^+) - \boldsymbol{\lambda}_\infty\right) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\hat{\sigma}_{BV,5\text{m}}(u_m)$ | Causal rolling 24h 5-minute bipower volatility scale |
-| $k = 3.5$ | Frozen Lee–Mykland negative jump detection threshold |
-| $\mu_d, \alpha_{d,\text{own}}, \alpha_{d,\text{cross}}, \beta_d$ | Hawkes baseline intensity, self/cross excitation amplitudes, and exponential decay rate |
-| $\mathbf{\Gamma}, \rho(\mathbf{\Gamma})$ | $2 \times 2$ branching-ratio matrix and its spectral radius ($\le 0.945$) |
-| $\boldsymbol{\Lambda}_{24\text{h}}(t_0)$ | Closed-form expected negative jump count over the next 24 hours |
+| $`\hat{\sigma}_{BV,5\text{m}}(u_m)`$ | Causal rolling 24h 5-minute bipower volatility scale |
+| $`k = 3.5`$ | Frozen Lee–Mykland negative jump detection threshold |
+| $`\mu_d, \alpha_{d,\text{own}}, \alpha_{d,\text{cross}}, \beta_d`$ | Hawkes baseline intensity, self/cross excitation amplitudes, and exponential decay rate |
+| $`\mathbf{\Gamma}, \rho(\mathbf{\Gamma})`$ | $`2 \times 2`$ branching-ratio matrix and its spectral radius ($`\le 0.945`$) |
+| $`\boldsymbol{\Lambda}_{24\text{h}}(t_0)`$ | Closed-form expected negative jump count over the next 24 hours |
 
 ## 5. Governance & Research Firewall
 

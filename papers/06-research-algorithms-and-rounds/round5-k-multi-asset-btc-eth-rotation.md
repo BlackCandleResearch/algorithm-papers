@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round5-k-multi-asset-btc-eth-rotation.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-k-multi-asset-btc-eth-rotation/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Terpsichore.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round5-k-multi-asset-btc-eth-rotation/)
 
 # BCR-WP-115 · Terpsichore
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round5-k-multi-asset-btc-eth-rotation.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-k-multi-asset-btc-eth-rotation/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Terpsichore.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round5-k-multi-asset-btc-eth-rotation/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,19 +26,19 @@ Across Rounds 1–4, every strategy evaluated `BTC/USD` and `ETH/USD` exclusivel
 
 Round 5 Family K introduced Black Candle's first **exact active-set KKT 3-simplex multi-asset QP** over `(BTC, ETH, Cash)`, combining multi-horizon volatility-normalized trend leadership (`K_P1`) with a causal 2-state damped-drift Kalman filter on the `ETH/BTC` log-price ratio (`K_S1`):
 
-> *Inside a single pooled `standardized notional` `BTC + ETH + Cash` spot wallet, does rotating dynamically toward the trend leader via Ledoit–Wolf shrunk covariance and an $\ell_1$-turnover-penalized 3-simplex QP (`K_P1`) — optionally tilted by a Kalman OU-half-life mean-reversion overlay on $\ln(P_{\text{ETH}}/P_{\text{BTC}})$ (`K_S1`) — outperform a static `50/50` `BTC P150 + ETH P150` benchmark after `80 bp/side` friction?*
+> *Inside a single pooled `standardized notional` `BTC + ETH + Cash` spot wallet, does rotating dynamically toward the trend leader via Ledoit–Wolf shrunk covariance and an $`\ell_1`$-turnover-penalized 3-simplex QP (`K_P1`) — optionally tilted by a Kalman OU-half-life mean-reversion overlay on $`\ln(P_{\text{ETH}}/P_{\text{BTC}})`$ (`K_S1`) — outperform a static `50/50` `BTC P150 + ETH P150` benchmark after `80 bp/side` friction?*
 
 ## 2. Algorithm Specification
 
-- **Multi-Horizon Trend Leadership Scores ($s_{a,t}$):**
-- For each asset $a \in \{\text{BTC}, \text{ETH}\}$, compute 4-scale volatility-normalized returns over $h \in \{14, 28, 91, 182\}$ days scaled by $1.5 \sqrt{h}\,\hat{\sigma}_{a,63\text{d},t}$ and passed through $\tanh(\cdot)$, then average equally.
-- Relative leadership $s_{\text{rel},t} = s_{\text{BTC},t} - s_{\text{ETH},t}$ tilts risk budgets exponentially with leader sharpness $\lambda_{\text{lead}} = 1.5$.
+- **Multi-Horizon Trend Leadership Scores ($`s_{a,t}`$):**
+- For each asset $`a \in \{\text{BTC}, \text{ETH}\}`$, compute 4-scale volatility-normalized returns over $`h \in \{14, 28, 91, 182\}`$ days scaled by $`1.5 \sqrt{h}\,\hat{\sigma}_{a,63\text{d},t}`$ and passed through $`\tanh(\cdot)`$, then average equally.
+- Relative leadership $`s_{\text{rel},t} = s_{\text{BTC},t} - s_{\text{ETH},t}`$ tilts risk budgets exponentially with leader sharpness $`\lambda_{\text{lead}} = 1.5`$.
 - **Implied Risk-Budget Return Vector & Exact 3-Simplex Active-Set QP:**
-- Estimate shrunk $2 \times 2$ covariance $\hat{\Sigma}_{\text{LW},t}$ via Ledoit–Wolf shrinkage.
-- Construct implied risk-budget return vector $\hat{\mu}_{\text{risky},t}$ ($\gamma = 5.0$, downside penalty $\kappa_{\text{down}} = 0.50$).
-- Solve the exact $\ell_1$-turnover-penalized convex QP on the 3-simplex $\Delta_3 = \{w \ge 0 : w_{\text{BTC}} + w_{\text{ETH}} + w_{\text{Cash}} = 1\}$ to machine precision (`KKT residual = 1.034e-15`).
+- Estimate shrunk $`2 \times 2`$ covariance $`\hat{\Sigma}_{\text{LW},t}`$ via Ledoit–Wolf shrinkage.
+- Construct implied risk-budget return vector $`\hat{\mu}_{\text{risky},t}`$ ($`\gamma = 5.0`$, downside penalty $`\kappa_{\text{down}} = 0.50`$).
+- Solve the exact $`\ell_1`$-turnover-penalized convex QP on the 3-simplex $`\Delta_3 = \{w \ge 0 : w_{\text{BTC}} + w_{\text{ETH}} + w_{\text{Cash}} = 1\}`$ to machine precision (`KKT residual = 1.034e-15`).
 - **Secondary State-Space Kalman Ratio Overlay (`K_S1_KALMAN_RATIO_OVERLAY`):**
-- Tracks $y_t = \ln(P_{\text{ETH},t} / P_{\text{BTC},t})$ via a 2-state damped local linear trend Kalman filter ($F = \bigl[\begin{smallmatrix}1 & 1 \\ 0 & 0.98\end{smallmatrix}\bigr]$, $H = [1, 0]$), gated by rolling 90-day Ornstein–Uhlenbeck half-life estimation to tilt between ETH and BTC only when the ratio is statistically stretched and mean-reverting.
+- Tracks $`y_t = \ln(P_{\text{ETH},t} / P_{\text{BTC},t})`$ via a 2-state damped local linear trend Kalman filter ($`F = \bigl[\begin{smallmatrix}1 & 1 \\ 0 & 0.98\end{smallmatrix}\bigr]`$, $`H = [1, 0]`$), gated by rolling 90-day Ornstein–Uhlenbeck half-life estimation to tilt between ETH and BTC only when the ratio is statistically stretched and mean-reverting.
 - **Comparators & Execution (`318` pre-registered cells: `301` runnable + `17` blocked):**
 - Static `50/50` `BTC P150 + ETH P150` (`standardized notional`, `CER_5 = +15.95%`), static `50/50` buy-and-rebalance, and single-asset controls under `COST_80_BPS` / `COST_STRESS` (`< 2025-01-01T00:00:00Z`).
 
@@ -46,49 +46,49 @@ Round 5 Family K introduced Black Candle's first **exact active-set KKT 3-simple
 
 ### 3.1 Multi-Horizon Trend Scores & Leader Risk Budgets
 
-For $a \in \{\text{BTC}, \text{ETH}\}$:
+For $`a \in \{\text{BTC}, \text{ETH}\}`$:
 
-$$
+```math
 s_{a,t} = \frac{1}{4}\sum_{h \in \{14, 28, 91, 182\}} \tanh\!\left(\frac{\sum_{\tau = t-h+1}^{t} r_{a,\tau}}{1.5\,\sqrt{h}\,\hat{\sigma}_{a,63\text{d},t}}\right) \in (-1, 1) \tag{1}
-$$
+```
 
-With $\sigma_{a,t} = \sqrt{\hat{\Sigma}_{\text{LW},aa,t}}$, relative trend $s_{\text{rel},t} = s_{\text{BTC},t} - s_{\text{ETH},t}$, and $\lambda_{\text{lead}} = 1.5$:
+With $`\sigma_{a,t} = \sqrt{\hat{\Sigma}_{\text{LW},aa,t}}`$, relative trend $`s_{\text{rel},t} = s_{\text{BTC},t} - s_{\text{ETH},t}`$, and $`\lambda_{\text{lead}} = 1.5`$:
 
-$$
+```math
 b_{\text{BTC},t} = \frac{\max(0, s_{\text{BTC},t})\,e^{+\lambda_{\text{lead}} s_{\text{rel},t}}}{\sigma_{\text{BTC},t}}, \qquad b_{\text{ETH},t} = \frac{\max(0, s_{\text{ETH},t})\,e^{-\lambda_{\text{lead}} s_{\text{rel},t}}}{\sigma_{\text{ETH},t}} \tag{2}
-$$
+```
 
-Normalizing $(b_{\text{BTC},t}, b_{\text{ETH},t})$ into target risk-budget weights $w_{\text{risky},t}^{\text{RB}}$ yields the implied expected return vector ($\gamma = 5.0$, $\kappa_{\text{down}} = 0.50$):
+Normalizing $`(b_{\text{BTC},t}, b_{\text{ETH},t})`$ into target risk-budget weights $`w_{\text{risky},t}^{\text{RB}}`$ yields the implied expected return vector ($`\gamma = 5.0`$, $`\kappa_{\text{down}} = 0.50`$):
 
-$$
+```math
 \hat{\mu}_{\text{risky},t} = \gamma\,\hat{\Sigma}_{\text{risky},t}\,w_{\text{risky},t}^{\text{RB}} + \kappa_{\text{down}}\,\min(0, s_{\text{risky},t}) \odot \sigma_{\text{risky},t} \tag{3}
-$$
+```
 
-### 3.2 Exact Active-Set KKT Convex QP on the 3-Simplex $\Delta_3$
+### 3.2 Exact Active-Set KKT Convex QP on the 3-Simplex $`\Delta_3`$
 
-$$
+```math
 w_{t_m}^\star = \arg\max_{w \in \Delta_3} \left\{ w^\top \hat{\mu}_{t_m} - \frac{\gamma}{2}\, w^\top \hat{\Sigma}_{\text{LW},t_m} w - c_{\text{to}}\!\left(|w_{\text{BTC}} - w_{\text{BTC},t_m^-}| + |w_{\text{ETH}} - w_{\text{ETH},t_m^-}|\right) \right\} \tag{4}
-$$
+```
 
 ### 3.3 Causal 2-State Kalman Ratio Filter (`K_S1`)
 
-For log ratio $y_t = \ln(P_{\text{ETH},t} / P_{\text{BTC},t})$ and state $x_t = (\mu_t, \delta_t)^\top$:
+For log ratio $`y_t = \ln(P_{\text{ETH},t} / P_{\text{BTC},t})`$ and state $`x_t = (\mu_t, \delta_t)^\top`$:
 
-$$
+```math
 x_t = F x_{t-1} + \eta_t, \qquad y_t = H x_t + \epsilon_t, \qquad F = \begin{pmatrix} 1 & 1 \\ 0 & 0.98 \end{pmatrix}, \qquad H = \begin{pmatrix} 1 & 0 \end{pmatrix} \tag{5}
-$$
+```
 
-Innovation z-score $z_{\text{ratio},t} = (y_t - H \hat{x}_{t|t-1}) / \sqrt{S_t}$ drives a bounded mean-reversion tilt only when the causal 90-day AR(1)/OU half-life lies inside the stationary mean-reverting band.
+Innovation z-score $`z_{\text{ratio},t} = (y_t - H \hat{x}_{t\vert t-1}) / \sqrt{S_t}`$ drives a bounded mean-reversion tilt only when the causal 90-day AR(1)/OU half-life lies inside the stationary mean-reverting band.
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $s_{a,t} \in (-1, 1)$ | 4-horizon volatility-normalized trend score for asset $a \in \{\text{BTC}, \text{ETH}\}$ |
-| $\lambda_{\text{lead}} = 1.5$ | Exponential leader-tilt concentration parameter |
-| $\hat{\Sigma}_{\text{LW},t}$ | Causal Ledoit–Wolf shrunk $2 \times 2$ asset covariance matrix |
-| $c_{\text{to}}$ | Amortized one-way proportional $\ell_1$ turnover penalty |
-| $y_t = \ln(P_{\text{ETH},t}/P_{\text{BTC},t})$ | Cross-asset ETH/BTC log-price ratio tracked by the 2-state Kalman filter |
+| $`s_{a,t} \in (-1, 1)`$ | 4-horizon volatility-normalized trend score for asset $`a \in \{\text{BTC}, \text{ETH}\}`$ |
+| $`\lambda_{\text{lead}} = 1.5`$ | Exponential leader-tilt concentration parameter |
+| $`\hat{\Sigma}_{\text{LW},t}`$ | Causal Ledoit–Wolf shrunk $`2 \times 2`$ asset covariance matrix |
+| $`c_{\text{to}}`$ | Amortized one-way proportional $`\ell_1`$ turnover penalty |
+| $`y_t = \ln(P_{\text{ETH},t}/P_{\text{BTC},t})`$ | Cross-asset ETH/BTC log-price ratio tracked by the 2-state Kalman filter |
 
 ## 5. Governance & Research Firewall
 

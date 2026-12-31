@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/v1-legacy-shortlist-baselines.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/v1-legacy-shortlist-baselines/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Mnemosyne.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/v1-legacy-shortlist-baselines/)
 
 # BCR-WP-051 · Mnemosyne
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 1 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/v1-legacy-shortlist-baselines.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/v1-legacy-shortlist-baselines/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Mnemosyne.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/v1-legacy-shortlist-baselines/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -47,24 +47,24 @@ This dossier documents and preserves the exact **immutable V1 control baseline i
 
 **Frozen Daily Research Model (`daily_research_model.json`, SHA-256 `02ee9748...`):**
 
-- **V1 `ar`:** $u_0 = \ln(C_t / C_{t-1})$, $u_j = 0.00090813165 - 0.08505537911\,u_{j-1}$, $P_t = \sum_{j=1}^{10} u_j$; binary target $\mathbf{1}\{P_t \ge 0\}$ when invested, $\mathbf{1}\{P_t > \ln\frac{1+0.008}{1-0.008}\}$ when flat.
-- **V1 `sma100`:** binary target standardized notional $ if $C_t > 1.02\,\text{SMA}_{100}$, exact-zero$ if $C_t < 0.98\,\text{SMA}_{100}$, hold inside band.
-- **V1 `fixed-allocation`:** $w^*_t \equiv 0.9141952670761717$.
-- **V1 `net-pnl`:** $w^*_t = \bigl(1 + \exp(-3\tanh((3.20656838 + \beta^\top \tilde{x}_{t-1})/3))\bigr)^{-1} \in [0.866941,\, 0.934581]$.
+- **V1 `ar`:** $`u_0 = \ln(C_t / C_{t-1})`$, $`u_j = 0.00090813165 - 0.08505537911\,u_{j-1}`$, $`P_t = \sum_{j=1}^{10} u_j`$; binary target $`\mathbf{1}\{P_t \ge 0\}`$ when invested, $`\mathbf{1}\{P_t \gt \ln\frac{1+0.008}{1-0.008}\}`$ when flat.
+- **V1 `sma100`:** binary target standardized notional $ if $`C_t \gt 1.02\,\text{SMA}_{100}`$, exact-zero$ if $`C_t \lt 0.98\,\text{SMA}_{100}`$, hold inside band.
+- **V1 `fixed-allocation`:** $`w^*_t \equiv 0.9141952670761717`$.
+- **V1 `net-pnl`:** $`w^*_t = \bigl(1 + \exp(-3\tanh((3.20656838 + \beta^\top \tilde{x}_{t-1})/3))\bigr)^{-1} \in [0.866941,\, 0.934581]`$.
 
-**Post-Fee Spot Rebalance Quantity Solver (`PaperTargetSizing.size`):** For target fraction $w$, mark $M$, adverse fill price $P$, and taker fee $f$:
+**Post-Fee Spot Rebalance Quantity Solver (`PaperTargetSizing.size`):** For target fraction $`w`$, mark $`M`$, adverse fill price $`P`$, and taker fee $`f`$:
 
-$$
+```math
 q_{\text{buy}} = \min\!\left(\frac{\text{cash}}{P},\; \frac{w(\text{cash} + q M) - q M}{(1 - w)(1 - f)M + w P}\right), \qquad q_{\text{sell}} = \min\!\left(q,\; \frac{q M - w(\text{cash} + q M)}{(1 - w)M + w(1 - f)P}\right) \tag{1}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $P_t$ | 10-step cumulative AR(1) log-return forecast |
-| $w^*_t$ | Target BTC spot portfolio fraction (`0` or `1` for binary rules; continuous in `[0,1]` for fractional rules) |
-| $q_{\text{buy}}, q_{\text{sell}}$ | Exact post-fee BTC order quantities accounting for Kraken buy-in-BTC / sell-in-USD fee assets |
+| $`P_t`$ | 10-step cumulative AR(1) log-return forecast |
+| $`w^*_t`$ | Target BTC spot portfolio fraction (`0` or `1` for binary rules; continuous in `[0,1]` for fractional rules) |
+| $`q_{\text{buy}}, q_{\text{sell}}`$ | Exact post-fee BTC order quantities accounting for Kraken buy-in-BTC / sell-in-USD fee assets |
 
 ## 5. Governance & Research Firewall
 

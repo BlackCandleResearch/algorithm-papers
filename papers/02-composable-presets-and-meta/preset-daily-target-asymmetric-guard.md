@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/preset-daily-target-asymmetric-guard.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-daily-target-asymmetric-guard/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Hestia.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-daily-target-asymmetric-guard/)
 
 # BCR-WP-017 · Hestia
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/preset-daily-target-asymmetric-guard.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-daily-target-asymmetric-guard/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Hestia.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-daily-target-asymmetric-guard/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,7 +24,7 @@
 
 `daily_target_asymmetric_guard` is the Phase 2 daily fractional-allocation overlay designed specifically for rules that already carry an external `50%` defensive trend trim (such as `SMA100`, `Fixed Allocation`, and `Net PnL`).
 
-Phase 1.5B ablations proved that stacking Chandelier profit-lock trailing trims or BTC shock trims on top of a daily fractional rule with an existing `50%` SMA100 defensive trim **double-trims core bull inventory** (`standardized notional` vs. `standardized notional` over `2019–2024`). Consequently, `daily_target_asymmetric_guard` explicitly sets `has_external_50pct_trend_trim = True`, `enable_profit_lock_trail = False`, and `enable_btc_shock_trim = False` (enforced by Composition Rule 1 of `assert_mandatory_exit_policy`), combining an external target weight $w_{\text{ext},t}$ with `HarTiltM3Sizer`, `CausalRegimeModulator`, single-asset Bellman cube-root rebalance deadbands, per-lot vol-scaled stops, `C2c` `decline_then_rise` reset, and `MicrostructureExecutionRouter`.
+Phase 1.5B ablations proved that stacking Chandelier profit-lock trailing trims or BTC shock trims on top of a daily fractional rule with an existing `50%` SMA100 defensive trim **double-trims core bull inventory** (`standardized notional` vs. `standardized notional` over `2019–2024`). Consequently, `daily_target_asymmetric_guard` explicitly sets `has_external_50pct_trend_trim = True`, `enable_profit_lock_trail = False`, and `enable_btc_shock_trim = False` (enforced by Composition Rule 1 of `assert_mandatory_exit_policy`), combining an external target weight $`w_{\text{ext},t}`$ with `HarTiltM3Sizer`, `CausalRegimeModulator`, single-asset Bellman cube-root rebalance deadbands, per-lot vol-scaled stops, `C2c` `decline_then_rise` reset, and `MicrostructureExecutionRouter`.
 
 ## 2. Algorithm Specification
 
@@ -35,19 +35,19 @@ Phase 1.5B ablations proved that stacking Chandelier profit-lock trailing trims 
 
 ## 3. Mathematical Formulation
 
-Given external daily fractional target $w_{\text{ext},t} \in [0, 1]$, `HarTiltM3Sizer` ceiling $w_{\text{sizer},t}$, Law V multipliers $(m_{\text{size},t}, m_{\text{band},t})$, and drifted spot weight $w_t^{\text{drift}}$:
+Given external daily fractional target $`w_{\text{ext},t} \in [0, 1]`$, `HarTiltM3Sizer` ceiling $`w_{\text{sizer},t}`$, Law V multipliers $`(m_{\text{size},t}, m_{\text{band},t})`$, and drifted spot weight $`w_t^{\text{drift}}`$:
 
-$$
+```math
 w_t^* = \min\!\left(w_{\text{ext},t},\; m_{\text{size},t} \cdot w_{\text{sizer},t}\right) \tag{1}
-$$
+```
 
-$$
+```math
 \delta_t = m_{\text{band},t} \cdot \min\!\left(0.45,\; \left(\frac{3\,\kappa_{\text{rt}}\bigl(\nu^2 + (w_t^*(1 - w_t^*)\sigma_t)^2\bigr)}{4\gamma\,\sigma_t^2}\right)^{1/3}\right) \tag{2}
-$$
+```
 
-$$
+```math
 w_t^{\text{new}} = \begin{cases} 0, & w_{\text{ext},t} = 0 \quad (\text{unconditional full exit}) \\ w_t^{\text{drift}}, & |w_t^* - w_t^{\text{drift}}| \le \delta_t \quad (\text{inside Bellman deadband}) \\ \operatorname{clip}\!\bigl(w_t^{\text{drift}},\; w_t^* - \delta_t,\; w_t^* + \delta_t\bigr), & \text{otherwise (reflect to nearest wedge boundary)} \end{cases} \tag{3}
-$$
+```
 
 subject to `C2c` `"decline_then_rise"` reset after full liquidation and `M100` dust sweep on sells.
 
@@ -55,9 +55,9 @@ subject to `C2c` `"decline_then_rise"` reset after full liquidation and `M100` d
 
 | Symbol | Meaning |
 | --- | --- |
-| $w_{\text{ext},t}$ | External daily strategy target weight |
-| $\delta_t$ | Stress-scaled single-asset Bellman deadband half-width |
-| $m_{\text{size},t}, m_{\text{band},t}$ | Law V continuous size and deadband multipliers |
+| $`w_{\text{ext},t}`$ | External daily strategy target weight |
+| $`\delta_t`$ | Stress-scaled single-asset Bellman deadband half-width |
+| $`m_{\text{size},t}, m_{\text{band},t}`$ | Law V continuous size and deadband multipliers |
 
 ## 5. Governance & Research Firewall
 

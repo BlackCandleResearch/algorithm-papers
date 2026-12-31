@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round11-h2-hydra-alpha-asymmetric-1h4h1d-gp-capmr-dualcash.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h2-hydra-alpha-asymmetric-1h4h1d-gp-capmr-dualcash/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Meleager.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h2-hydra-alpha-asymmetric-1h4h1d-gp-capmr-dualcash/)
 
 # BCR-WP-150 · Meleager
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round11-h2-hydra-alpha-asymmetric-1h4h1d-gp-capmr-dualcash.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h2-hydra-alpha-asymmetric-1h4h1d-gp-capmr-dualcash/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Meleager.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h2-hydra-alpha-asymmetric-1h4h1d-gp-capmr-dualcash/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Round 10 Family `X1` (`R10_DISC_4`) proved that symmetric `1h` climax profit-locking truncated parabolic right tails by `standardized notional`. **Round 11 Head H2 (`HYDRA-ALPHA` / Meleager)** inverts that failure into an **Asymmetric Multi-Horizon Clock Hierarchy**: `1d` sets macro bias, `4h` drives core trend convexity, and `1h` is **strictly banned from clipping `4h/1d` right-tail profits** — acting exclusively on entry timing and left-tail crash braking. It adds Carver `2*tanh(z/2)` squashing, Gârleanu–Pedersen alpha-decay aiming (`bb == 0.0` strictly, zero minimum-turnover penalty), M106 $\theta=0$ capitulation-flush MR strictly inside `w_trend == 0`, and C27 Dual-Accounting Cash (`0%` USD vs `T+1` 3M T-Bill Sweep).
+Round 10 Family `X1` (`R10_DISC_4`) proved that symmetric `1h` climax profit-locking truncated parabolic right tails by `standardized notional`. **Round 11 Head H2 (`HYDRA-ALPHA` / Meleager)** inverts that failure into an **Asymmetric Multi-Horizon Clock Hierarchy**: `1d` sets macro bias, `4h` drives core trend convexity, and `1h` is **strictly banned from clipping `4h/1d` right-tail profits** — acting exclusively on entry timing and left-tail crash braking. It adds Carver `2*tanh(z/2)` squashing, Gârleanu–Pedersen alpha-decay aiming (`bb == 0.0` strictly, zero minimum-turnover penalty), M106 $`\theta=0`$ capitulation-flush MR strictly inside `w_trend == 0`, and C27 Dual-Accounting Cash (`0%` USD vs `T+1` 3M T-Bill Sweep).
 
 > *Does banning `1h` signals from right-tail profit clipping while retaining `1h` crash-braking and Gârleanu–Pedersen alpha-decay aiming cure Round 10 `X1`'s right-tail truncation and outperform `CTRL_BTC_P150_L2`?*
 
@@ -30,31 +30,31 @@ Round 10 Family `X1` (`R10_DISC_4`) proved that symmetric `1h` climax profit-loc
 
 - **Frozen New Parameters (`<= 3`):** `gp_decay_ratio_1d_4h = 0.25`, `cap_mr_max_weight = 0.20`, `hot_buffer_frac = 0.25`.
 - **Asymmetric `1h/4h/1d` No-Clip Rule:** `1h` trend exits cannot reduce an active profitable `4h/1d` trend position; `1h` triggers only on entry confirmation or left-tail crash brake.
-- **Gârleanu–Pedersen Aim (`bb == 0.0`) & Carver Squashing:** Smooths target portfolio toward multi-horizon alpha-decay aim $a_t$ without artificial minimum-turnover drag, bounding raw signals via $2\tanh(z/2)$.
-- **M106 $\theta=0$ Capitulation-Flush MR & C27 Dual Cash:** Strictly orthogonal (`w_trend == 0`) flush rebound capped at `0.20`, reported under BOTH `0%` USD cash and realistic `T+1` T-Bill sweep (`25%` hot buffer).
+- **Gârleanu–Pedersen Aim (`bb == 0.0`) & Carver Squashing:** Smooths target portfolio toward multi-horizon alpha-decay aim $`a_t`$ without artificial minimum-turnover drag, bounding raw signals via $`2\tanh(z/2)`$.
+- **M106 $`\theta=0`$ Capitulation-Flush MR & C27 Dual Cash:** Strictly orthogonal (`w_trend == 0`) flush rebound capped at `0.20`, reported under BOTH `0%` USD cash and realistic `T+1` T-Bill sweep (`25%` hot buffer).
 - **Unpruned Matrix (`87` cells, `R11-H2-0001..0087`):** `611/611` global R11 reconciliation (`0` failed).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Carver Bounded Signal & Gârleanu–Pedersen Alpha-Decay Aim (`bb = 0`)
 
-$$
+```math
 s_{h,t} = 2\,\tanh\!\left(\frac{z_{h,t}}{2}\right), \qquad w_{\text{aim},t} = \frac{\phi_{1\text{d}}\,s_{1\text{d},t} + \phi_{4\text{h}}\,s_{4\text{h},t}}{\phi_{1\text{d}} + \phi_{4\text{h}}}, \qquad \frac{\phi_{1\text{d}}}{\phi_{4\text{h}}} = 0.25 \tag{1}
-$$
+```
 
 ### 3.2 Asymmetric `1h` No-Clip Constraint & C27 `T+1` Sweep Cash
 
-$$
+```math
 w_{\text{trend},t} = \begin{cases} \max\!\left(w_{4\text{h}/1\text{d},t},\; w_{1\text{h,entry},t}\right) & \text{if } r_{\text{open},t} \ge 0 \text{ (right-tail clipping banned)} \\ \min\!\left(w_{4\text{h}/1\text{d},t},\; w_{1\text{h,brake},t}\right) & \text{if } \text{CrashBrake}_{1\text{h},t} = 1 \end{cases}, \qquad \text{Sweepable}_{t} = \max\!\left(0,\; \text{Cash}_{t-1} - 0.25\,E_{t-1}\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $s_{h,t},\, z_{h,t}$ | Carver bounded signal (`2*tanh(z/2)`) and standardized trend z-score on clock $h \in \{1\text{h}, 4\text{h}, 1\text{d}\}$ |
-| $\phi_{1\text{d}}/\phi_{4\text{h}}$ | Gârleanu–Pedersen alpha-decay ratio (`0.25`) weighting slower `1d` vs faster `4h` persistence (`bb == 0`) |
-| $\text{Sweepable}_{t}$ | Idle USD above the `25%` hot trading buffer eligible for `T+1` 3M T-Bill accrual |
+| $`s_{h,t},\, z_{h,t}`$ | Carver bounded signal (`2*tanh(z/2)`) and standardized trend z-score on clock $`h \in \{1\text{h}, 4\text{h}, 1\text{d}\}`$ |
+| $`\phi_{1\text{d}}/\phi_{4\text{h}}`$ | Gârleanu–Pedersen alpha-decay ratio (`0.25`) weighting slower `1d` vs faster `4h` persistence (`bb == 0`) |
+| $`\text{Sweepable}_{t}`$ | Idle USD above the `25%` hot trading buffer eligible for `T+1` 3M T-Bill accrual |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round4-e-right-tail-exit-extension.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round4-e-right-tail-exit-extension/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Tithonus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round4-e-right-tail-exit-extension/)
 
 # BCR-WP-108 · Tithonus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round4-e-right-tail-exit-extension.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round4-e-right-tail-exit-extension/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Tithonus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round4-e-right-tail-exit-extension/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -26,20 +26,20 @@ Native `p150_rv60_canonical` (`150`-bar 4h high breakout, `75`-bar 4h low exit, 
 
 Unlike earlier asymmetric trim policies (`AsymmetricTrimExitPolicy`, which cut winners early), Family E keeps entry, `RV60` sizing, and the `2 × ATR14` 1m protective stop **100% frozen** during normal holding, intervening **only at the first discretionary 75-bar channel exit**:
 
-> *When Native P150 triggers its 75-bar channel-low exit, can a causal trade-clustered ridge model — trained on counterfactual 7-day hold-vs-exit outcomes across completed prior landmarks — grant at most one 7-day (`42 × 4h` bar) extension whenever the conservative lower confidence bound $\text{LB}(x_\star) > 0$, improving `CER_5` over both Native P150 and an unconditional `Always-Extend-7d` control?*
+> *When Native P150 triggers its 75-bar channel-low exit, can a causal trade-clustered ridge model — trained on counterfactual 7-day hold-vs-exit outcomes across completed prior landmarks — grant at most one 7-day (`42 × 4h` bar) extension whenever the conservative lower confidence bound $`\text{LB}(x_\star) \gt 0`$, improving `CER_5` over both Native P150 and an unconditional `Always-Extend-7d` control?*
 
 ## 2. Algorithm Specification
 
-- **Frozen Reference Path & Counterfactual Label $v_{\text{ext}}(t)$:**
-- Extract strictly completed prior Native P150 trades $k = 1, \dots, M_{\text{trades}}$ whose counterfactual 7-day outcomes have matured prior to decision time $t_\star$.
-- At each daily holding landmark $t$ of a completed trade $k$, compute the exact net executable fractional advantage $v_{\text{ext}}(t)$ of holding 7 more days (subject to the frozen `2 × ATR14` 1m stop) versus exiting immediately.
-- **Four Strictly Causal State Features $x(t) \in \mathbb{R}^4$:**
-- Standardized open profit $(C_{4\text{h}}(t) - P_{\text{fill},k}) / \text{ATR}_{0,k}$, drawdown from causal trade high $\max(0, H_{\text{causal},k} - C_{4\text{h}}(t)) / \text{ATR}_{0,k}$, holding-age feature, and volatility/trend-state ratio.
+- **Frozen Reference Path & Counterfactual Label $`v_{\text{ext}}(t)`$:**
+- Extract strictly completed prior Native P150 trades $`k = 1, \dots, M_{\text{trades}}`$ whose counterfactual 7-day outcomes have matured prior to decision time $`t_\star`$.
+- At each daily holding landmark $`t`$ of a completed trade $`k`$, compute the exact net executable fractional advantage $`v_{\text{ext}}(t)`$ of holding 7 more days (subject to the frozen `2 × ATR14` 1m stop) versus exiting immediately.
+- **Four Strictly Causal State Features $`x(t) \in \mathbb{R}^4`$:**
+- Standardized open profit $`(C_{4\text{h}}(t) - P_{\text{fill},k}) / \text{ATR}_{0,k}`$, drawdown from causal trade high $`\max(0, H_{\text{causal},k} - C_{4\text{h}}(t)) / \text{ATR}_{0,k}`$, holding-age feature, and volatility/trend-state ratio.
 - **Trade-Clustered Purged Ridge Estimator:**
-- Adaptive penalty $\alpha = \max(\alpha_{\min}, 0.50\, M_{\text{trades}})$ guaranteeing effective degrees of freedom $\operatorname{df}_{\text{eff}} \le 3.6667 \le 4.5$ automatically.
-- Cluster-robust sandwich covariance $\widehat{\operatorname{Cov}}_{\text{cluster}}(\hat{\beta})$ grouped by parent trade $k$ so multiple daily landmarks from the same trade are never treated as independent.
+- Adaptive penalty $`\alpha = \max(\alpha_{\min}, 0.50\, M_{\text{trades}})`$ guaranteeing effective degrees of freedom $`\operatorname{df}_{\text{eff}} \le 3.6667 \le 4.5`$ automatically.
+- Cluster-robust sandwich covariance $`\widehat{\operatorname{Cov}}_{\text{cluster}}(\hat{\beta})`$ grouped by parent trade $`k`$ so multiple daily landmarks from the same trade are never treated as independent.
 - **Single Extension Decision Rule:**
-- Act **only** at the first 75-bar channel-low signal of a trade. Grant at most **one** 7-day (`42` × 4h bars) extension (keeping the `2 × ATR14` 1m stop live) if and only if $\text{LB}(x_\star) > 0$.
+- Act **only** at the first 75-bar channel-low signal of a trade. Grant at most **one** 7-day (`42` × 4h bars) extension (keeping the `2 × ATR14` 1m stop live) if and only if $`\text{LB}(x_\star) \gt 0`$.
 - **Comparators & Diagnostic Checks:**
 - Native P150 (`native`) and unconditional `Always-Extend-7d` control.
 - Diagnostic-only bounded Kronos 24h counterfactual forecast check (`-0.08%` MSE — zero incremental skill).
@@ -50,49 +50,49 @@ Unlike earlier asymmetric trim policies (`AsymmetricTrimExitPolicy`, which cut w
 
 ### 3.1 Executable 7-Day Counterfactual Advantage
 
-For open trade $k$ with quantity $q_k$ at landmark $t$:
+For open trade $`k`$ with quantity $`q_k`$ at landmark $`t`$:
 
-$$
+```math
 v_{\text{ext}}(t) = \frac{W_{\text{net}}(+7\text{d\_or\_stop};\; t) - W_{\text{net}}(\text{exit\_now};\; t)}{q_k P_t} \tag{1}
-$$
+```
 
-Equivalently, $\Delta(x_\star) = \mathbb{E}\!\left[W_{\text{hold 7d}} - W_{\text{exit now}} \mid x_\star\right]$.
+Equivalently, $`\Delta(x_\star) = \mathbb{E}\!\left[W_{\text{hold 7d}} - W_{\text{exit now}} \mid x_\star\right]`$.
 
 ### 3.2 Trade-Weighted Ridge Estimator & Cluster-Robust Covariance
 
-With weighted design matrix $\tilde{Z}$ (intercept + 4 standardized features), diagonal trade-equalizing weights $W$, and ridge matrix $\Lambda(\alpha) = \operatorname{diag}(0, \alpha, \alpha, \alpha, \alpha)$ where $\alpha = \max(\alpha_{\min},\; 0.50\,M_{\text{trades}})$:
+With weighted design matrix $`\tilde{Z}`$ (intercept + 4 standardized features), diagonal trade-equalizing weights $`W`$, and ridge matrix $`\Lambda(\alpha) = \operatorname{diag}(0, \alpha, \alpha, \alpha, \alpha)`$ where $`\alpha = \max(\alpha_{\min},\; 0.50\,M_{\text{trades}})`$:
 
-$$
+```math
 \hat{\beta} = \left(\tilde{Z}^\top W \tilde{Z} + \Lambda(\alpha)\right)^{-1} \tilde{Z}^\top W y, \qquad A = \tilde{Z}^\top W \tilde{Z} + \Lambda(\alpha) \tag{2}
-$$
+```
 
-Let $u_k = \sum_{j=1}^{n_k} w_{k,j} \tilde{Z}_{k,j} e_{k,j}$ be the per-trade score sum ($e_{k,j} = y_{k,j} - \tilde{Z}_{k,j}^\top \hat{\beta}$). The trade-clustered sandwich covariance is:
+Let $`u_k = \sum_{j=1}^{n_k} w_{k,j} \tilde{Z}_{k,j} e_{k,j}`$ be the per-trade score sum ($`e_{k,j} = y_{k,j} - \tilde{Z}_{k,j}^\top \hat{\beta}`$). The trade-clustered sandwich covariance is:
 
-$$
+```math
 \widehat{\operatorname{Cov}}_{\text{cluster}}(\hat{\beta}) = \frac{M_{\text{trades}}}{\max\!\left(1,\; M_{\text{trades}} - \operatorname{df}_{\text{eff}}\right)}\, A^{-1}\!\left(\sum_{k=1}^{M_{\text{trades}}} u_k u_k^\top\right) A^{-1} \tag{3}
-$$
+```
 
 ### 3.3 Conservative Lower-Bound Extension Gate
 
-At the first 75-bar channel-low exit of an active trade with standardized state $\tilde{z}_\star$:
+At the first 75-bar channel-low exit of an active trade with standardized state $`\tilde{z}_\star`$:
 
-$$
+```math
 \text{LB}(x_\star) = \tilde{z}_\star^\top \hat{\beta} - z_{\text{crit}} \sqrt{\tilde{z}_\star^\top \widehat{\operatorname{Cov}}_{\text{cluster}}(\hat{\beta})\,\tilde{z}_\star} \tag{4}
-$$
+```
 
-$$
+```math
 \text{Extend 7 Days (Once)} \iff \text{LB}(x_\star) > 0 \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $v_{\text{ext}}(t)$ | Net fractional counterfactual advantage of holding 7 days (with stop) vs. exiting at $t$ |
-| $x(t) \in \mathbb{R}^4$ | Causal 4-feature trade state vector (profit/ATR, pullback/ATR, age, regime) |
-| $M_{\text{trades}}, \operatorname{df}_{\text{eff}}$ | Number of matured historical trades and ridge effective degrees of freedom ($\le 3.67$) |
-| $u_k$ | Per-trade summed weighted score vector for cluster-robust inference |
-| $\text{LB}(x_\star), z_{\text{crit}}$ | Conservative lower confidence bound on expected 7-day extension edge |
+| $`v_{\text{ext}}(t)`$ | Net fractional counterfactual advantage of holding 7 days (with stop) vs. exiting at $`t`$ |
+| $`x(t) \in \mathbb{R}^4`$ | Causal 4-feature trade state vector (profit/ATR, pullback/ATR, age, regime) |
+| $`M_{\text{trades}}, \operatorname{df}_{\text{eff}}`$ | Number of matured historical trades and ridge effective degrees of freedom ($`\le 3.67`$) |
+| $`u_k`$ | Per-trade summed weighted score vector for cluster-robust inference |
+| $`\text{LB}(x_\star), z_{\text{crit}}`$ | Conservative lower confidence bound on expected 7-day extension edge |
 
 ## 5. Governance & Research Firewall
 

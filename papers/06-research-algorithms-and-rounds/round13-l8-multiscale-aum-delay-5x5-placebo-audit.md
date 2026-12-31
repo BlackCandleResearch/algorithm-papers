@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l8-multiscale-aum-delay-5x5-placebo-audit.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l8-multiscale-aum-delay-5x5-placebo-audit/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Vulcan.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l8-multiscale-aum-delay-5x5-placebo-audit/)
 
 # BCR-WP-168 · Vulcan
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l8-multiscale-aum-delay-5x5-placebo-audit.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l8-multiscale-aum-delay-5x5-placebo-audit/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Vulcan.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l8-multiscale-aum-delay-5x5-placebo-audit/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,21 +36,21 @@ Even backtests that survive multiple-testing controls can collapse in live tradi
 
 ### 3.1 Almgren–Chriss Square-Root Impact & Placebo Null Test Statistic
 
-$$
+```math
 \text{Impact}_{\text{bps}}(\text{AUM}) = Y \cdot \sigma_d \cdot \sqrt{\frac{Q(\text{AUM})}{\text{ADV}_{\text{USD}}}} \times 10^4, \qquad c_{\text{total}}(\text{AUM}) = f_{\text{HL-VIP}}(\text{AUM}) + \text{Impact}_{\text{bps}}(\text{AUM}) \tag{1}
-$$
+```
 
-$$
+```math
 p_{\text{block}} = \frac{1 + \sum_{b=1}^{200} \mathbf{1}\!\left(\text{SR}^{(b)}_{\text{null}} \ge \text{SR}_{\text{obs}}\right)}{201}, \qquad z_{\text{placebo}} = \frac{\text{SR}_{\text{obs}} - \bar{\text{SR}}_{\text{null}}}{\hat{s}_{\text{null}}} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $Y, \text{ADV}_{\text{USD}}$ | Frozen square-root market-impact coefficient (`0.45`) and crypto average daily volume (`standardized notional`) |
-| $Q(\text{AUM}), \sigma_d$ | Trade notional at given AUM tier (`5.788x` annualized turnover) and daily return volatility |
-| $p_{\text{block}}, z_{\text{placebo}}$ | Empirical `20d` block-permutation p-value (`0.6219`) and standardized z-score (`-0.3115`) over `200` permutations |
+| $`Y, \text{ADV}_{\text{USD}}`$ | Frozen square-root market-impact coefficient (`0.45`) and crypto average daily volume (`standardized notional`) |
+| $`Q(\text{AUM}), \sigma_d`$ | Trade notional at given AUM tier (`5.788x` annualized turnover) and daily return volatility |
+| $`p_{\text{block}}, z_{\text{placebo}}`$ | Empirical `20d` block-permutation p-value (`0.6219`) and standardized z-score (`-0.3115`) over `200` permutations |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round11-h5-hydra-exec-ridgemlofi-hawkes-cj-laggedvip-capacity.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h5-hydra-exec-ridgemlofi-hawkes-cj-laggedvip-capacity/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Melicertes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round11-h5-hydra-exec-ridgemlofi-hawkes-cj-laggedvip-capacity/)
 
 # BCR-WP-153 · Melicertes
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round11-h5-hydra-exec-ridgemlofi-hawkes-cj-laggedvip-capacity.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h5-hydra-exec-ridgemlofi-hawkes-cj-laggedvip-capacity/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Melicertes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round11-h5-hydra-exec-ridgemlofi-hawkes-cj-laggedvip-capacity/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,23 +37,23 @@ Naive touch-fill simulations ignore the "Winner's Curse" of passive limit orders
 
 ### 3.1 Ridge-Regularized Multi-Level OFI & Hawkes–Stoikov Microprice
 
-$$
+```math
 \hat{\beta}_{\text{MLOFI}} = \left(\mathbf{O}^\top \mathbf{O} + \lambda_{\text{ridge}} I_5\right)^{-1}\mathbf{O}^\top \Delta m, \qquad p_{\text{micro},t} = m_t + \frac{s_t}{2}\!\left(I_{1,t} + \eta_{\text{Hawkes}}\,\frac{\lambda_t^{\text{buy}} - \lambda_t^{\text{sell}}}{\lambda_t^{\text{buy}} + \lambda_t^{\text{sell}}}\right) \tag{1}
-$$
+```
 
 ### 3.2 Empirical 60-Second Winner's Curse Adverse Markout Gap
 
-$$
+```math
 \text{WC}_{60\text{s}} = \mathbb{E}\!\left[\text{MissedMove}_{60\text{s}} \;\middle\vert\; \text{Unfilled}\right] - \mathbb{E}\!\left[\text{Markout}_{60\text{s}} \;\middle\vert\; \text{Filled}\right] \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathbf{O},\, \lambda_{\text{ridge}}$ | `L1..L5` multi-level order-flow imbalance design matrix and Ridge penalty (`10.0`) |
-| $p_{\text{micro},t},\, \eta_{\text{Hawkes}}$ | Hawkes-adjusted Stoikov microprice and buy/sell self-exciting intensity skew (`0.40`) |
-| $\text{WC}_{60\text{s}}$ | Winner's Curse gap (bps) between unfilled adverse drift and filled 60s markout on live Kraken L2 |
+| $`\mathbf{O},\, \lambda_{\text{ridge}}`$ | `L1..L5` multi-level order-flow imbalance design matrix and Ridge penalty (`10.0`) |
+| $`p_{\text{micro},t},\, \eta_{\text{Hawkes}}`$ | Hawkes-adjusted Stoikov microprice and buy/sell self-exciting intensity skew (`0.40`) |
+| $`\text{WC}_{60\text{s}}`$ | Winner's Curse gap (bps) between unfilled adverse drift and filled 60s markout on live Kraken L2 |
 
 ## 5. Governance & Research Firewall
 

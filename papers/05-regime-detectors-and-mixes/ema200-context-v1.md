@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/ema200-context-v1.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/ema200-context-v1/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Aether.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/ema200-context-v1/)
 
 # BCR-WP-054 · Aether
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/ema200-context-v1.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/ema200-context-v1/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Aether.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/ema200-context-v1/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -45,52 +45,52 @@
 
 1. **`is_protective_exit = True`**: Unconditionally returns `ContextPermission.ALLOW` (even during warmup, crash, or gap!).
 2. **Warmup or `crash_active in {TRUE, UNKNOWN}`**: Returns `SKIP`.
-3. **`DIRECTIONAL_BREAKOUT`**: Exempt from `EMA200` bear gate; returns `SKIP` only if $M_{\text{net}} < 0$ bps or (`high_vol` and $b_{\text{ATR}} > 2.50$); else `ALLOW`.
-4. **`RANGE_REVERSION` / `TREND_PULLBACK`**: Returns `SKIP` on `macro == BEAR`, `high_vol`, `horizon_disagree`, $M_{\text{net}} < 15$ bps, or `_wait_invalidated_latched`; arms `WAIT` (up to `max_wait_bars = 3`) if $b_{\text{ATR}} > 1.25$; else `ALLOW`.
+3. **`DIRECTIONAL_BREAKOUT`**: Exempt from `EMA200` bear gate; returns `SKIP` only if $`M_{\text{net}} \lt 0`$ bps or (`high_vol` and $`b_{\text{ATR}} \gt 2.50`$); else `ALLOW`.
+4. **`RANGE_REVERSION` / `TREND_PULLBACK`**: Returns `SKIP` on `macro == BEAR`, `high_vol`, `horizon_disagree`, $`M_{\text{net}} \lt 15`$ bps, or `_wait_invalidated_latched`; arms `WAIT` (up to `max_wait_bars = 3`) if $`b_{\text{ATR}} \gt 1.25`$; else `ALLOW`.
 5. **Other archetypes**: `ALLOW`.
 
 ### 2.4 Regime Outputs & Protective-Exit Priority
 
-- Emits `CRASH` if `crash_active == TRUE`; `BULL` (or `RANGE` on `horizon_disagree`) when $d_{200} > 0.25$; `BEAR` (`exposure_cap = 0.50`) when $d_{200} < -0.25$; `RANGE` otherwise.
+- Emits `CRASH` if `crash_active == TRUE`; `BULL` (or `RANGE` on `horizon_disagree`) when $`d_{200} \gt 0.25`$; `BEAR` (`exposure_cap = 0.50`) when $`d_{200} \lt -0.25`$; `RANGE` otherwise.
 - `authorize_protective_exit` statically guarantees unconditional `ContextPermission.ALLOW`.
 
 ## 3. Mathematical Formulation
 
-With scale-anchored OHLC $(o_t, h_t, l_t, c_t) = (O_t, H_t, L_t, C_t)/C_0$, recursive $\text{EMA}_L$ ($\alpha_L = \frac{2}{L+1}$), and Wilder $\text{ATR}_{14,t}$ ($\alpha_{\text{ATR}} = \frac{1}{14}$ on true range $\text{TR}_t = \max(h_t - l_t, |h_t - c_{t-1}|, |l_t - c_{t-1}|)$):
+With scale-anchored OHLC $`(o_t, h_t, l_t, c_t) = (O_t, H_t, L_t, C_t)/C_0`$, recursive $`\text{EMA}_L`$ ($`\alpha_L = \frac{2}{L+1}`$), and Wilder $`\text{ATR}_{14,t}`$ ($`\alpha_{\text{ATR}} = \frac{1}{14}`$ on true range $`\text{TR}_t = \max(h_t - l_t, \vert h_t - c_{t-1}\vert , \vert l_t - c_{t-1}\vert )`$):
 
-$$
+```math
 d_{200,t} = \frac{c_t - \text{EMA}_{200,t}}{\text{ATR}_{14,t}}, \qquad s_{50,t} = \frac{\text{EMA}_{50,t} - \text{EMA}_{50,t-5}}{\text{EMA}_{50,t-5}}, \qquad \tau_{4\text{h},t} = \frac{\text{EMA}_{12,t} - \text{EMA}_{48,t}}{\text{ATR}_{14,t}}, \tag{1}
-$$
+```
 
-$$
+```math
 b_{\text{ATR},t} = \frac{c_t - \text{EMA}_{20,t}}{\text{ATR}_{14,t}}, \qquad M_{\text{net},t} = \frac{2.5 \cdot \text{ATR}_{14,t}}{c_t} \times 10{,}000 - c_{\text{rt}} \quad (\text{bps}). \tag{2}
-$$
+```
 
 Macro and local trend states:
 
-$$
+```math
 \text{macro}_t = \begin{cases}\text{BULL} & d_{200,t} > 0.25,\\ \text{BEAR} & d_{200,t} < -0.25,\\ \text{RANGE} & |d_{200,t}| \le 0.25,\end{cases} \qquad \tau_{\text{dir},t} = \begin{cases}\text{up} & \tau_{4\text{h},t} > 0.25,\\ \text{down} & \tau_{4\text{h},t} < -0.25,\\ \text{flat} & |\tau_{4\text{h},t}| \le 0.25.\end{cases} \tag{3}
-$$
+```
 
-Horizon disagreement is $\text{disagree}_t = (\text{macro}_t = \text{BULL} \land \tau_{\text{dir},t}=\text{down}) \lor (\text{macro}_t = \text{BEAR} \land \tau_{\text{dir},t}=\text{up})$.
+Horizon disagreement is $`\text{disagree}_t = (\text{macro}_t = \text{BULL} \land \tau_{\text{dir},t}=\text{down}) \lor (\text{macro}_t = \text{BEAR} \land \tau_{\text{dir},t}=\text{up})`$.
 
-**StrictBoundedWait C2 Invalidation Latch**: Once armed at anchor $b_{\text{anchor}} = b_{\text{ATR},t_0}$ ($>1.25$), the ticket permanently latches invalidated if any of the following holds:
+**StrictBoundedWait C2 Invalidation Latch**: Once armed at anchor $`b_{\text{anchor}} = b_{\text{ATR},t_0}`$ ($`\gt 1.25`$), the ticket permanently latches invalidated if any of the following holds:
 
-$$
+```math
 (b_{\text{ATR},t} - b_{\text{anchor}} > 1.50) \;\lor\; (b_{\text{ATR},t} < -1.75) \;\lor\; (\Delta t_{\text{wait}} > 3) \;\lor\; (\text{crash}_t = \text{TRUE}), \tag{4}
-$$
+```
 
-and cannot resurrect until price mean-reverts to $b_{\text{ATR},t} \le 1.00$. Signal score is $\tanh(d_{200,t}/3.0)$ and confidence is $\max(0.15, |\tanh(d_{200,t}/2.5)|)$.
+and cannot resurrect until price mean-reverts to $`b_{\text{ATR},t} \le 1.00`$. Signal score is $`\tanh(d_{200,t}/3.0)`$ and confidence is $`\max(0.15, \vert \tanh(d_{200,t}/2.5)\vert )`$.
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $d_{200,t}$ | `d_ema200_atr` | ATR-normalized distance from EMA200 |
-| $s_{50,t}$ | `s_ema50` | 5-bar relative slope of EMA50 |
-| $\tau_{4\text{h},t}$ | `tau_4h` | ATR-normalized EMA12–EMA48 medium-horizon spread |
-| $b_{\text{ATR},t}$ | `b_atr` | Extension above/below EMA20 in ATR units |
-| $M_{\text{net},t}$ | `m_net_bps` | Net 2.5-ATR payoff room after round-trip fee $c_{\text{rt}} = 50$ bps |
+| $`d_{200,t}`$ | `d_ema200_atr` | ATR-normalized distance from EMA200 |
+| $`s_{50,t}`$ | `s_ema50` | 5-bar relative slope of EMA50 |
+| $`\tau_{4\text{h},t}`$ | `tau_4h` | ATR-normalized EMA12–EMA48 medium-horizon spread |
+| $`b_{\text{ATR},t}`$ | `b_atr` | Extension above/below EMA20 in ATR units |
+| $`M_{\text{net},t}`$ | `m_net_bps` | Net 2.5-ATR payoff room after round-trip fee $`c_{\text{rt}} = 50`$ bps |
 
 ## 5. Governance & Research Firewall
 

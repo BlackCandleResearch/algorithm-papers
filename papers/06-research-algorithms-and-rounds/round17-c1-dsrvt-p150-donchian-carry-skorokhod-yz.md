@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c1-dsrvt-p150-donchian-carry-skorokhod-yz.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c1-dsrvt-p150-donchian-carry-skorokhod-yz/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Telemachus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c1-dsrvt-p150-donchian-carry-skorokhod-yz/)
 
 # BCR-WP-185 · Telemachus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c1-dsrvt-p150-donchian-carry-skorokhod-yz.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c1-dsrvt-p150-donchian-carry-skorokhod-yz/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Telemachus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c1-dsrvt-p150-donchian-carry-skorokhod-yz/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,29 +36,29 @@ Black Candle's legacy Personal Bot flagship `p150_har_tilt_asymmetric` / Donchia
 
 ### 3.1 Donchian Breakout State Machine, Yang–Zhang HAR-RV Vol Target & Cubic Skorokhod Corridor
 
-$$
+```math
 s_{i,t} = \begin{cases} 1, & C_{i,t} > \max_{1 \le k \le 22 d} H_{i,t-k} \;\lor\; \text{trend}^{\text{V1}}_{i,t} > 0.22 \\ 0, & C_{i,t} < \min_{1 \le k \le 10 d} L_{i,t-k} \;\land\; \text{trend}^{\text{V1}}_{i,t} < 0 \\ s_{i,t-1}, & \text{otherwise} \end{cases} \tag{1}
-$$
+```
 
-$$
+```math
 \hat{\sigma}^{\text{YZ-HAR}}_{i,t} = \operatorname{clip}\!\left(0.12\min(\sigma_{\text{bar}}, 2.5) + 0.30\sigma_{1d} + 0.38\sigma_{7d} + 0.20\sigma_{21d},\; 0.15,\; 2.50\right) \tag{2}
-$$
+```
 
-$$
+```math
 w^{\text{raw}}_{i,t} = \operatorname{clip}\!\left(s_{i,t}\cdot \operatorname{clip}\!\left(\frac{0.28}{\max(\hat{\sigma}^{\text{YZ-HAR}}_{i,t}, 0.20)}, 0.12, 0.52\right)\cdot \operatorname{clip}\!\left(1 - 0.25\max\!\left(0, \frac{\sigma_{1d}}{\max(\sigma_{21d},0.15)} - 1.45\right), 0.65, 1.0\right),\; 0,\; 0.56\right) \tag{3}
-$$
+```
 
-$$
+```math
 \Delta^{\text{M1}}_{i,t} = \operatorname{clip}\!\left(\frac{0.52\,(c_{\text{fee}}\,(\hat{\sigma}^{\text{YZ-HAR}}_{i,t})^2)^{1/3}}{1 + 0.45\,|v_{i,t}|},\; 0.012,\; 0.18\right) \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $s_{i,t} \in \{0, 1\}$ | Strictly causal asymmetric Donchian `22d` entry / `10d` exit trend state machine reinforced by `V1` trend continuity |
-| $\hat{\sigma}^{\text{YZ-HAR}}_{i,t}$ | Multi-horizon Yang–Zhang OHLC + HAR-RV (`1d/7d/21d` + bar Rogers–Satchell) annualized volatility forecast |
-| $\Delta^{\text{M1}}_{i,t}$ | Velocity-damped `M1` cubic Skorokhod reflection half-width evaluated on the 3-day rebalance grid (`force_exit_zero = True`) |
+| $`s_{i,t} \in \{0, 1\}`$ | Strictly causal asymmetric Donchian `22d` entry / `10d` exit trend state machine reinforced by `V1` trend continuity |
+| $`\hat{\sigma}^{\text{YZ-HAR}}_{i,t}`$ | Multi-horizon Yang–Zhang OHLC + HAR-RV (`1d/7d/21d` + bar Rogers–Satchell) annualized volatility forecast |
+| $`\Delta^{\text{M1}}_{i,t}`$ | Velocity-damped `M1` cubic Skorokhod reflection half-width evaluated on the 3-day rebalance grid (`force_exit_zero = True`) |
 
 ## 5. Governance & Research Firewall
 
@@ -75,7 +75,7 @@ $$
 3. **Baillie, R. T., Calonaci, F., Cho, D., & Rho, S. (2019).** *Long Memory, Realized Volatility and Heterogeneous Autoregressive Models.* J. Time Ser. Anal.
 4. **Moreira, A., & Muir, T. (2017).** *Volatility-Managed Portfolios.* Journal of Finance
 5. **Muhle-Karbe, J., Reppen, M., & Soner, H. M. (2017).** *A Primer on Portfolio Choice with Small Transaction Costs.* Annu. Rev. Financ. Econ. (DOI: `10.1146/annurev-financial-110716-032534`)
-6. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII
+6. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII
 7. **Ackerer, D., Hugonnier, J., & Jermann, U. (2024).** *Perpetual Futures Pricing.* arXiv / Working Paper
 8. **Romano, J. P., & Wolf, M. (2005).** *Stepwise Multiple Testing as Formalized Data Snooping.* (DOI: `10.1111/j.1468-0262.2005.00615.x`)
 9. **Politis, D. N., & White, H. (2004).** *Automatic Block-Length Selection for the Dependent Bootstrap.* (DOI: `10.1081/ETC-120028836`)

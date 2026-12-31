@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/preset-bellman-wedge-multi-asset.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-bellman-wedge-multi-asset/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Apollo.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-bellman-wedge-multi-asset/)
 
 # BCR-WP-016 · Apollo
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/preset-bellman-wedge-multi-asset.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-bellman-wedge-multi-asset/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Apollo.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-bellman-wedge-multi-asset/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -39,25 +39,25 @@ It composes three verified engines in `Phase2StrategyEngine.evaluate_multi_asset
 
 ## 3. Mathematical Formulation
 
-At completed panel bar $t$ with BTC anchor stress multipliers $(m_{\text{size},t}, m_{\text{band},t})$ and taker log switching cost $\kappa_{\text{rt}}$:
+At completed panel bar $`t`$ with BTC anchor stress multipliers $`(m_{\text{size},t}, m_{\text{band},t})`$ and taker log switching cost $`\kappa_{\text{rt}}`$:
 
-$$
+```math
 \delta_{a,t}^{\text{eff}} = m_{\text{band},t} \cdot \min\!\left(0.45,\; \left(\frac{3\,\kappa_{\text{rt}}\bigl(\nu_{a,t}^2 + (w_{a,t}^*(1-w_{a,t}^*)\sigma_{a,t})^2\bigr)}{4\gamma\,\sigma_{a,t}^2}\right)^{1/3}\right) \tag{1}
-$$
+```
 
-$$
+```math
 w_{a,t}^{\text{target}} = \operatorname{reflect}\!\left(w_{a,t}^{\text{drift}},\;\; m_{\text{size},t}\,w_{a,t}^{\text{unc},*} \pm \delta_{a,t}^{\text{eff}}\right), \qquad \sum_{a=1}^{6} w_{a,t}^{\text{target}} \le m_{\text{size},t} \cdot 1.00, \qquad w_{a,t}^{\text{target}} \le 0.45 \tag{2}
-$$
+```
 
-where $w_{a,t}^*$ satisfies the ridge-shrunk portfolio variance constraint $\sqrt{(w^*)^\top \Sigma_{\text{reg},t} w^*} \le 0.22$.
+where $`w_{a,t}^*`$ satisfies the ridge-shrunk portfolio variance constraint $`\sqrt{(w^*)^\top \Sigma_{\text{reg},t} w^*} \le 0.22`$.
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $m_{\text{size},t}, m_{\text{band},t}$ | BTC-anchored Law V size & deadband multipliers |
-| $\delta_{a,t}^{\text{eff}}$ | Stress-dilated Bellman no-trade half-width for asset $a$ |
-| $w_{a,t}^{\text{drift}}, w_{a,t}^{\text{target}}$ | Pre-trade drifted weight and post-reflection target weight |
+| $`m_{\text{size},t}, m_{\text{band},t}`$ | BTC-anchored Law V size & deadband multipliers |
+| $`\delta_{a,t}^{\text{eff}}`$ | Stress-dilated Bellman no-trade half-width for asset $`a`$ |
+| $`w_{a,t}^{\text{drift}}, w_{a,t}^{\text{target}}`$ | Pre-trade drifted weight and post-reflection target weight |
 
 ## 5. Governance & Research Firewall
 

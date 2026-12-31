@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/study-552-catalogue-templates.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/study-552-catalogue-templates/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Calliope.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/study-552-catalogue-templates/)
 
 # BCR-WP-049 · Calliope
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 1 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/study-552-catalogue-templates.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/study-552-catalogue-templates/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Calliope.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/study-552-catalogue-templates/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -30,7 +30,7 @@ The `#552` Catalogue Templates module (`strategies/`) maps all **198 pinned caus
 - **`line_pair_cross` (`142` arms):** `Cross(X, Y)` — fast line crosses above/below slow line.
 - **`price_cross_line` (`98` arms):** `Cross(C, X)` — close crosses above/below price-scale overlay.
 - **`line_own_ma_cross` (`50` arms):** `Cross(X, MA_20(X))` — panel series crosses its own 20-bar trailing SMA.
-- **`threshold_mid_cross` (`50` arms):** `Cross(X, θ)` — panel series crosses declared static midpoint threshold $\theta$ (or `0`).
+- **`threshold_mid_cross` (`50` arms):** `Cross(X, θ)` — panel series crosses declared static midpoint threshold $`\theta`$ (or `0`).
 - **`histogram_zero_cross` (`34` arms):** `Cross(histogram, 0)` — histogram crosses zero.
 - **`marker_confirmation` (`12` arms):** Bullish confirmation marker on confirming bar close; bearish marker or `20`-bar expiry exit.
 - **`squeeze_release` (`8` arms):** Confirmed `squeeze_on -> squeeze_off` with positive momentum; exit on non-positive momentum or renewed squeeze.
@@ -42,31 +42,31 @@ The `#552` Catalogue Templates module (`strategies/`) maps all **198 pinned caus
 
 ## 3. Mathematical Formulation
 
-Every template evaluates strictly at completed bar close $t$ requiring finite, post-warmup validity on both $t-1$ and $t$ (`_valid_at(calc, id, t-1)` and `_valid_at(calc, id, t)`):
+Every template evaluates strictly at completed bar close $`t`$ requiring finite, post-warmup validity on both $`t-1`$ and $`t`$ (`_valid_at(calc, id, t-1)` and `_valid_at(calc, id, t)`):
 
 **Generic Strict Crossover Operator:**
 
-$$
+```math
 \operatorname{Cross}^{\uparrow}_t(a, b) = \mathbf{1}\{a_{t-1} \le b_{t-1} \land a_t > b_t\}, \qquad \operatorname{Cross}^{\downarrow}_t(a, b) = \mathbf{1}\{a_{t-1} \ge b_{t-1} \land a_t < b_t\} \tag{1}
-$$
+```
 
 **Template Instantiations:**
 
-- `price_cross_line`: $(a, b) = (C, X)$
-- `line_pair_cross`: $(a, b) = (X_{\text{fast}}, X_{\text{slow}})$
-- `line_own_ma_cross`: $(a, b) = \bigl(X, \text{SMA}_{20}(X)\bigr)$
-- `threshold_mid_cross`: $(a, b) = (X, \theta)$
-- `histogram_zero_cross`: $(a, b) = (H, 0)$
-- `squeeze_release`: $\text{Enter}_t = \mathbf{1}\{\text{sqz}_{t-1} = \text{on} \land \text{sqz}_t = \text{off} \land m_t > 0\}$, $\text{Exit}_t = \mathbf{1}\{m_t \le 0 \lor \text{sqz}_t = \text{on}\}$
-- `daily_filtered` variant multiplies entry by causal $\mathbf{1}\{C^{\text{1d}}_{\tau(t)} > \text{EMA}_{200}(C^{\text{1d}})_{\tau(t)}\}$ (exits are **never** blocked by the daily filter).
+- `price_cross_line`: $`(a, b) = (C, X)`$
+- `line_pair_cross`: $`(a, b) = (X_{\text{fast}}, X_{\text{slow}})`$
+- `line_own_ma_cross`: $`(a, b) = \bigl(X, \text{SMA}_{20}(X)\bigr)`$
+- `threshold_mid_cross`: $`(a, b) = (X, \theta)`$
+- `histogram_zero_cross`: $`(a, b) = (H, 0)`$
+- `squeeze_release`: $`\text{Enter}_t = \mathbf{1}\{\text{sqz}_{t-1} = \text{on} \land \text{sqz}_t = \text{off} \land m_t \gt 0\}`$, $`\text{Exit}_t = \mathbf{1}\{m_t \le 0 \lor \text{sqz}_t = \text{on}\}`$
+- `daily_filtered` variant multiplies entry by causal $`\mathbf{1}\{C^{\text{1d}}_{\tau(t)} \gt \text{EMA}_{200}(C^{\text{1d}})_{\tau(t)}\}`$ (exits are **never** blocked by the daily filter).
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\operatorname{Cross}^{\uparrow}_t, \operatorname{Cross}^{\downarrow}_t$ | Strict causal bar-close upward and downward crossover operators |
-| $X, H, \theta$ | Canonical indicator output series, histogram series, and declared static midpoint level |
-| $\text{sqz}_t, m_t$ | Volatility squeeze state (`on`/`off`) and momentum histogram |
+| $`\operatorname{Cross}^{\uparrow}_t, \operatorname{Cross}^{\downarrow}_t`$ | Strict causal bar-close upward and downward crossover operators |
+| $`X, H, \theta`$ | Canonical indicator output series, histogram series, and declared static midpoint level |
+| $`\text{sqz}_t, m_t`$ | Volatility squeeze state (`on`/`off`) and momentum histogram |
 
 ## 5. Governance & Research Firewall
 

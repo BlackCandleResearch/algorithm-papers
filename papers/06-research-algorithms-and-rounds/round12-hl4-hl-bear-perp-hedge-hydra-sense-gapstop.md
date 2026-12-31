@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round12-hl4-hl-bear-perp-hedge-hydra-sense-gapstop.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl4-hl-bear-perp-hedge-hydra-sense-gapstop/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Neoptolemus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl4-hl-bear-perp-hedge-hydra-sense-gapstop/)
 
 # BCR-WP-158 · Neoptolemus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round12-hl4-hl-bear-perp-hedge-hydra-sense-gapstop.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl4-hl-bear-perp-hedge-hydra-sense-gapstop/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Neoptolemus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl4-hl-bear-perp-hedge-hydra-sense-gapstop/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,21 +37,21 @@ Spot-only trend engines can only retreat to cash during prolonged crypto winters
 
 ### 3.1 `HYDRA-SENSE` Bear Gate, Unlevered Short Sizing & Liquidation-Immunity Invariant
 
-$$
+```math
 g_{\text{bear},t} = \mathbf{1}\!\left(P_t(\text{Bear}) + P_t(\text{Crisis}) \ge 0.65 \;\land\; \text{ConfirmedBreak}_t\right) \tag{1}
-$$
+```
 
-$$
+```math
 w_{\text{short},t} = -g_{\text{bear},t} \cdot \min\!\left(w_{\max},\; \frac{\sigma_{\text{target}}}{\hat{\sigma}_t}\right), \qquad \text{Leverage}_t = \lvert w_{\text{short},t} \rvert \le 1.0, \qquad \text{MarginRatio}_t = \frac{E_t}{\lvert N_{\text{short},t} \rvert} \ge 0.50 \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $P_t(\text{Bear}) + P_t(\text{Crisis})$ | Causal `HYDRA-SENSE` `t-HSMM` Bear/Crisis posterior probability (`>= 0.65` gate) |
-| $w_{\max}, \text{squeeze\_stop}$ | Frozen short cap (`0.35`, realized max `0.1501x`) and `1m` gap squeeze-stop (`8.0%`) |
-| $E_t, N_{\text{short},t}$ | Account collateral equity and short perp notional (`min MarginRatio = 6.6625x`) |
+| $`P_t(\text{Bear}) + P_t(\text{Crisis})`$ | Causal `HYDRA-SENSE` `t-HSMM` Bear/Crisis posterior probability (`>= 0.65` gate) |
+| $`w_{\max}, \text{squeeze\_stop}`$ | Frozen short cap (`0.35`, realized max `0.1501x`) and `1m` gap squeeze-stop (`8.0%`) |
+| $`E_t, N_{\text{short},t}`$ | Account collateral equity and short perp notional (`min MarginRatio = 6.6625x`) |
 
 ## 5. Governance & Research Firewall
 

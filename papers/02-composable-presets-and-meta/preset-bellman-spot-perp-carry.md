@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/preset-bellman-spot-perp-carry.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-bellman-spot-perp-carry/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Plutus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/preset-bellman-spot-perp-carry/)
 
 # BCR-WP-015 · Plutus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/preset-bellman-spot-perp-carry.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-bellman-spot-perp-carry/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Plutus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/preset-bellman-spot-perp-carry/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,27 +36,27 @@ Unlike directional spot sleeves, this preset is designed to harvest positive per
 
 ## 3. Mathematical Formulation
 
-Binding `fee_tier.taker_rate` ($f_{\text{spot}}$) and `perp_fee_tier.taker_rate` ($f_{\text{perp}}$) at engine construction:
+Binding `fee_tier.taker_rate` ($`f_{\text{spot}}`$) and `perp_fee_tier.taker_rate` ($`f_{\text{perp}}`$) at engine construction:
 
-$$
+```math
 \kappa_{\text{carry,rt}} = \bigl(\kappa_{\text{buy,spot}} + \kappa_{\text{sell,perp}}\bigr) + \bigl(\kappa_{\text{sell,spot}} + \kappa_{\text{buy,perp}}\bigr) \tag{1}
-$$
+```
 
-$$
+```math
 \tilde{D} = \operatorname{clip}\!\bigl(m + \beta P \tilde{D},\; 0,\; \kappa_{\text{carry,rt}}\bigr), \qquad S(z_t) = \operatorname{interp}\!\bigl(z_t;\; \text{grid},\; m + \beta P \tilde{D}\bigr) \tag{2}
-$$
+```
 
-$$
+```math
 w_{\text{carry},t} = \begin{cases} 0, & w_{t-1} > 0 \;\wedge\; \text{MR}_t \le 0.12 \quad (\text{EMERGENCY\_DELEVERAGE}) \\ w_{\max}^{\text{carry}}, & w_{t-1} = 0 \;\wedge\; S(z_t) > \kappa_{\text{carry,rt}} \quad (\text{OPEN\_CARRY}) \\ 0, & w_{t-1} > 0 \;\wedge\; S(z_t) < 0 \quad (\text{CLOSE\_CARRY}) \\ w_{t-1}, & \text{otherwise} \quad (\text{WAIT\_FLAT / HOLD\_CARRY\_IN\_WEDGE}) \end{cases} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $z_t$ | Observed 4h perpetual funding rate |
-| $\text{MR}_t$ | Observed perpetual margin ratio |
-| $S(z_t), \kappa_{\text{carry,rt}}$ | Interpolated continuation score & four-leg log switching cost |
+| $`z_t`$ | Observed 4h perpetual funding rate |
+| $`\text{MR}_t`$ | Observed perpetual margin ratio |
+| $`S(z_t), \kappa_{\text{carry,rt}}`$ | Interpolated continuation score & four-leg log switching cost |
 
 ## 5. Governance & Research Firewall
 

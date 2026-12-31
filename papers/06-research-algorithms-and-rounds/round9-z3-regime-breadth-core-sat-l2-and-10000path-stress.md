@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round9-z3-regime-breadth-core-sat-l2-and-10000path-stress.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z3-regime-breadth-core-sat-l2-and-10000path-stress/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Peleus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z3-regime-breadth-core-sat-l2-and-10000path-stress/)
 
 # BCR-WP-137 · Peleus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 4 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round9-z3-regime-breadth-core-sat-l2-and-10000path-stress.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z3-regime-breadth-core-sat-l2-and-10000path-stress/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Peleus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z3-regime-breadth-core-sat-l2-and-10000path-stress/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -24,53 +24,53 @@
 
 Static `80/20` Core-Satellite (`Z2_P1`, Menelaus) leaves `20%` structural risk budget exposed to altcoin satellite sleeves even when altcoin breadth collapses into a prolonged `-90%` altcoin winter, and must be stress-tested under Round 8's certified live Kraken WS v2 L2 execution friction (`480,000` ticks, ) and scaled up to **`10,000` adversarial multi-asset crisis paths** (`±0.3%` tail standard error).
 
-**Round 9 Family Z3 (Peleus)** dynamically scales the `10`-coin satellite budget $w_{\text{sat}}(t) \in [0\%, 25\%]$ from strictly causal `12`-coin `SMA50` breadth (`[0.30, 0.70]`), parks unused satellite capital in USD cash during altcoin winters, enforces empirical live Kraken L2 friction and causal Law I `low_liquidity` maker-pause/taker-fallback, runs the `10,000`-path `10`-regime stress comparison across all 6 flagship contenders, and renders the updated single-shot `2025+` Holdout Unsealing Charter (`docs/`).
+**Round 9 Family Z3 (Peleus)** dynamically scales the `10`-coin satellite budget $`w_{\text{sat}}(t) \in [0\%, 25\%]`$ from strictly causal `12`-coin `SMA50` breadth (`[0.30, 0.70]`), parks unused satellite capital in USD cash during altcoin winters, enforces empirical live Kraken L2 friction and causal Law I `low_liquidity` maker-pause/taker-fallback, runs the `10,000`-path `10`-regime stress comparison across all 6 flagship contenders, and renders the updated single-shot `2025+` Holdout Unsealing Charter (`docs/`).
 
 > *Does dynamically gating the `10`-coin altcoin satellite via causal `12`-coin `SMA50` breadth and parking winter slack in USD cash under empirical live Kraken L2 friction clear Objective-2 and achieve `#1` survival across `10,000` multi-asset adversarial crisis paths?*
 
 ## 2. Algorithm Specification
 
 - **Dynamic Breadth-Gated Core-Satellite Allocation (`Z3_P1`):**
-- Core structural budget $w_{\text{core}} = 0.75$ (`Z1_P1` `BTC+ETH` Apex Core); satellite budget $w_{\text{sat}}(t) \in [0.00, 0.25]$ (`Z2_P1` `50/50` `T_S1` Skorokhod + `Y3_S2` Raw XSec Top-4); unused winter slack exact-zero.25 - w_{\text{sat}}(t)$ automatically parks in **USD cash**.
-- Secondaries: `Z3_S1` reallocates unused satellite budget into `BTC+ETH` Core ($w_{\text{core}}(t) = 1 - w_{\text{sat}}(t)$); `Z3_S2` & `Z3_S3` apply empirical L2 friction directly to frozen `Z1_P1` and `Z2_P1`; `Z3_S4` adds cross-sectional `5m`-Bipower inverse-vol satellite throttling.
+- Core structural budget $`w_{\text{core}} = 0.75`$ (`Z1_P1` `BTC+ETH` Apex Core); satellite budget $`w_{\text{sat}}(t) \in [0.00, 0.25]`$ (`Z2_P1` `50/50` `T_S1` Skorokhod + `Y3_S2` Raw XSec Top-4); unused winter slack exact-zero.25 - w_{\text{sat}}(t)$ automatically parks in **USD cash**.
+- Secondaries: `Z3_S1` reallocates unused satellite budget into `BTC+ETH` Core ($`w_{\text{core}}(t) = 1 - w_{\text{sat}}(t)`$); `Z3_S2` & `Z3_S3` apply empirical L2 friction directly to frozen `Z1_P1` and `Z2_P1`; `Z3_S4` adds cross-sectional `5m`-Bipower inverse-vol satellite throttling.
 - **Empirical Live Kraken L2 Friction & Causal Law I `low_liquidity` Maker-Pause (`core_r9/`):**
 - `BTC/USD`: `eps_queue P50 = 0.430 bp`, Spread `P50 / P90 = 0.023 / 2.279 bp`, Top-10 Depth `P10 = standardized notional`, CKS OFI `abs(z) P95 = 0.740`.
 - `ETH/USD`: `eps_queue P50 = 0.911 bp`, Spread `P50 / P90 = 0.707 / 3.410 bp`, Top-10 Depth `P10 = standardized notional`, CKS OFI `abs(z) P95 = 0.845`.
 - `10` unseen altcoins: `2.5x` empirical ETH L2 friction (`eps_queue = 2.277 bp`, Spread `P90 = 8.525 bp`, Depth `P10 = standardized notional`).
 - Causal Law I pause: whenever a coin's trailing 24h Parkinson spread proxy exceeds its causal `180d P90` OR trailing 24h USD dollar volume drops below its causal `180d P10`, passive maker placement pauses and routes via conservative taker fallback (`0` fill-miss bypasses, `0` fee-multiplier caps).
-- **`10,000`-Path `10`-Regime Adversarial Crisis Stress (`core_r9/`, `seed = 20261227`):** `1,000` paths/regime $\times$ `10` regimes (`910d`) comparing `Z3_P1`, `Z2_P1`, `Z1_P1`, `R8_Y6_P1`, `R7_S_P1`, and `NO_GUARD`, with independent per-regime `mean_alarm_days`.
+- **`10,000`-Path `10`-Regime Adversarial Crisis Stress (`core_r9/`, `seed = 20261227`):** `1,000` paths/regime $`\times`$ `10` regimes (`910d`) comparing `Z3_P1`, `Z2_P1`, `Z1_P1`, `R8_Y6_P1`, `R7_S_P1`, and `NO_GUARD`, with independent per-regime `mean_alarm_days`.
 - **Unpruned Matrix Coverage (`200` pre-registered cells: `R9-Z3-0001..0200`):** `197 VERIFIED` + `3 EXCLUDED` (`R9-Z3-0098..0100`, insufficient full prior-year ETH 2015) (`0` failed, `0` skipped, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Causal `12`-Coin `SMA50` Breadth Ramp & Winter Cash Park
 
-$$
+```math
 \text{breadth}_{12}(t) = \frac{1}{\lvert \mathcal{A}_{12}(t^-) \rvert} \sum_{i \in \mathcal{A}_{12}(t^-)} \mathbf{1}\!\left\{P_{i,t-1} > \text{SMA}_{50,i}(t-1)\right\} \in [0, 1] \tag{1}
-$$
+```
 
-$$
+```math
 w_{\text{sat}}(t) = w_{\text{sat,max}} \cdot \operatorname{clip}\!\left(\frac{\text{breadth}_{12}(t) - b_{\text{lo}}}{b_{\text{hi}} - b_{\text{lo}}},\; 0,\; 1\right), \qquad (w_{\text{sat,max}}, b_{\text{lo}}, b_{\text{hi}}) = (0.25, 0.30, 0.70) \tag{2}
-$$
+```
 
-$$
+```math
 w_{\text{total},t} = 0.75 \cdot w_{\text{core}}(t) + w_{\text{sat}}(t) \cdot w_{\text{sat\_vec}}(t), \qquad w_{\text{cash,winter}}(t) = 0.25 - w_{\text{sat}}(t) \in [0, 0.25] \tag{3}
-$$
+```
 
 ### 3.2 Causal Law I `low_liquidity` Maker-Pause Rule
 
-$$
+```math
 \text{Law1Pause}_{a,t} = \mathbf{1}\!\left\{\hat{s}_{\text{Parkinson},24\text{h},a}(t^-) > Q_{0.90,180\text{d}}(\hat{s}_{a}) \;\lor\; V_{\text{USD},24\text{h},a}(t^-) < Q_{0.10,180\text{d}}(V_{a})\right\} \tag{4}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathcal{A}_{12}(t^-), \text{breadth}_{12}(t)$ | Strictly causal active 12-coin set (`180d` warmup) and fraction of active coins above `SMA50` at bar $t-1$ |
-| $w_{\text{sat,max}}, b_{\text{lo}}, b_{\text{hi}}$ | Maximum satellite budget (`0.25`) and linear breadth ramp corridor (`[0.30, 0.70]`) |
-| $w_{\text{cash,winter}}(t)$ | Unallocated satellite budget automatically parked in USD cash when $\text{breadth}_{12}(t) < 0.70$ |
-| $\hat{s}_{\text{Parkinson},24\text{h},a}, V_{\text{USD},24\text{h},a}$ | Causal trailing 24h Parkinson range-spread proxy and 24h USD dollar volume triggering Law I maker-pause |
+| $`\mathcal{A}_{12}(t^-), \text{breadth}_{12}(t)`$ | Strictly causal active 12-coin set (`180d` warmup) and fraction of active coins above `SMA50` at bar $`t-1`$ |
+| $`w_{\text{sat,max}}, b_{\text{lo}}, b_{\text{hi}}`$ | Maximum satellite budget (`0.25`) and linear breadth ramp corridor (`[0.30, 0.70]`) |
+| $`w_{\text{cash,winter}}(t)`$ | Unallocated satellite budget automatically parked in USD cash when $`\text{breadth}_{12}(t) \lt 0.70`$ |
+| $`\hat{s}_{\text{Parkinson},24\text{h},a}, V_{\text{USD},24\text{h},a}`$ | Causal trailing 24h Parkinson range-spread proxy and 24h USD dollar volume triggering Law I maker-pause |
 
 ## 5. Governance & Research Firewall
 

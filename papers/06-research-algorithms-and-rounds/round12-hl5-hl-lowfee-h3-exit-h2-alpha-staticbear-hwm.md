@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round12-hl5-hl-lowfee-h3-exit-h2-alpha-staticbear-hwm.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl5-hl-lowfee-h3-exit-h2-alpha-staticbear-hwm/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Orestes.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl5-hl-lowfee-h3-exit-h2-alpha-staticbear-hwm/)
 
 # BCR-WP-159 · Orestes
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round12-hl5-hl-lowfee-h3-exit-h2-alpha-staticbear-hwm.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl5-hl-lowfee-h3-exit-h2-alpha-staticbear-hwm/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Orestes.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl5-hl-lowfee-h3-exit-h2-alpha-staticbear-hwm/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,21 +37,21 @@ In Phase 11, `H3` (`Leung–Li` trailing exits) was punished by Kraken's `80 bp`
 
 ### 3.1 `StaticBearBullOnlyHWM` Recursion & `Leung–Li` Volatility-Scaled Trailing Floor
 
-$$
+```math
 \text{HWM}_t = \begin{cases} \max(\text{HWM}_{t-1}, E_t) & \text{if } P_t(\text{Bull}) < 0.70 \;\lor\; P_t(\text{Break}) \ge 0.20 \\ \max\!\left(E_t,\; \lambda_{120\text{d}} \text{HWM}_{t-1} + (1 - \lambda_{120\text{d}}) E_t\right) & \text{otherwise} \end{cases} \tag{1}
-$$
+```
 
-$$
+```math
 S^{\text{floor}}_t = P^{\text{peak}}_t \cdot \exp\!\left(-k_{\text{base}} \hat{\sigma}_t\right), \qquad m^{\text{GZ}}_t = \operatorname{clip}\!\left(1 - \frac{1 - E_t / \text{HWM}_t}{\text{DD}_{\max}},\; 0,\; 1\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\text{HWM}_t, \lambda_{120\text{d}}$ | Regime-locked high-water mark and bull-only `120d` exponential decay factor $2^{-1/120}$ |
-| $k_{\text{base}}, \text{DD}_{\max}$ | Frozen `Leung–Li` trailing floor width (`3.2 sigma`) and static-bear drawdown cushion (`22%`) |
-| $m^{\text{GZ}}_t$ | Grossman–Zhou drawdown cushion multiplier governing active portfolio exposure |
+| $`\text{HWM}_t, \lambda_{120\text{d}}`$ | Regime-locked high-water mark and bull-only `120d` exponential decay factor $`2^{-1/120}`$ |
+| $`k_{\text{base}}, \text{DD}_{\max}`$ | Frozen `Leung–Li` trailing floor width (`3.2 sigma`) and static-bear drawdown cushion (`22%`) |
+| $`m^{\text{GZ}}_t`$ | Grossman–Zhou drawdown cushion multiplier governing active portfolio exposure |
 
 ## 5. Governance & Research Firewall
 

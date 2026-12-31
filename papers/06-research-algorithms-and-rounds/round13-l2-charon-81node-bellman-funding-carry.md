@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l2-charon-81node-bellman-funding-carry.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l2-charon-81node-bellman-funding-carry/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Pactolus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l2-charon-81node-bellman-funding-carry/)
 
 # BCR-WP-162 · Pactolus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l2-charon-81node-bellman-funding-carry.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l2-charon-81node-bellman-funding-carry/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Pactolus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l2-charon-81node-bellman-funding-carry/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -29,7 +29,7 @@ Round 12 `HL3` revealed that real pre-2025 Hyperliquid `1h` funding averaged **`
 ## 2. Algorithm Specification
 
 - **Frozen New Parameters (`3 <= 3`):** `min_entry_funding_apr = 0.08`, `max_carry_weight = 0.30`, `hawkes_brake_threshold = 1.65`.
-- **`81`-Node Tauchen Bellman DP:** Discretizes joint funding APR ($\rho_f = 0.88$) and Spot-Perp basis dislocation ($\rho_b = 0.72$) onto a `9 × 9 = 81`-node grid with Kronecker transition matrix $P_{81} = P_f \otimes P_b$, solving exact infinite-horizon value iteration (`370` iterations) over carry actions $a \in \{0, 0.25, 0.50, 0.75, 1.00\}$ net of Spot `4/7 bp` + Perp `1.5/4.5 bp` round-trip switching costs.
+- **`81`-Node Tauchen Bellman DP:** Discretizes joint funding APR ($`\rho_f = 0.88`$) and Spot-Perp basis dislocation ($`\rho_b = 0.72`$) onto a `9 × 9 = 81`-node grid with Kronecker transition matrix $`P_{81} = P_f \otimes P_b`$, solving exact infinite-horizon value iteration (`370` iterations) over carry actions $`a \in \{0, 0.25, 0.50, 0.75, 1.00\}`$ net of Spot `4/7 bp` + Perp `1.5/4.5 bp` round-trip switching costs.
 - **Strict Zero-Beta & Hawkes Brake:** Enforces exact `net_beta == 0.0` on every step and throttles carry to zero when Hawkes cascade intensity exceeds `1.65` (`768` brake days, `mean_carry_weight = 0.1757`).
 - **Unpruned Matrix Coverage (`88` cells):** `86 VERIFIED` (`81` pre-2025 + `5` retro) + `2 BLOCKED` (`0` failed, `holdout_rows_parsed == 0`).
 
@@ -37,25 +37,25 @@ Round 12 `HL3` revealed that real pre-2025 Hyperliquid `1h` funding averaged **`
 
 ### 3.1 `81`-Node Tauchen Kronecker Bellman Equation & Delta-Neutral Invariant
 
-$$
+```math
 P_{81} = P_f(\rho_f = 0.88) \otimes P_b(\rho_b = 0.72) \in \mathbb{R}^{81 \times 81} \tag{1}
-$$
+```
 
-$$
+```math
 V(s, a_{\text{prev}}) = \max_{a \in \mathcal{A}} \left\{ a \cdot \left(r_{\text{fund}}(s) + \Delta b(s)\right) - c_{\text{RT}} \lvert a - a_{\text{prev}} \rvert - \kappa_{\text{neg}} \max(0, -r_{\text{fund}}(s)) a + \gamma \sum_{s'=1}^{81} P_{81}(s, s') V(s', a) \right\} \tag{2}
-$$
+```
 
-$$
+```math
 w_{\text{spot},t} = +w_{\text{carry},t}, \qquad w_{\text{perp},t} = -w_{\text{carry},t}, \qquad \beta_{\text{net},t} = w_{\text{spot},t} + w_{\text{perp},t} \equiv 0 \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $s = (i_f, i_b) \in \{0..8\}^2$ | `81`-node joint discretized funding APR and Spot-Perp basis state |
-| $c_{\text{RT}}$ | Combined Spot (`4/7 bp`) + Perp (`1.5/4.5 bp`) switching cost generating optimal hysteresis bands |
-| $\lambda^{\text{Hawkes}}_t \ge 1.65$ | Self-exciting liquidation-cascade intensity brake threshold (`768` brake days) |
+| $`s = (i_f, i_b) \in \{0..8\}^2`$ | `81`-node joint discretized funding APR and Spot-Perp basis state |
+| $`c_{\text{RT}}`$ | Combined Spot (`4/7 bp`) + Perp (`1.5/4.5 bp`) switching cost generating optimal hysteresis bands |
+| $`\lambda^{\text{Hawkes}}_t \ge 1.65`$ | Self-exciting liquidation-cascade intensity brake threshold (`768` brake days) |
 
 ## 5. Governance & Research Firewall
 

@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round17-c4-asymmetric-trim-reentry-hartilt-v1-carry-sweep.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c4-asymmetric-trim-reentry-hartilt-v1-carry-sweep/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Pomona.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round17-c4-asymmetric-trim-reentry-hartilt-v1-carry-sweep/)
 
 # BCR-WP-188 · Pomona
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round17-c4-asymmetric-trim-reentry-hartilt-v1-carry-sweep.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c4-asymmetric-trim-reentry-hartilt-v1-carry-sweep/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Pomona.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round17-c4-asymmetric-trim-reentry-hartilt-v1-carry-sweep/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -36,25 +36,25 @@ Symmetric take-profit caps destroy crypto right-tail convexity (as proved honest
 
 ### 3.1 `HarTiltM3` Downside-Tilted HAR-RV, Storm Clustering & Vol-Climax Asymmetric Trim
 
-$$
+```math
 q^{\text{tilt}}_t = \begin{cases} 1.5\,r_t^2, & r_t < 0 \\ 0.5\,r_t^2, & r_t \ge 0 \end{cases}, \qquad \sigma_{\text{HAR-tilt},t} = \sqrt{B_y\cdot\left(0.35\,\bar{q}_{1d,t} + 0.40\,\bar{q}_{7d,t} + 0.25\,\bar{q}_{28d,t}\right)} \tag{1}
-$$
+```
 
-$$
+```math
 \sigma^{\text{eff}}_{t} = \operatorname{clip}\!\left(\sigma_{\text{HAR-tilt},t}\sqrt{1 + 0.45\,\tanh\!\left(\frac{z^{\text{M3}}_{t}}{2}\right)},\; 0.15,\; 3.20\right), \qquad z^{\text{M3}}_t = \overline{z_{\text{shock},\tau}\cdot z_{\text{shock},\tau-1}} \tag{2}
-$$
+```
 
-$$
+```math
 w^{\text{post-trim}}_{i,t} = \begin{cases} 0.65\,w_{i,t}, & \frac{C_{i,t} - C^{\text{entry}}_{i}}{C^{\text{entry}}_{i}} \ge 0.25 \;\land\; z^{\text{vol}}_{i,t} \ge 2.5 \\ w_{i,t}, & \text{otherwise} \end{cases} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $q^{\text{tilt}}_t, \sigma^{\text{eff}}_t$ | Asymmetric downside-tilted (`1.5D + 0.5U`) squared log-return and `M3` storm-inflated effective annualized volatility |
-| $z^{\text{M3}}_t$ | Trailing mean consecutive shock-product `z_shock[t] * z_shock[t-1]`, zero on isolated 1-bar wicks and positive during multi-bar volatility storms |
-| $z^{\text{vol}}_{i,t}$ | Rolling 30-day z-score of effective volatility gating the `35%` `AsymmetricTrimExitPolicy` profit trim |
+| $`q^{\text{tilt}}_t, \sigma^{\text{eff}}_t`$ | Asymmetric downside-tilted (`1.5D + 0.5U`) squared log-return and `M3` storm-inflated effective annualized volatility |
+| $`z^{\text{M3}}_t`$ | Trailing mean consecutive shock-product `z_shock[t] * z_shock[t-1]`, zero on isolated 1-bar wicks and positive during multi-bar volatility storms |
+| $`z^{\text{vol}}_{i,t}`$ | Rolling 30-day z-score of effective volatility gating the `35%` `AsymmetricTrimExitPolicy` profit trim |
 
 ## 5. Governance & Research Firewall
 
@@ -71,7 +71,7 @@ $$
 3. **Moreira, A., & Muir, T. (2017).** *Volatility-Managed Portfolios.* Journal of Finance
 4. **Daniel, K., & Moskowitz, T. J. (2014).** *Momentum Crashes.* J. Financ. Econ.
 5. **Muhle-Karbe, J., Reppen, M., & Soner, H. M. (2017).** *A Primer on Portfolio Choice with Small Transaction Costs.* Annu. Rev. Financ. Econ. (DOI: `10.1146/annurev-financial-110716-032534`)
-6. **Vallois, P. (1983).** *Le problème de Skorokhod sur $\mathbb{R}$: une approche avec le temps local.* Séminaire de Probabilités XVII
+6. **Vallois, P. (1983).** *Le problème de Skorokhod sur $`\mathbb{R}`$: une approche avec le temps local.* Séminaire de Probabilités XVII
 7. **Leung, T., & Li, X. (2015).** *Optimal Mean Reversion Trading with Transaction Costs and Stop-Loss Exit.* Int. J. Theor. Appl. Finance
 8. **Ackerer, D., Hugonnier, J., & Jermann, U. (2024).** *Perpetual Futures Pricing.* arXiv / Working Paper
 9. **Romano, J. P., & Wolf, M. (2005).** *Stepwise Multiple Testing as Formalized Data Snooping.* (DOI: `10.1111/j.1468-0262.2005.00615.x`)

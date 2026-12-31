@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/issue-642-fifteen-model-suite.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/issue-642-fifteen-model-suite/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Prometheus.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/issue-642-fifteen-model-suite/)
 
 # BCR-WP-090 · Prometheus
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 0 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/issue-642-fifteen-model-suite.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/issue-642-fifteen-model-suite/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Prometheus.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/issue-642-fifteen-model-suite/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -33,16 +33,16 @@ Issue `#642` executed a pre-registered, reproducible offline benchmark of **all 
 - **Phase 1 Exact Reproduction:** Reproduced all `12/12` published cells of the prior campaign (`cat_grid_11_hl_38_19` & `brk_150_75_r` under `fixed_100` and `vol_target_020`) to `< 0.005%` before evaluating new models.
 - **Sizing Track (Models 5, 6 + Controls):** Compared `fixed_100`, 30-bar rolling volatility, 7-day-half-life `EWMA`, equal-weight `1/7/28` variance blend, fitted `GARCH(1,1)`, `HAR-RV` (`15m` & `1h` grids), and training-calibrated constant exposure-matched controls targeting `20%` annual volatility (capped at `100%` spot, entry-only sizing).
 - **Entry-Filter & Classification Track (Models 1–4, 7–12, 14–15):**
-- `OLS / Ridge` ($\mu_6 > 0$);
-- `Logistic Regression` (dense & at-signal EV rule $p\cdot\bar{W} + (1-p)\cdot\bar{L} > 0$);
-- `ARIMA(p,0,q)` (AIC on $3\times 3$ grid vs random walk);
-- `VAR(p)` ($p \in \{1..4\}$ on `[4h return, log vol ratio, log RV30]` vs AR(1));
+- `OLS / Ridge` ($`\mu_6 \gt 0`$);
+- `Logistic Regression` (dense & at-signal EV rule $`p\cdot\bar{W} + (1-p)\cdot\bar{L} \gt 0`$);
+- `ARIMA(p,0,q)` (AIC on $`3\times 3`$ grid vs random walk);
+- `VAR(p)` ($`p \in \{1..4\}`$ on `[4h return, log vol ratio, log RV30]` vs AR(1));
 - `GARCH(1,1)` (Gaussian QMLE with variance targeting);
 - `HAR-RV` (Corsi 2009 `1/7/28d` log realized variance on `1h` and `15m` grids);
-- `Quantile Regression` ($\tau \in \{0.05, 0.50, 0.95\}$; block entry if 24h $q_{0.05} \le -5\%$ or 4h $q_{0.05} \le -2\%$);
-- `Hidden Markov Model` ($K \in \{2, 3\}$ Gaussian diagonal HMM on `[4h ret, log(H/L)]`, strictly **forward-filtered** probabilities, states ordered by fold mean return);
-- `Kalman Filter` (causal local linear trend on $\ln P_t$, **no RTS backward smoothing**);
-- `Ornstein–Uhlenbeck` (ADF-tested $\ln P_t - \ln\text{EMA}_{200}(P_t)$ residual, block $z > 2$);
+- `Quantile Regression` ($`\tau \in \{0.05, 0.50, 0.95\}`$; block entry if 24h $`q_{0.05} \le -5\%`$ or 4h $`q_{0.05} \le -2\%`$);
+- `Hidden Markov Model` ($`K \in \{2, 3\}`$ Gaussian diagonal HMM on `[4h ret, log(H/L)]`, strictly **forward-filtered** probabilities, states ordered by fold mean return);
+- `Kalman Filter` (causal local linear trend on $`\ln P_t`$, **no RTS backward smoothing**);
+- `Ornstein–Uhlenbeck` (ADF-tested $`\ln P_t - \ln\text{EMA}_{200}(P_t)`$ residual, block $`z \gt 2`$);
 - `PCA Factor Model` (90% variance threshold inside training fold feeding downstream Logit);
 - `Hawkes Process` (exponential self-exciting intensity on 15m Kraken trade counts vs Poisson & rolling-30);
 - `Avellaneda–Stoikov` (**BLOCKED** on historical replay due to absent L1/L2 quotes; synthetic mechanics verified only);
@@ -55,8 +55,8 @@ Issue `#642` executed a pre-registered, reproducible offline benchmark of **all 
 | --- | --- |
 | **1** | **OLS / Ridge** |
 | **2** | **Logistic EV** |
-| **3** | **ARIMA($p,0,q$)** |
-| **4** | **VAR($p$)** |
+| **3** | **ARIMA($`p,0,q`$)** |
+| **4** | **VAR($`p`$)** |
 | **5** | **GARCH(1,1)** |
 | **6** | **HAR-RV** |
 | **7** | **Quantile Reg** |
@@ -73,12 +73,12 @@ Issue `#642` executed a pre-registered, reproducible offline benchmark of **all 
 
 | Symbol |
 | --- |
-| $\rho_\tau(u)$ |
-| $\alpha_t(k)$ |
-| $\ell_t, b_t, q_\ell, q_b, r$ |
-| $t_{1/2}, \phi$ |
-| $\lambda_t, \mu, \alpha, \beta$ |
-| $r, \delta, q, \gamma, k$ |
+| $`\rho_\tau(u)`$ |
+| $`\alpha_t(k)`$ |
+| $`\ell_t, b_t, q_\ell, q_b, r`$ |
+| $`t_{1/2}, \phi`$ |
+| $`\lambda_t, \mu, \alpha, \beta`$ |
+| $`r, \delta, q, \gamma, k`$ |
 
 ## 5. Governance & Research Firewall
 

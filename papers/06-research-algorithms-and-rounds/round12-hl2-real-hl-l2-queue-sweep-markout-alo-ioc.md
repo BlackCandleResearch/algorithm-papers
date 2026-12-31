@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round12-hl2-real-hl-l2-queue-sweep-markout-alo-ioc.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl2-real-hl-l2-queue-sweep-markout-alo-ioc/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Nauplius.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round12-hl2-real-hl-l2-queue-sweep-markout-alo-ioc/)
 
 # BCR-WP-156 · Nauplius
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round12-hl2-real-hl-l2-queue-sweep-markout-alo-ioc.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl2-real-hl-l2-queue-sweep-markout-alo-ioc/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Nauplius.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round12-hl2-real-hl-l2-queue-sweep-markout-alo-ioc/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -37,22 +37,22 @@ Passive maker backtests frequently overstate realized edge by ignoring queue pos
 
 ### 3.1 MLOFI-Adaptive `ALO` Passive Offset & Realized Shortfall Decomposition
 
-$$
+```math
 \delta_{\text{ALO}}(t) = \operatorname{clip}\!\left(\delta_0 + \beta_{\text{MLOFI}} \cdot \max(0, -s_t \cdot \text{MLOFI}_t),\; 0,\; \delta_{\max}\right) \tag{1}
-$$
+```
 
-$$
+```math
 \text{Shortfall}_{\text{realized}} = p_{\text{fill}} \cdot \left(f_{\text{maker}} - \delta_{\text{ALO}} + \text{Markout}_{60\text{s}}\right) + (1 - p_{\text{fill}}) \cdot \left(f_{\text{taker}} + \text{MissedMove}_{60\text{s}}\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\delta_0, \beta_{\text{MLOFI}}, \delta_{\max}$ | Frozen base `ALO` offset (`1.5 bp`), `MLOFI` widening coefficient (`1.4 bp`), and cap (`12.0 bp`) |
-| $s_t \in \{-1, +1\}$ | Order side (`+1` buy, `-1` sell) |
-| $p_{\text{fill}}$ | Empirical dependent queue-sweep fill probability (`60.92%` on real BTC `0 bp` replay) |
-| $\text{Markout}_{60\text{s}}, \text{MissedMove}_{60\text{s}}$ | Post-fill `60s` adverse mid-price drift (`+0.725 bp` BTC) vs unfilled missed move (`+2.074 bp` BTC; Winner's Curse gap `1.349 bp`) |
+| $`\delta_0, \beta_{\text{MLOFI}}, \delta_{\max}`$ | Frozen base `ALO` offset (`1.5 bp`), `MLOFI` widening coefficient (`1.4 bp`), and cap (`12.0 bp`) |
+| $`s_t \in \{-1, +1\}`$ | Order side (`+1` buy, `-1` sell) |
+| $`p_{\text{fill}}`$ | Empirical dependent queue-sweep fill probability (`60.92%` on real BTC `0 bp` replay) |
+| $`\text{Markout}_{60\text{s}}, \text{MissedMove}_{60\text{s}}`$ | Post-fill `60s` adverse mid-price drift (`+0.725 bp` BTC) vs unfilled missed move (`+2.074 bp` BTC; Winner's Curse gap `1.349 bp`) |
 
 ## 5. Governance & Research Firewall
 

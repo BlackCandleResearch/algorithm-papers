@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round15-v8-hydra-meta-v2-3pod-rvine100k-wic-stdlib.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v8-hydra-meta-v2-3pod-rvine100k-wic-stdlib/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Minerva.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round15-v8-hydra-meta-v2-3pod-rvine100k-wic-stdlib/)
 
 # BCR-WP-176 · Minerva
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round15-v8-hydra-meta-v2-3pod-rvine100k-wic-stdlib.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v8-hydra-meta-v2-3pod-rvine100k-wic-stdlib/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Minerva.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round15-v8-hydra-meta-v2-3pod-rvine100k-wic-stdlib/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -28,7 +28,7 @@
 
 ## 2. Algorithm Specification
 
-- **M6 Bounded Online Meta-Allocator (`[15%, 60%]`):** Every 7 days (`t >= 15`), computes each pod's trailing 60-day cumulative PnL (%) and realized drawdown (%) strictly from history `<= t-1`, scores $S_k = (\text{PnL}_k - 0.5 \cdot \text{DD}_k) / \tau$ (`tau = 4.0` in V8 weekly loop; `1.5` default), applies numerically stabilized softmax, and iteratively projects onto $[0.15, 0.60]^3 \cap \Delta_3$ (8 iterations, tolerance `1e-7`).
+- **M6 Bounded Online Meta-Allocator (`[15%, 60%]`):** Every 7 days (`t >= 15`), computes each pod's trailing 60-day cumulative PnL (%) and realized drawdown (%) strictly from history `<= t-1`, scores $`S_k = (\text{PnL}_k - 0.5 \cdot \text{DD}_k) / \tau`$ (`tau = 4.0` in V8 weekly loop; `1.5` default), applies numerically stabilized softmax, and iteratively projects onto $`[0.15, 0.60]^3 \cap \Delta_3`$ (8 iterations, tolerance `1e-7`).
 - **Full Institutional Verification Suite:** Purged CPCV (`10` splits, `5` test groups, `252` paths, `5`-bar purge/embargo) yields **`PBO = 0.1627`** (`P(OOS < 0) = 0.1071`, median OOS `CER_5 = +18.78%`); **`100,000`-path `R-Vine` stress** yields **`100.00%` survival across all `10/10` multi-hazard regimes**; **Multi-Scale AUM ladder** stays positive through `standardized notional` (`+8.03% CER_5`, `0.90` Sharpe, `19.24 bp` total HL exec); **`0m–60m` delay ladder** shows zero decay (`+13.30% -> +13.45%`); **`200`-perm block placebo** clears at **`p = 0.0050`**.
 - **Pure-Stdlib `wic_candidate_r15/` Drop-In (`0` Third-Party Imports):** Verified by `tests/`: AST-audited **0** forbidden imports (`numpy`/`scipy`/`pandas`/`requests`/`urllib`/`socket`/`http`), **exact `0.00000` math parity** (`stdlib_local_hurst`, `stdlib_skorokhod_halfwidth`, `stdlib_skorokhod_reflect`, `stdlib_hydra_meta_weights`), **`exact-zero` Decimal ledger conservation**, hard paper lock (`LIVE_ENABLED = False`, `ORDER_ROUTING_MODE = "SHADOW_PAPER_ONLY"`), and **10/10 Chaos Suite PASS**.
 
@@ -36,21 +36,21 @@
 
 ### 3.1 M6 Bounded `[15%, 60%]` Risk-Adjusted Softmax Meta-Allocator & R-Vine Survival Objective
 
-$$
+```math
 S_{k,t} = \frac{\text{PnL}_{k,[t-60,t-1]}(\%) - 0.5\,\text{DD}_{k,t-1}(\%)}{\tau}, \qquad \tilde{w}_{k,t} = \frac{\exp\!\left(\operatorname{clip}(S_{k,t} - \max_j S_{j,t}, -8, 8)\right)}{\sum_{j} \exp\!\left(\operatorname{clip}(S_{j,t} - \max_m S_{m,t}, -8, 8)\right)} \tag{1}
-$$
+```
 
-$$
+```math
 \mathbf{w}_t^{\text{M6}} = \Pi_{\Delta_3 \cap [0.15, 0.60]^3}(\tilde{\mathbf{w}}_t), \qquad r_t^{\text{V8}} = w_{\text{V7},t}^{\text{M6}} r_t^{\text{V7}} + w_{\text{V4},t}^{\text{M6}} r_t^{\text{V4}} + w_{\text{V5},t}^{\text{M6}} r_t^{\text{V5}} \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\mathbf{w}_t^{\text{M6}} \in [0.15, 0.60]^3$ | Bounded 3-pod simplex weights (mean pre-2025: `V7 = 30.56%`, `V4 = 25.97%`, `V5 = 43.47%`; retro: `25.43% / 25.21% / 49.36%`) |
-| $\tau = 4.0$ | Softmax temperature parameter inside `build_family_v8_from_pods` & `TitanHydraV2StdlibAlgo` |
-| $\Pi_{\Delta_3 \cap [0.15, 0.60]^3}$ | Iterative bounded-simplex projection preserving exact `exact-zero` parity between `core_r15.math_v2` and pure-stdlib `wic_candidate_r15/` |
+| $`\mathbf{w}_t^{\text{M6}} \in [0.15, 0.60]^3`$ | Bounded 3-pod simplex weights (mean pre-2025: `V7 = 30.56%`, `V4 = 25.97%`, `V5 = 43.47%`; retro: `25.43% / 25.21% / 49.36%`) |
+| $`\tau = 4.0`$ | Softmax temperature parameter inside `build_family_v8_from_pods` & `TitanHydraV2StdlibAlgo` |
+| $`\Pi_{\Delta_3 \cap [0.15, 0.60]^3}`$ | Iterative bounded-simplex projection preserving exact `exact-zero` parity between `core_r15.math_v2` and pure-stdlib `wic_candidate_r15/` |
 
 ## 5. Governance & Research Firewall
 

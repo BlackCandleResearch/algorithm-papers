@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round13-l4-vrp-term-inversion-memm-tail-dial.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l4-vrp-term-inversion-memm-tail-dial/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Priam.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round13-l4-vrp-term-inversion-memm-tail-dial/)
 
 # BCR-WP-164 · Priam
 
@@ -16,20 +16,20 @@
 | **Formal Equations** | 2 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round13-l4-vrp-term-inversion-memm-tail-dial.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l4-vrp-term-inversion-memm-tail-dial/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Priam.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round13-l4-vrp-term-inversion-memm-tail-dial/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-Options markets signal imminent tail stress through volatility term-structure backwardation (`7d > 30d`) and elevated risk-neutral vs physical entropy divergence ($D_{\text{KL}}(Q^* \| P)$). Because complete historical pre-2025 options surfaces are absent from sealed local vaults, **Round 13 Family L4 (Priam)** enforces an explicit honesty contract: qualifying `2019–2024` runs use strictly causal `HAR-RV` + Parkinson range-vol proxies and exact empirical Minimal Entropy Martingale Measure (`MEMM`) Esscher tilts (`holdout_rows_parsed = 0`), while real public Deribit DVOL/skew data is audited strictly as a non-qualifying prospective snapshot.
+Options markets signal imminent tail stress through volatility term-structure backwardation (`7d > 30d`) and elevated risk-neutral vs physical entropy divergence ($`D_{\text{KL}}(Q^* \Vert P)`$). Because complete historical pre-2025 options surfaces are absent from sealed local vaults, **Round 13 Family L4 (Priam)** enforces an explicit honesty contract: qualifying `2019–2024` runs use strictly causal `HAR-RV` + Parkinson range-vol proxies and exact empirical Minimal Entropy Martingale Measure (`MEMM`) Esscher tilts (`holdout_rows_parsed = 0`), while real public Deribit DVOL/skew data is audited strictly as a non-qualifying prospective snapshot.
 
 > *Can a strictly causal pre-2025 `7d/30d` term-structure inversion and `MEMM` relative-entropy tail-precursor dial pre-empt crypto crash drawdowns without touching post-2024 options data?*
 
 ## 2. Algorithm Specification
 
 - **Frozen New Parameters (`3 <= 3`):** `term_inv_thresh = 0.25`, `memm_kl_thresh = 0.08`, `max_risk_cut = 0.55`.
-- **Exact `MEMM` Esscher Solver:** On each causal trailing window, solves $\mathbb{E}_P[e^{\theta^* r}(e^r - 1)] = 0$ via damped Newton–Raphson to obtain the Minimal Entropy Martingale Measure $Q^*$ and KL divergence $D_{\text{KL}}(Q^* \| P)$.
+- **Exact `MEMM` Esscher Solver:** On each causal trailing window, solves $`\mathbb{E}_P[e^{\theta^* r}(e^r - 1)] = 0`$ via damped Newton–Raphson to obtain the Minimal Entropy Martingale Measure $`Q^*`$ and KL divergence $`D_{\text{KL}}(Q^* \Vert P)`$.
 - **Prospective Deribit Snapshot (`qualifying_eligible = False`):** Captured `2026-12-26T11:58:51Z` via public unauthenticated Deribit API (`BTC DVOL 60.98`, `952` BTC options, Put-Call skew `+13.61` vol pts; `ETH DVOL 66.69`, skew `+13.63`).
 - **Unpruned Matrix Coverage (`85` cells):** `82 VERIFIED` (`77` pre-2025 + `5` retro) + `3 BLOCKED` (`0` failed, `holdout_rows_parsed == 0`).
 
@@ -37,22 +37,22 @@ Options markets signal imminent tail stress through volatility term-structure ba
 
 ### 3.1 `7d/30d` Backwardation Slope & Exact `MEMM` Esscher KL Relative Entropy
 
-$$
+```math
 s_{\text{TS},t} = \frac{\text{RV}_{7\text{d},t}}{\text{RV}_{30\text{d},t}} - 1, \qquad \mathbb{E}_P\!\left[e^{\theta^* r}(e^r - 1)\right] = 0 \tag{1}
-$$
+```
 
-$$
+```math
 D_{\text{KL}}(Q^* \| P) = \theta^* \mathbb{E}_{Q^*}[r] - \ln \mathbb{E}_P\!\left[e^{\theta^* r}\right], \qquad m_{\text{dial},t} = 1 - c_{\max} \cdot \mathbf{1}\!\left(s_{\text{TS},t} > \tau_{\text{TS}} \;\lor\; D_{\text{KL},t} > \tau_{\text{KL}}\right) \tag{2}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $s_{\text{TS},t}, \tau_{\text{TS}}$ | Causal `7d/30d` volatility term-structure backwardation slope and frozen threshold (`0.25`) |
-| $\theta^*, Q^*$ | Exact damped Newton–Raphson Esscher tilting parameter and Minimal Entropy Martingale Measure |
+| $`s_{\text{TS},t}, \tau_{\text{TS}}`$ | Causal `7d/30d` volatility term-structure backwardation slope and frozen threshold (`0.25`) |
+| $`\theta^*, Q^*`$ | Exact damped Newton–Raphson Esscher tilting parameter and Minimal Entropy Martingale Measure |
 | $D_{\text{KL}}(Q^* \ | P), \tau_{\text{KL}}$ |
-| $c_{\max}$ | Maximum precursor risk-dial exposure cut (`0.55`) |
+| $`c_{\max}`$ | Maximum precursor risk-dial exposure cut (`0.55`) |
 
 ## 5. Governance & Research Firewall
 

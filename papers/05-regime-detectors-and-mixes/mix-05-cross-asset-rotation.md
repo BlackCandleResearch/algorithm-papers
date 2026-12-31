@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/mix-05-cross-asset-rotation.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-05-cross-asset-rotation/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Pollux.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/mix-05-cross-asset-rotation/)
 
 # BCR-WP-077 · Pollux
 
@@ -16,13 +16,13 @@
 | **Formal Equations** | 3 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/mix-05-cross-asset-rotation.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-05-cross-asset-rotation/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Pollux.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/mix-05-cross-asset-rotation/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
 ## 1. Overview
 
-`MIX-05` orchestrates multi-asset spot rotation by combining three complementary safeguards: (1) **`F5CrossAssetBreadth`** to verify broad market expansion ($B_t \ge 0.50, M_{\text{peer},t} > 0$) and select anti-churn efficiency-momentum leaders (`min_dwell = 24`, `1.15x` challenger margin), (2) **`M6CrossMarketPhaseLeadLag`** to veto rotation whenever circular lead-lag breaks into negative divergence ($Z_{\text{dir}} \le -1.25$), and (3) **`OwnBTCCrashHazard4h1h`** (`btc_hazard_fire_p99`) + ensemble `CRASH` to trigger an immediate 100% cash shield.
+`MIX-05` orchestrates multi-asset spot rotation by combining three complementary safeguards: (1) **`F5CrossAssetBreadth`** to verify broad market expansion ($`B_t \ge 0.50, M_{\text{peer},t} \gt 0`$) and select anti-churn efficiency-momentum leaders (`min_dwell = 24`, `1.15x` challenger margin), (2) **`M6CrossMarketPhaseLeadLag`** to veto rotation whenever circular lead-lag breaks into negative divergence ($`Z_{\text{dir}} \le -1.25`$), and (3) **`OwnBTCCrashHazard4h1h`** (`btc_hazard_fire_p99`) + ensemble `CRASH` to trigger an immediate 100% cash shield.
 
 ## 2. Algorithm Specification
 
@@ -40,25 +40,25 @@
 
 ## 3. Mathematical Formulation
 
-$$
+```math
 \text{shield}_t = \mathbf{1}(\text{btc\_hazard}_{Q99,t}) \;\lor\; \mathbf{1}(r_t = \text{CRASH}) \;\lor\; \mathbf{1}(B_t < 0.50 \lor M_{\text{peer},t} \le 0), \tag{1}
-$$
+```
 
-$$
+```math
 \text{lead\_ok}_t = \mathbf{1}(\text{M6 known} \Rightarrow Z_{\text{dir},t} > -1.25), \tag{2}
-$$
+```
 
-$$
+```math
 w_{\text{rot},t} = \begin{cases} \min(1.0,\; m_{\text{size},t}\,s_{M96,t}) & \text{if } \neg \text{shield}_t \land \text{lead\_ok}_t,\\ 0 & \text{otherwise,}\end{cases} \qquad L_t = \begin{cases} L_t^{(F5)} & \text{if } w_{\text{rot},t} > 0,\\ \emptyset & \text{otherwise.}\end{cases} \tag{3}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Python Identifier | Meaning |
 | --- | --- | --- |
-| $\text{shield}_t$ | `cash_shield` | Triple-source systemic rotation halt |
-| $Z_{\text{dir},t}$ | `z_lead_dir` | `M6` circular odd-kernel directional lead-lag $z$-score |
-| $L_t^{(F5)}$ | `self.f5_breadth.current_leaders` | Anti-churn top-$K$ efficiency-momentum leaders |
+| $`\text{shield}_t`$ | `cash_shield` | Triple-source systemic rotation halt |
+| $`Z_{\text{dir},t}`$ | `z_lead_dir` | `M6` circular odd-kernel directional lead-lag $`z`$-score |
+| $`L_t^{(F5)}`$ | `self.f5_breadth.current_leaders` | Anti-churn top-$`K`$ efficiency-momentum leaders |
 
 ## 5. Governance & Research Firewall
 

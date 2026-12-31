@@ -1,4 +1,4 @@
-[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/round9-z5-proximal-eg-oco-universal-meta-portfolio.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z5-proximal-eg-oco-universal-meta-portfolio/)
+[← Series Index](./README.md) · [Master Index](../../INDEX.md) · [About Black Candle](../../README.md) · [Download C3 PDF](./pdf/BCR_Teucer.pdf) · [Web Reader](https://blackcandle.xyz/algorithm-papers/round9-z5-proximal-eg-oco-universal-meta-portfolio/)
 
 # BCR-WP-139 · Teucer
 
@@ -16,7 +16,7 @@
 | **Formal Equations** | 5 |
 | **Governance** | Spot-Only · Paper / Shadow Only (`LIVE_ENABLED = False`) |
 | **Release** | `2026-12-30-r1` (Institutional Public Edition) |
-| **Formats** | [Download C3 PDF](./pdf/round9-z5-proximal-eg-oco-universal-meta-portfolio.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z5-proximal-eg-oco-universal-meta-portfolio/) |
+| **Formats** | [Download C3 PDF](./pdf/BCR_Teucer.pdf) · [Read on blackcandle.xyz](https://blackcandle.xyz/algorithm-papers/round9-z5-proximal-eg-oco-universal-meta-portfolio/) |
 
 > **Public Edition Scope:** This monograph is published under Black Candle Research’s Institutional White Paper Policy. Complete mathematical formulations, symbol definitions, deterministic specifications, governance invariants, and academic citations are disclosed in full; proprietary execution source code, frozen live parameter defaults, and private capital/replay figures are redacted. Research publication only—not investment advice or brokerage authority.
 
@@ -35,47 +35,47 @@ All prior Rounds 6–8 and `Z1–Z3` allocators (`HRP`, `Min-CVaR`, `NCO`, `l2`-
 - `E4` (`10`-Coin Unseen `Y2_S2`): `10`-coin `trial-02` `T_S1` Skorokhod (`standardized notional`, `+13.26% CER_5`, `21.69%` DD, `0%` BTC/ETH overlap).
 - `E5` (`12`-Coin `Y3_S2`): `12`-coin Raw Cross-Sectional Momentum Top-4 gated by causal `SMA50` breadth (`standardized notional`, `+15.75% CER_5`, `28.61%` DD).
 - **Three Regret-Bounded OCO Meta-Allocators + `5 pp` Skorokhod Meta-Deadband:**
-- `Z5_P1` (Primary): Helmbold–Schapire–Singer–Warmuth (1998) KL-Proximal Exponentiated Gradient with $L_1$-turnover penalty $c_{\text{to}} = 0.015$, active simplex floor $q_{\min} = 0.03$, exact 1D dual bisection (`max KKT = 7.87e-11`), and anytime adaptive step size $\eta_m$ ($O(\sqrt{T \ln N})$ static regret).
-- `Z5_S1`: Hazan–Agarwal–Kale (2007) second-order Online Newton Step (`ONS`, Mahalanobis projection `KKT < 1e-12`, $O(N \ln T)$ exp-concave regret).
-- `Z5_S2`: Herbster–Warmuth (1998) Fixed-Share ($\alpha_{\text{fs}} = 0.04$, tracking regret across regime switches).
+- `Z5_P1` (Primary): Helmbold–Schapire–Singer–Warmuth (1998) KL-Proximal Exponentiated Gradient with $`L_1`$-turnover penalty $`c_{\text{to}} = 0.015`$, active simplex floor $`q_{\min} = 0.03`$, exact 1D dual bisection (`max KKT = 7.87e-11`), and anytime adaptive step size $`\eta_m`$ ($`O(\sqrt{T \ln N})`$ static regret).
+- `Z5_S1`: Hazan–Agarwal–Kale (2007) second-order Online Newton Step (`ONS`, Mahalanobis projection `KKT < 1e-12`, $`O(N \ln T)`$ exp-concave regret).
+- `Z5_S2`: Herbster–Warmuth (1998) Fixed-Share ($`\alpha_{\text{fs}} = 0.04`$, tracking regret across regime switches).
 - **Unpruned Matrix Coverage (`200` pre-registered cells: `R9-Z5-0001..0200`):** `197 VERIFIED` + `3 EXCLUDED` (`R9-Z5-0166..0168`, insufficient full prior-year ETH 2015) (`0` failed, `0` skipped, `holdout_rows_parsed == 0`).
 
 ## 3. Mathematical Formulation
 
 ### 3.1 Causal Volatility-Normalized Log-Wealth Gradient & Proximal EG Update
 
-At weekly rebalance step $m$, with causal trailing `60d` annualized expert volatility $\sigma_{m,k} = \max(\sqrt{365.25}\,\operatorname{std}_{60\text{d}}(r_{\cdot,k}), 0.10)$ and $\sigma_{\text{ref}} = 0.25$:
+At weekly rebalance step $`m`$, with causal trailing `60d` annualized expert volatility $`\sigma_{m,k} = \max(\sqrt{365.25}\,\operatorname{std}_{60\text{d}}(r_{\cdot,k}), 0.10)`$ and $`\sigma_{\text{ref}} = 0.25`$:
 
-$$
+```math
 \tilde{R}_{m,k} = \operatorname{clip}\!\left(1 + \frac{\sigma_{\text{ref}}}{\sigma_{m,k}}(R_{m,k} - 1),\; 0.50,\; 2.00\right), \qquad g_{m,k} = \frac{\tilde{R}_{m,k}}{\sum_{j \in \mathcal{E}_m} q_{m,j}\tilde{R}_{m,j}} \tag{1}
-$$
+```
 
-$$
+```math
 q_{m+1}^{\text{raw}} = \arg\min_{q \in \Delta_{\mathcal{E}_m},\; q \ge q_{\min}} \left\{ -\langle g_m, q - q_m \rangle + c_{\text{to}}\|q - q_m\|_1 + \frac{1}{\eta_m} D_{\text{KL}}(q \,\|\, q_m) \right\}, \qquad \eta_m = \min\!\left(\eta_{\max},\; \sqrt{\frac{2\ln \lvert \mathcal{E}_m \rvert}{\sum_{s=1}^m \|g_s - \bar{g}_s\mathbf{1}\|_\infty^2 + G_0^2}}\right) \tag{2}
-$$
+```
 
 ### 3.2 Online Newton Step (`Z5_S1`), Fixed-Share (`Z5_S2`) & Cross-Expert Internal Netting
 
-$$
+```math
 A_m = A_{m-1} + g_m g_m^\top, \qquad q_{m+1}^{\text{ONS}} = \Pi_{\Delta_{\mathcal{E}_m}, q \ge q_{\min}}^{A_m}\!\left(q_m + \gamma_{\text{ons}}^{-1} A_m^{-1} g_m\right) \tag{3}
-$$
+```
 
-$$
+```math
 v_{m,k} \propto q_{m,k} \exp(\eta_m g_{m,k}), \qquad q_{m+1,k}^{\text{FS}} = (1 - \alpha_{\text{fs}}) v_{m,k} + \frac{\alpha_{\text{fs}}}{\lvert \mathcal{E}_m \rvert - 1} \sum_{j \ne k} v_{m,j} \tag{4}
-$$
+```
 
-$$
+```math
 q_{m+1} = \Pi_{\text{Skorokhod},5\text{pp}}(q_m^{\text{exec}}, q_{m+1}^{\text{raw}}), \qquad w_{\text{exec},a}(t) = m_{\text{ChopSPRT}}(t) \sum_{k \in \mathcal{E}(t)} q_{m,k}\, w_a^{(E_k)}(t) \tag{5}
-$$
+```
 
 ## 4. Symbol Glossary
 
 | Symbol | Meaning |
 | --- | --- |
-| $\tilde{R}_{m,k}, g_{m,k}$ | Bounded causal vol-normalized weekly gross relative of expert $k$ and log-wealth gradient |
-| $c_{\text{to}}, q_{\min}, \eta_m$ | $L_1$ turnover damping (`0.015`), active simplex floor (`0.03`), and doubling-free anytime step size |
-| $A_m, \alpha_{\text{fs}}$ | Second-order ONS outer-product curvature accumulator (`Z5_S1`) and Fixed-Share switching rate (`0.04`, `Z5_S2`) |
-| $q_{m,k}, w_a^{(E_k)}(t)$ | Active meta-weight on expert $k$ and expert $k$'s causal spot target weight on coin $a \in \{1..12\}$ |
+| $`\tilde{R}_{m,k}, g_{m,k}`$ | Bounded causal vol-normalized weekly gross relative of expert $`k`$ and log-wealth gradient |
+| $`c_{\text{to}}, q_{\min}, \eta_m`$ | $`L_1`$ turnover damping (`0.015`), active simplex floor (`0.03`), and doubling-free anytime step size |
+| $`A_m, \alpha_{\text{fs}}`$ | Second-order ONS outer-product curvature accumulator (`Z5_S1`) and Fixed-Share switching rate (`0.04`, `Z5_S2`) |
+| $`q_{m,k}, w_a^{(E_k)}(t)`$ | Active meta-weight on expert $`k`$ and expert $`k`$'s causal spot target weight on coin $`a \in \{1..12\}`$ |
 
 ## 5. Governance & Research Firewall
 
