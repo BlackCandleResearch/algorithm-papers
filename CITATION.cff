@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Black Candle Research — Quantitative Algorithm White Paper Archive"
+message: "If you reference these white papers in research or technical writing, please cite Black Candle Research as below."
+type: dataset
+authors:
+  - name: "Black Candle Research"
+    website: "https://blackcandle.xyz/"
+repository-code: "https://github.com/BlackCandleResearch/algorithm-papers"
+url: "https://blackcandle.xyz/algorithm-papers/"
+abstract: >-
+  Complete public institutional white paper archive of Black Candle Research's 206 quantitative
+  algorithms, mathematical engines, composable allocators, streaming regime detectors, exploratory
+  research rounds, and market-scanner formulations across 7 structured series.
+keywords:
+  - quantitative finance
+  - market microstructure
+  - systematic trading research
+  - regime detection
+  - stochastic control
+  - volatility modeling
+  - algorithmic research
+  - white papers
+license: CC-BY-NC-ND-4.0
+version: "2026-12-30-r1"
+date-released: "2026-12-30"
